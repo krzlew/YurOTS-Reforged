@@ -10,13 +10,14 @@ map = "data/world/test.otbm"
 mapkind = "OTBM"
 
 -- SQL for acc/player info from SQL, XML for acc/player info from XML
-sourcedata = "XML"
+-- (settings below marked with os.getenv can be overridden by environment variables, e.g. in Docker)
+sourcedata = os.getenv("OTS_SOURCEDATA") or "XML"
 
 -- the message the player gets when he logs in
 loginmsg = "Welcome to YurOTS"
 
 -- the port otserv listens on
-port = "7171"
+port = os.getenv("OTS_PORT") or "7171"
 
 -- name of our server
 servername = "YurOTS"
@@ -34,7 +35,7 @@ url = ""
 location = "Poland"
 
 -- the ip the server should redirect too (auto - set as first local ip)
-ip = "auto"
+ip = os.getenv("OTS_IP") or "auto"
 
 -- The messagebox you sometimes get before you choose characters
 motd = "Welcome to YurOTS"
@@ -70,10 +71,10 @@ promoted_vocations = {"a master sorcerer", "an elder druid", "a royal paladin", 
 
 
 --- SQL part
-sql_host = "localhost"
-sql_user = "root"
-sql_pass = ""
-sql_db   = "otserv"
+sql_host = os.getenv("OTS_SQL_HOST") or "localhost"
+sql_user = os.getenv("OTS_SQL_USER") or "root"
+sql_pass = os.getenv("OTS_SQL_PASS") or ""
+sql_db   = os.getenv("OTS_SQL_DB") or "otserv"
 
 
 --- SQL MAP part
@@ -86,7 +87,7 @@ map_db   = ""
 ------------------------- YurOTS basic configuration ---------------------------
 
 -- name of your world (seen on the character list when logging in)
-worldname = "YurOTS"
+worldname = os.getenv("OTS_WORLDNAME") or "YurOTS"
 
 -- how often do server saves it's state (0 = off, 5 = 5min, 60 = hour)
 autosave = 10
@@ -168,7 +169,8 @@ hpgain = {"5", "5", "5", "10", "15"}
 -- how much faster do you recovery life,mana after eating food (1 - rl tibia)
 healthtickmul = 5
 manatickmul = 5
--------------------------------- Skull system ----------------------------------
+
+-------------------------------- Skull system ----------------------------------
 
 -- how many unjustified kills to get a red skull
 redunjust = 3
@@ -187,7 +189,8 @@ redtime = 6*60
 
 -- how long do you have to wait to lose 1 unjustified kill (1 = 1min)
 fragtime = 12*60
------------------------------- GM access rights --------------------------------
+
+------------------------------ GM access rights --------------------------------
 
 -- access to walk into houses and open house doors
 accesshouse = 3
@@ -205,4 +208,4 @@ accesstalk = 1
 accessremote = 3
 
 -- access to see id and position of the item you are looking at
-accesslook = 2
+accesslook = 2
