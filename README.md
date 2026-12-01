@@ -7,22 +7,79 @@ This repository starts from the original **YurOTS 0.9.4f** release, imported as-
 
 ## Status
 
-Nothing has been modernized yet. The first commit is the unmodified original release, so later changes
-are easy to see as a diff against it.
+| Goal | State |
+| --- | --- |
+| Build with CMake on a current Linux toolchain and modern C++ | Done: GCC 14, C++20, Lua 5.4, no Boost |
+| Run in Docker with a compose file: MySQL and the server | Done: MariaDB 11.4 + server |
+| Keep the 7.6 protocol and the original gameplay | Kept. Only bug fixes listed below change behaviour |
 
-## Plan
+What changed against the 2006 code:
 
-- Build with CMake on a current Linux toolchain and modern C++
-- Run in Docker with a compose file: MySQL and the server
-- Keep the 7.6 protocol and the original gameplay
+- **Build**: CMake replaces the Dev-C++/MSVC projects. The feature switches (`YUR_*`, `TLM_*`, ...) from the Dev-C++ project are in `ots/CMakeLists.txt`. Windows-only code is removed.
+- **Lua 5.0 → 5.4**: the C++ binding is ported. Numbers are passed to scripts as integers, so texts show `100`, not `100.0`. `fishing.lua` uses `//` where 5.4 requires integer arguments.
+- **Standard library**: threads, locks and timers use `std::thread`/`std::recursive_mutex`/`std::chrono`. Boost (`bind`, `function`, `regex`, `tokenizer`) and `hash_map` are replaced by their `std` counterparts.
+- **64-bit fixes**: the 2006 code assumed a 4-byte `long`. Fixed: reading `items.otb`/OTBM headers, client IP checks, IP bans, `/info`, and `rand()` overflows (Linux `RAND_MAX` is 2^31-1) in hit, defense and loot chances.
+- **Other fixes**: undefined behaviour and memory errors found with ASan/UBSan, including a stack overwrite in `/info`, a race when handing sockets to connection threads, and unaligned reads.
+- **MySQL backend** (new): `sourcedata = "SQL"` stores accounts, players, items, depots, storage, deaths, spells and VIP lists in MySQL/MariaDB. The XML backend still works.
+- **Config**: `config.lua` is read from the working directory, falling back to `~/.otserv/config.lua`. Selected settings can be overridden by environment variables (see below). The new `localips` option is needed behind NAT/Docker.
+
+## Running with Docker
+
+```sh
+cp .env.example .env          # set OTS_IP and the passwords
+docker compose up -d --build
+docker compose run --rm ots --import-xml   # once: copy data/ accounts and players into the database
+```
+
+- `OTS_IP` is the address the server hands out in the character list. Use your LAN or public IP so the client can reach it (`127.0.0.1` only works for a client on the same machine). Keep the host port at 7171, because the character list advertises port 7171.
+- `--import-xml` copies `ots/data/accounts`, `players` and `vip` into the database: the sample account `111111` / `tibia` and the character templates `0`–`4` used by the built-in account maker. Run it once on an empty database. It updates players that already exist.
+- Houses, guilds and other server state are saved under `/srv/ots/data` (volume `ots-data`). The database lives in the volume `db-data`.
+- Set `OTS_SOURCEDATA=XML` to use the XML files instead of MySQL. The MariaDB service still starts, but the server doesn't use it.
+
+Connect with a Tibia 7.6 client through an IP changer pointed at `OTS_IP`.
+
+### Environment variables
+
+| Variable | config.lua key | Default |
+| --- | --- | --- |
+| `OTS_IP` | `ip` | `auto` |
+| `OTS_LOCAL_IPS` | `localips` | `yes` (`no` in compose) |
+| `OTS_PORT` | `port` | `7171` |
+| `OTS_WORLDNAME` | `worldname` | `YurOTS` |
+| `OTS_SOURCEDATA` | `sourcedata` | `XML` (`SQL` in compose) |
+| `OTS_SQL_HOST`, `OTS_SQL_PORT`, `OTS_SQL_DB`, `OTS_SQL_USER`, `OTS_SQL_PASS` | `sql_*` | `localhost`, `3306`, `otserv`, `root`, empty |
+
+## Building locally
+
+Needs CMake ≥ 3.25, a C++20 compiler, and the development packages for Lua 5.4, libxml2 and (for the SQL backend) MariaDB Connector/C. On Debian/Ubuntu:
+
+```sh
+sudo apt install build-essential cmake pkg-config liblua5.4-dev libxml2-dev libmariadb-dev
+cd ots
+cmake -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build
+./build/yurots        # run from ots/ so config.lua and data/ are found; refuses to run as root
+```
+
+CMake options: `-DYUROTS_MYSQL=OFF` builds without MySQL (XML only). `-DYUROTS_SANITIZE=ON` adds ASan and UBSan.
+
+`ots/tools/smoke_login.py` checks a running server: it queries the status, logs in to account and game, and logs out. With `--create "Name,password,sex,vocation"` it also creates an account through the built-in account maker.
+
+## Database
+
+The schema is in `ots/sql/schema.sql` and is loaded automatically by the compose setup. Tables are `latin1`, because the 7.6 client sends names and texts as Windows-1252. Guilds, houses, the map and spawns stay in XML files under `ots/data/`.
+
+The `ots/perl/` scripts read `data/players/*.xml` and only work in XML mode.
 
 ## Layout
 
 | Path | Content |
 | --- | --- |
-| `ots/` | The server: `config.lua`, `data/`, `docs/`, `perl/` scripts |
+| `ots/` | The server: `config.lua`, `data/`, `docs/`, `perl/` scripts, `CMakeLists.txt`, `Dockerfile` |
 | `ots/source/` | C++ source (unpacked from the `source/otserv.rar` in the original release) |
-| `aac/source/` | Source of the Windows account maker (Borland C++ Builder) |
+| `ots/sql/` | MySQL schema |
+| `ots/tools/` | Smoke test |
+| `aac/source/` | Source of the Windows account maker (Borland C++ Builder), not built or maintained here |
 
 Left out of the import: Windows binaries (`YurOTS.exe`, DLLs, `YurAAC.exe`), the client IP changer
 tool, and the nested RAR archives (their sources are unpacked instead).
