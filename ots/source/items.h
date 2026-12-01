@@ -23,11 +23,7 @@
 #define __OTSERV_ITEMS_H
 
 
-#ifdef __GNUC__
-#include <ext/hash_map>
-#else
-#include <hash_map>
-#endif
+#include <unordered_map>
 #include <string>
 #include "const76.h"
 #include "itemloader.h"
@@ -147,11 +143,7 @@ public:
 	//bool						isDoorWithLock;
 };
 
-#ifdef __GNUC__
-typedef __gnu_cxx::hash_map<unsigned long, unsigned long> ReverseItemMap;
-#else
-typedef stdext::hash_map<unsigned long, unsigned long> ReverseItemMap;
-#endif
+typedef std::unordered_map<unsigned long, unsigned long> ReverseItemMap;
 
 class Items {
 public:
@@ -170,11 +162,7 @@ public:
 	static int32_t dwBuildNumber;
 	
 protected:
-	#ifdef __GNUC__
-	typedef __gnu_cxx::hash_map<unsigned short, ItemType*> ItemMap;
-	#else
-	typedef stdext::hash_map<unsigned short, ItemType*> ItemMap;
-	#endif
+	typedef std::unordered_map<unsigned short, ItemType*> ItemMap;
 	
 	ItemMap items;
 	static ReverseItemMap revItems;

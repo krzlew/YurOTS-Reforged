@@ -759,13 +759,7 @@ bool Commands::report(Creature* c, const std::string &cmd, const std::string &pa
 		char buf[64];
 		time_t ticks = time(0);
 
-#ifdef USING_VISUAL_2005
-		tm now;
-		localtime_s(&now, &ticks);
-		strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M", &now);
-#else
 		strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M", localtime(&ticks));
-#endif //USING_VISUAL_2005
 		
 		std::ofstream out("report.log", std::ios::app);
 		out << '[' << buf << "] " << player->getName() << ": " << param << std::endl;

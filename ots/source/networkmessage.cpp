@@ -65,15 +65,7 @@ bool NetworkMessage::ReadFromSocket(SOCKET socket)
 	int datasize = m_MsgBuf[0] | m_MsgBuf[1] << 8;
 	if((m_MsgSize != 2) || (datasize > NETWORKMESSAGE_MAXSIZE-2)){
 		int errnum;
-#if defined WIN32 || defined __WINDOWS__
-		errnum = ::WSAGetLastError();
-		if(errnum == EWOULDBLOCK){
-			m_MsgSize = 0;
-			return true;
-		}
-#else
 		errnum = errno;
-#endif
 
 		Reset();
 		return false;
@@ -108,31 +100,11 @@ bool NetworkMessage::WriteToSocket(SOCKET socket)
 	int sendBytes = 0;
 	int flags;
 
-#if defined WIN32 || defined __WINDOWS__
-	// Set the socket I/O mode; iMode = 0 for blocking; iMode != 0 for non-blocking
-	unsigned long mode = 1;
-	ioctlsocket(socket, FIONBIO, &mode);
-	flags = 0;
-#else
 	flags = MSG_DONTWAIT;
-#endif
 	int retry = 0;
   	do{
     	int b = send(socket, (char*)m_MsgBuf+sendBytes, std::min(m_MsgSize-sendBytes+2, 1000), flags);
 		if(b <= 0){
-#if defined WIN32 || defined __WINDOWS__
-			int errnum = ::WSAGetLastError();
-			if(errnum == EWOULDBLOCK){
-				b = 0;
-				OTSYS_SLEEP(10);
-				retry++;
-				if(retry == 10){
-					ret = false;
-					break;
-				}
-			}
-			else
-#endif
 			{
 				ret = false;
 				break;
@@ -141,10 +113,6 @@ bool NetworkMessage::WriteToSocket(SOCKET socket)
     	sendBytes += b;
 	}while(sendBytes < m_MsgSize+2);
 
-#if defined WIN32 || defined __WINDOWS__
-	mode = 0;
-	ioctlsocket(socket, FIONBIO, &mode);
-#endif
 
   return ret;
 }
@@ -263,11 +231,7 @@ void NetworkMessage::AddString(const char* value)
   if(!canAdd(stringlen+2) || stringlen > 8192)
     return;
   AddU16((unsigned short)stringlen);
-#ifdef USING_VISUAL_2005
-  strcpy_s((char*)m_MsgBuf + m_ReadPos, sizeof(m_MsgBuf)-m_ReadPos-1, value);
-#else
   strcpy((char*)m_MsgBuf + m_ReadPos, value);
-#endif //USING_VISUAL_2005
   m_ReadPos += stringlen;
   m_MsgSize += stringlen;
 }

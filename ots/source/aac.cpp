@@ -25,16 +25,16 @@
 #include "player.h"
 #include <fstream>
 #include <sstream>
-#include <boost/regex.hpp>
+#include <regex>
 
 std::string AccountCreator::process(std::string request)
 {
 	if (!g_config.ACCMAKER)
 		return "Sorry, account creator disabled";
 
-	boost::regex pattern("^([a-zA-Z ]{3,20}),([a-zA-Z0-9]{3,20}),([01]),([1-4])$");
-	boost::smatch part;
-	if (!boost::regex_match(request, part, pattern))
+	std::regex pattern("^([a-zA-Z ]{3,20}),([a-zA-Z0-9]{3,20}),([01]),([1-4])$");
+	std::smatch part;
+	if (!std::regex_match(request, part, pattern))
 		return "Sorry, invalid request format";
 
 		// gm check

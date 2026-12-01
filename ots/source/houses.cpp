@@ -25,7 +25,6 @@
 #include <libxml/parser.h>
 #include <sstream>
 #include <algorithm>
-#include <boost/tokenizer.hpp>
 
 extern LuaScript g_config;
 extern xmlMutexPtr xmlmutex;
@@ -235,8 +234,8 @@ void House::setOwner(std::string member)
 		owner.clear();
 	else
 	{
-		boost::tokenizer<> tokens(member, boost::char_delimiters_separator<char>(false, NULL, "\n"));
-		for (boost::tokenizer<>::iterator tok = tokens.begin(); tok != tokens.end(); ++tok)
+		std::vector<std::string> tokens = explodeString(member, '\n');
+		for (std::vector<std::string>::iterator tok = tokens.begin(); tok != tokens.end(); ++tok)
 		{
 			owner = *tok;	// pick first name from the list
 			return;
@@ -247,24 +246,24 @@ void House::setOwner(std::string member)
 void House::setSubOwners(std::string members)
 {
 	subOwners.clear();
-	boost::tokenizer<> tokens(members, boost::char_delimiters_separator<char>(false, NULL, "\n"));
-	for (boost::tokenizer<>::iterator tok = tokens.begin(); tok != tokens.end(); ++tok)
+	std::vector<std::string> tokens = explodeString(members, '\n');
+	for (std::vector<std::string>::iterator tok = tokens.begin(); tok != tokens.end(); ++tok)
 		subOwners.push_back(*tok);
 }
 
 void House::setDoorOwners(std::string members, const Position& pos)
 {
 	doorOwners[pos].clear();
-	boost::tokenizer<> tokens(members, boost::char_delimiters_separator<char>(false, NULL, "\n"));
-	for (boost::tokenizer<>::iterator tok = tokens.begin(); tok != tokens.end(); ++tok)
+	std::vector<std::string> tokens = explodeString(members, '\n');
+	for (std::vector<std::string>::iterator tok = tokens.begin(); tok != tokens.end(); ++tok)
 		doorOwners[pos].push_back(*tok);
 }
 
 void House::setGuests(std::string members)
 {
 	guests.clear();
-	boost::tokenizer<> tokens(members, boost::char_delimiters_separator<char>(false, NULL, "\n"));
-	for (boost::tokenizer<>::iterator tok = tokens.begin(); tok != tokens.end(); ++tok)
+	std::vector<std::string> tokens = explodeString(members, '\n');
+	for (std::vector<std::string>::iterator tok = tokens.begin(); tok != tokens.end(); ++tok)
 		guests.push_back(*tok);
 }
 

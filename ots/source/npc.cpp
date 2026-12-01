@@ -345,12 +345,7 @@ NpcScript::NpcScript(std::string scriptname, Npc* npc){
 	std::string datadir = g_config.getGlobalString("datadir");
     runFile(luaState, std::string(datadir + "npc/scripts/lib/npc.lua"));
 
-#ifdef USING_VISUAL_2005
-	FILE* in = NULL;
-	fopen_s(&in, scriptname.c_str(), "r");
-#else
 	FILE* in=fopen(scriptname.c_str(), "r");
-#endif //USING_VISUAL_2005
 
 	if(!in)
 		return;

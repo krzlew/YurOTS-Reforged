@@ -435,12 +435,7 @@ _player(NULL)
 	luaState = newState();
     runFile(luaState, std::string(datadir + "actions/lib/actions.lua"));
 
-#ifdef USING_VISUAL_2005
-	FILE* in = NULL;
-	fopen_s(&in, scriptname.c_str(), "r");
-#else
 	FILE* in=fopen(scriptname.c_str(), "r");
-#endif //USING_VISUAL_2005
 	if(!in){
 		std::cout << "Error: Can not open " << scriptname.c_str() << std::endl;
 		return;

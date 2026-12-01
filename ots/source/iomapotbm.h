@@ -27,7 +27,7 @@ class IOMapOTBM : public IOMap{
 public:
 	IOMapOTBM(){};
 	~IOMapOTBM(){};
-	virtual char* getSourceDescription(){ return "OTBM"; };
+	virtual const char* getSourceDescription(){ return "OTBM"; };
 	/** Load the map from an OTBM file
 	  * \param map Pointer to the Map
 	  * \param identifier Name of the OTBM-File to load

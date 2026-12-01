@@ -76,6 +76,7 @@ ItemType::ItemType()
 	blockSolid = false;
 	blockProjectile = false;
 	blockPathFind = false;
+	blockPickupable = false;
 
 	runeMagLevel    = -1;
 	magicfieldtype = -1;
@@ -358,7 +359,7 @@ int Items::loadFromOtb(std::string file)
 								if(datalen != sizeof(unsigned short))
 									return ERROR_INVALID_FORMAT;
 
-								unsigned short serverid = *(unsigned short*)p;
+								unsigned short serverid; memcpy(&serverid, p, sizeof(serverid));
 								if(serverid > 20000 && serverid < 20100)
 									serverid = serverid - 20000;
 
@@ -409,7 +410,7 @@ int Items::loadFromOtb(std::string file)
 								if(datalen != sizeof(unsigned short))
 									return ERROR_INVALID_FORMAT;
 
-								unsigned short otb_slot = *(unsigned short*)p;
+								unsigned short otb_slot; memcpy(&otb_slot, p, sizeof(otb_slot));
 
 								switch(otb_slot){
 								case OTB_SLOT_DEFAULT:
@@ -543,7 +544,7 @@ int Items::loadFromOtb(std::string file)
 								if(datalen != sizeof(unsigned short))
 									return ERROR_INVALID_FORMAT;
 
-								iType->rotateTo = *(unsigned short*)p;
+								{ unsigned short rotateTo; memcpy(&rotateTo, p, sizeof(rotateTo)); iType->rotateTo = rotateTo; }
 
 								break;
 							}

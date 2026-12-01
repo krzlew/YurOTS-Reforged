@@ -32,8 +32,7 @@
 #include <fstream>
 #endif
 
-#include <boost/config.hpp>
-#include <boost/bind.hpp>
+#include <functional>
 
 using namespace std;
 
@@ -675,7 +674,7 @@ Game::Game()
 	OTSYS_CREATE_THREAD(monitorThread, this);
 #endif
 
-	addEvent(makeTask(DECAY_INTERVAL, boost::bind(&Game::checkDecay,this,DECAY_INTERVAL)));
+	addEvent(makeTask(DECAY_INTERVAL, std::bind(&Game::checkDecay,this,DECAY_INTERVAL)));
 
 #ifdef CVS_DAY_CYCLE
 	int daycycle = 3600;
@@ -683,7 +682,7 @@ Game::Game()
 	light_hour = 0;
 	lightlevel = LIGHT_LEVEL_NIGHT;
 	light_state = LIGHT_STATE_NIGHT;
-	addEvent(makeTask(10000, boost::bind(&Game::checkLight, this, 10000)));
+	addEvent(makeTask(10000, std::bind(&Game::checkLight, this, 10000)));
 #endif //CVS_DAY_CYCLE
 }
 
@@ -1023,13 +1022,13 @@ bool Game::placeCreature(Position &pos, Creature* c
 			}
 
 			if(p){
-				c->eventCheck = addEvent(makeTask(1000, std::bind2nd(std::mem_fun(&Game::checkCreature), c->getID())));
+				c->eventCheck = addEvent(makeTask(1000, std::bind(&Game::checkCreature, std::placeholders::_1, c->getID())));
 			}
 			else{
-				c->eventCheck = addEvent(makeTask(500, std::bind2nd(std::mem_fun(&Game::checkCreature), c->getID())));
+				c->eventCheck = addEvent(makeTask(500, std::bind(&Game::checkCreature, std::placeholders::_1, c->getID())));
 			}
 
-			//c->eventCheckAttacking = addEvent(makeTask(2000, std::bind2nd(std::mem_fun(&Game::checkCreatureAttacking), c->getID())));
+			//c->eventCheckAttacking = addEvent(makeTask(2000, std::bind(&Game::checkCreatureAttacking, std::placeholders::_1, c->getID())));
 		}
 	}
 	else {
@@ -3773,7 +3772,7 @@ void Game::checkPlayerWalk(unsigned long id)
 		std::cout << "checkPlayerWalk - " << ticks << std::endl;
 #endif
 */
-		player->eventAutoWalk = addEvent(makeTask(ticks, std::bind2nd(std::mem_fun(&Game::checkPlayerWalk), id)));
+		player->eventAutoWalk = addEvent(makeTask(ticks, std::bind(&Game::checkPlayerWalk, std::placeholders::_1, id)));
 	}
 	else
 		player->eventAutoWalk = 0;
@@ -3791,7 +3790,7 @@ void Game::checkCreature(unsigned long id)
 		int oldThinkTicks = creature->onThink(thinkTicks);
 
 		if(thinkTicks > 0) {
-			creature->eventCheck = addEvent(makeTask(thinkTicks, std::bind2nd(std::mem_fun(&Game::checkCreature), id)));
+			creature->eventCheck = addEvent(makeTask(thinkTicks, std::bind(&Game::checkCreature, std::placeholders::_1, id)));
 		}
 		else
 			creature->eventCheck = 0;
@@ -3940,7 +3939,7 @@ void Game::changeOutfit(unsigned long id, int looktype){
 
 void Game::changeOutfitAfter(unsigned long id, int looktype, long time)
 {
-	addEvent(makeTask(time, boost::bind(&Game::changeOutfit, this,id, looktype)));
+	addEvent(makeTask(time, std::bind(&Game::changeOutfit, this,id, looktype)));
 }
 
 void Game::changeSpeed(unsigned long id, unsigned short speed)
@@ -4040,7 +4039,7 @@ void Game::checkCreatureAttacking(unsigned long id)
 						}
 					}
 
-					creature->eventCheckAttacking = addEvent(makeTask(2000, std::bind2nd(std::mem_fun(&Game::checkCreatureAttacking), id)));
+					creature->eventCheckAttacking = addEvent(makeTask(2000, std::bind(&Game::checkCreatureAttacking, std::placeholders::_1, id)));
 				}
 			}
 		}
@@ -4054,7 +4053,7 @@ void Game::checkDecay(int t)
 {
 	OTSYS_THREAD_LOCK_CLASS lockClass(gameLock, "Game::checkDecay()");
 
-	addEvent(makeTask(DECAY_INTERVAL, boost::bind(&Game::checkDecay,this,DECAY_INTERVAL)));
+	addEvent(makeTask(DECAY_INTERVAL, std::bind(&Game::checkDecay,this,DECAY_INTERVAL)));
 
 	list<decayBlock*>::iterator it;
 	for(it = decayVector.begin();it != decayVector.end();){
@@ -4156,7 +4155,7 @@ void Game::checkSpawns(int t)
 	OTSYS_THREAD_LOCK_CLASS lockClass(gameLock, "Game::checkSpawns()");
 
 	SpawnManager::instance()->checkSpawns(t);
-	this->addEvent(makeTask(t, std::bind2nd(std::mem_fun(&Game::checkSpawns), t)));
+	this->addEvent(makeTask(t, std::bind(&Game::checkSpawns, std::placeholders::_1, t)));
 }
 
 void Game::CreateDamageUpdate(Creature* creature, Creature* attackCreature, int damage)
@@ -4282,7 +4281,7 @@ void Game::playerAutoWalk(Player* player, std::list<Direction>& path)
 #endif
 */
 
-	player->eventAutoWalk = addEvent(makeTask(ticks, std::bind2nd(std::mem_fun(&Game::checkPlayerWalk), player->getID())));
+	player->eventAutoWalk = addEvent(makeTask(ticks, std::bind(&Game::checkPlayerWalk, std::placeholders::_1, player->getID())));
 
 	// then we schedule the movement...
   // the interval seems to depend on the speed of the char?
@@ -4730,7 +4729,7 @@ void Game::playerSetAttackedCreature(Player* player, unsigned long creatureid)
 	else if(attackedCreature) {
 		player->setAttackedCreature(attackedCreature);
 		stopEvent(player->eventCheckAttacking);
-		player->eventCheckAttacking = addEvent(makeTask(2000, std::bind2nd(std::mem_fun(&Game::checkCreatureAttacking), player->getID())));
+		player->eventCheckAttacking = addEvent(makeTask(2000, std::bind(&Game::checkCreatureAttacking, std::placeholders::_1, player->getID())));
 	}
 
 }
@@ -5339,7 +5338,7 @@ void Game::autoServerSave()
 {
 	OTSYS_THREAD_LOCK_CLASS lockClass(gameLock, "Game::autoServerSave()");
 	serverSave();
-	addEvent(makeTask(g_config.getGlobalNumber("autosave", 1)*60000, std::mem_fun(&Game::autoServerSave)));
+	addEvent(makeTask(g_config.getGlobalNumber("autosave", 1)*60000, std::mem_fn(&Game::autoServerSave)));
 }
 #endif //TLM_SERVER_SAVE
 
@@ -6018,7 +6017,7 @@ void Game::checkShutdown(int minutes)
 			++it;
 		}
 
-		addEvent(makeTask(60000, boost::bind(&Game::checkShutdown, this, minutes - 1)));
+		addEvent(makeTask(60000, std::bind(&Game::checkShutdown, this, minutes - 1)));
 	}
 }
 #endif //YUR_SHUTDOWN
@@ -6063,7 +6062,7 @@ void Game::creatureChangeLight(Player* player, int time, unsigned char lightleve
 void Game::checkLight(int t)
 {
 	OTSYS_THREAD_LOCK_CLASS lockClass(gameLock, "Game::checkLight()");
-	addEvent(makeTask(10000, boost::bind(&Game::checkLight, this, 10000)));
+	addEvent(makeTask(10000, std::bind(&Game::checkLight, this, 10000)));
 
 	light_hour = light_hour + light_hour_delta;
 	if(light_hour > 1440)

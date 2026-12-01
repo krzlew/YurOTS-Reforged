@@ -35,7 +35,7 @@ class IOMapXML : public IOMap {
   public:
 	IOMapXML(){};
 	~IOMapXML(){};
-	virtual char* getSourceDescription(){ return "OTX (XML2-based)"; };
+	virtual const char* getSourceDescription(){ return "OTX (XML2-based)"; };
 	/** Load the map from an XML file
 	  * \param map Pointer to the Map
 	  * \param identifier Name of the XML-File to load

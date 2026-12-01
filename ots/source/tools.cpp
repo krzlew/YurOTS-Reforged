@@ -27,12 +27,7 @@
 
 bool fileExists(char* filename)
 {
-#ifdef USING_VISUAL_2005
-	FILE *f = NULL;
-	fopen_s(&f, filename, "rb");
-#else
 	FILE *f = fopen(filename, "rb");
-#endif //USING_VISUAL_2005
 
 	bool exists = (f != NULL);
 	if (f != NULL)
@@ -235,3 +230,19 @@ std::string str(long value) { return std::to_string(value); }
 std::string str(unsigned long value) { return std::to_string(value); }
 std::string str(long long value) { return std::to_string(value); }
 std::string str(unsigned long long value) { return std::to_string(value); }
+
+std::vector<std::string> explodeString(const std::string& s, char delim)
+{
+	std::vector<std::string> tokens;
+	std::string::size_type start = 0;
+	while (start <= s.size())
+	{
+		std::string::size_type end = s.find(delim, start);
+		if (end == std::string::npos)
+			end = s.size();
+		if (end > start)
+			tokens.push_back(s.substr(start, end - start));
+		start = end + 1;
+	}
+	return tokens;
+}

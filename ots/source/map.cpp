@@ -27,16 +27,12 @@
 #include <map>
 #include <algorithm>
 
-#include <boost/config.hpp>
-#include <boost/bind.hpp>
+#include <functional>
 
 using namespace std;
 
 #include "iomap.h"
 
-#ifdef ENABLESQLMAPSUPPORT
-#include "iomapsql.h"
-#endif
 //#include "iomapbin.h"
 #include "iomapxml.h"
 #include "iomapotbm.h"
@@ -96,12 +92,6 @@ int Map::loadMap(std::string filename, std::string filekind) {
 		//ret = SPAWN_BUILTIN;
 		ret = SPAWN_XML;
 	}
-	#ifdef ENABLESQLMAPSUPPORT
-	else if(filekind == "SQL"){
-		loader = new IOMapSQL();
-		ret = SPAWN_SQL;
-	}
-	#endif
 	else{
  		std::cout << "FATAL: couldnt determine the map format! exiting1" << std::endl;
 		exit(1);

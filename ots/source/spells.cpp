@@ -29,8 +29,7 @@
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h> 
 
-#include <boost/config.hpp>
-#include <boost/bind.hpp>
+#include <functional>
 
 #include "spells.h"
 
@@ -254,12 +253,7 @@ SpellScript::SpellScript(const std::string &datadir, std::string scriptname, Spe
 	luaState = newState();
     runFile(luaState, std::string(datadir + "spells/lib/spells.lua"));
 	
-#ifdef USING_VISUAL_2005
-	FILE* in = NULL;
-	fopen_s(&in, scriptname.c_str(), "r");
-#else
 	FILE* in=fopen(scriptname.c_str(), "r");
-#endif //USING_VISUAL_2005
 
 	if(!in)
 		return;
@@ -765,7 +759,7 @@ int SpellScript::luaActionChangeSpeed(lua_State *L){
 	Creature* creature = spell->game->getCreatureByID((unsigned long)(long long)lua_tonumber(L, -1));
 	lua_pop(L,1);
 	
-	spell->game->addEvent(makeTask(time, boost::bind(&Game::changeSpeed, spell->game,creature->getID(), creature->getNormalSpeed()) ) );
+	spell->game->addEvent(makeTask(time, std::bind(&Game::changeSpeed, spell->game,creature->getID(), creature->getNormalSpeed()) ) );
 	Player* p = dynamic_cast<Player*>(creature);
 	if(p){
          spell->game->changeSpeed(creature->getID(), creature->getNormalSpeed()+speed); 
@@ -787,7 +781,7 @@ int SpellScript::luaActionChangeSpeedMonster(lua_State *L){
 	lua_pop(L,1);
 	
 	if(creature){
-		spell->game->addEvent(makeTask(time, boost::bind(&Game::changeSpeed, spell->game,creature->getID(), creature->getSpeed())));
+		spell->game->addEvent(makeTask(time, std::bind(&Game::changeSpeed, spell->game,creature->getID(), creature->getSpeed())));
 		spell->game->changeSpeed(creature->getID(), speed);
 		creature->hasteTicks = time;
     }

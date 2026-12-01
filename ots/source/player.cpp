@@ -25,7 +25,6 @@
 #include <sstream>
 #include <iostream>
 #include <algorithm>
-#include <boost/tokenizer.hpp>
 
 using namespace std;
 
@@ -33,6 +32,7 @@ using namespace std;
 
 #include "protocol.h"
 #include "player.h"
+#include "tools.h"
 #include "luascript.h"
 #include "const76.h"
 #include "chat.h"
@@ -2531,9 +2531,9 @@ void Player::receiveHouseWindow(std::string membersAfter)
 	}
 
 	std::string members = membersBefore + std::string("\n") + membersAfter;
-	boost::tokenizer<> tokens(members, boost::char_delimiters_separator<char>(false, NULL, "\n"));
+	std::vector<std::string> tokens = explodeString(members, '\n');
 
-	for (boost::tokenizer<>::iterator tok = tokens.begin(); tok != tokens.end(); ++tok)
+	for (std::vector<std::string>::iterator tok = tokens.begin(); tok != tokens.end(); ++tok)
 	{
 		Game* game = client->getGame();
 		Creature* creature = game->getCreatureByName(*tok);

@@ -33,6 +33,8 @@ int safe_atoi(const char* str);
 double timer();
 std::string article(const std::string& name);
 std::string tickstr(int ticks);
+// split on a delimiter, skipping empty tokens
+std::vector<std::string> explodeString(const std::string& s, char delim);
 std::string str(int value);
 std::string str(long value);
 std::string str(unsigned long value);

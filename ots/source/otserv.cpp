@@ -59,9 +59,6 @@
 #include "allocator.h"
 #endif
 
-#ifdef WIN32
-	#define ERROR_EINTR WSAEINTR
-#else
 	#include <fcntl.h>
 	#include <arpa/inet.h>
 	#include <signal.h>
@@ -75,7 +72,6 @@
 	#define _HOMEDIR_CONF_
 	
 	extern int errno; 
-#endif
 
 #ifdef __DEBUG_CRITICALSECTION__
 OTSYS_THREAD_LOCK_CLASS::LogList OTSYS_THREAD_LOCK_CLASS::loglist;
@@ -193,6 +189,7 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 	srand((unsigned)time(NULL));
 
 	SOCKET s = *(SOCKET*)dat;
+	delete (SOCKET*)dat;
 
 	NetworkMessage msg;
 	if (msg.ReadFromSocket(s))
@@ -444,10 +441,7 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 #endif
 
 
-#if defined WIN32 || defined WINDOWS
-#else
   return 0;
-#endif
 }
 
 
@@ -495,13 +489,9 @@ int main(int argc, char *argv[])
 #endif
 
 	// ignore sigpipe...
-#if defined __WINDOWS__ || defined WIN32
-		//nothing yet
-#else
 	struct sigaction sigh;
 	sigh.sa_handler = SIG_IGN;
 	sigaction(SIGPIPE, &sigh, NULL);
-#endif
 
 //	LOG_MESSAGE("main", EVENT, 1, "Starting server");
 
@@ -648,13 +638,6 @@ int main(int argc, char *argv[])
 		SpawnManager::instance()->loadSpawnsXML(g_game.getSpawnFile());
 		SpawnManager::instance()->startup();
 		break;
-	#ifdef ENABLESQLMAPSUPPORT
-	case SPAWN_SQL:
-		SpawnManager::initialize(&g_game);
-		SpawnManager::instance()->loadSpawnsSQL(g_config.getGlobalString("map"));
-		SpawnManager::instance()->startup();
-		break;
-	#endif
 	}
 
 #ifdef YUR_CVS_MODS
@@ -705,31 +688,13 @@ int main(int argc, char *argv[])
 
 #ifdef TLM_SERVER_SAVE
 	if (g_config.getGlobalNumber("autosave") > 0)
-		g_game.addEvent(makeTask(g_config.getGlobalNumber("autosave")*60000, std::mem_fun(&Game::autoServerSave)));
+		g_game.addEvent(makeTask(g_config.getGlobalNumber("autosave")*60000, std::mem_fn(&Game::autoServerSave)));
 	else
 		std::cout << ":: Auto server save disabled!" << std::endl;
 #endif //TLM_SERVER_SAVE
 
 
   	// Call to WSA Startup on Windows Systems...
-#ifdef WIN32
-	WORD wVersionRequested;
-	WSADATA wsaData;
-	wVersionRequested = MAKEWORD( 1, 1 );
-
-	if (WSAStartup(wVersionRequested, &wsaData) != 0)
-	{
-		ErrorMessage("Winsock startup failed!!");
-		return -1;
-	}
-
-	if ((LOBYTE(wsaData.wVersion) != 1) || (HIBYTE(wsaData.wVersion) != 1))
-	{
-		WSACleanup( );
-		ErrorMessage("No Winsock 1.1 found!");
-		return -1;
-	}
-#endif
 
 #ifdef YUR_CVS_MODS
 	std::string localip = "127.0.0.1";
@@ -800,6 +765,11 @@ int main(int argc, char *argv[])
 		std::cout << "WARNING: Change your IP in config.lua!\n" << std::endl;
 #endif //YUR_CVS_MODS
 
+	// localips = "no": always hand out the global IP (needed behind NAT/Docker,
+	// where clients appear to come from the local network)
+	if (g_config.getGlobalString("localips", "yes") == "no")
+		serverIPs.clear();
+
 	IpNetMask.first  = inet_addr(ip.c_str());
 	IpNetMask.second = 0;
 	serverIPs.push_back(IpNetMask);
@@ -824,36 +794,25 @@ int main(int argc, char *argv[])
 		SOCKET listen_socket = socket(AF_INET, SOCK_STREAM, 0);
 
 		if(listen_socket <= 0){
-#ifdef WIN32
-	    		WSACleanup();
-#endif
 			ErrorMessage("Unable to create server socket (1)!");
 			return -1;
   		} // if (listen_socket <= 0)
 
-#ifndef WIN32
 		int yes = 1;
 		// lose the pesky "Address already in use" error message
 		if(setsockopt(listen_socket, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof (int)) == -1){
 			ErrorMessage("Unable to set socket options!");
 			return -1;
 		}
-#endif
 
 		// bind socket on port
 		if(bind(listen_socket, (struct sockaddr*)&local_adress, sizeof(struct sockaddr_in)) < 0){
-#ifdef WIN32
-	    		WSACleanup();
-#endif
 			ErrorMessage("Unable to create server socket (2)!");
 			return -1;
   		} // if (bind(...))
 
 		// now we start listen on the new socket
 		if(listen(listen_socket, 10) == SOCKET_ERROR){
-#ifdef WIN32
-    			WSACleanup();
-#endif
     			ErrorMessage("Listen on server socket not possible!");
 			return -1;
 		} // if (listen(*listen_socket, 10) == -1)
@@ -871,11 +830,7 @@ int main(int argc, char *argv[])
 
 			int reads = select(1, &listen_set, NULL, NULL, &tv);
 			int errnum;
-#ifdef WIN32
-			errnum = WSAGetLastError();
-#else
 			errnum = errno;
-#endif
 			if(reads == SOCKET_ERROR){
 				break;
 			}
@@ -886,7 +841,7 @@ int main(int argc, char *argv[])
 
 			SOCKET s = accept(listen_socket, NULL, NULL); // accept a new connection
 			if(s > 0){
-				OTSYS_CREATE_THREAD(ConnectionHandler, (void*)&s);
+				OTSYS_CREATE_THREAD(ConnectionHandler, new SOCKET(s));
 			}
 			else{
 					accept_errors++;
@@ -895,9 +850,6 @@ int main(int argc, char *argv[])
 		closesocket(listen_socket);
 		listen_errors++;
   	}
-#ifdef WIN32
-  	WSACleanup();
-#endif
 
 #if defined __EXCEPTION_TRACER__
   	mainExceptionHandler.RemoveHandler();

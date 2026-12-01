@@ -32,7 +32,7 @@ class IOMapBin : public IOMap {
   public:
 	IOMapBin(){};
 	~IOMapBin(){};
-	virtual char* getSourceDescription(){ return "Binary file (OpenTibia Map, revision 1.1.2)"; };
+	virtual const char* getSourceDescription(){ return "Binary file (OpenTibia Map, revision 1.1.2)"; };
 	/** Load the map from an binary file
 	  * \param map Pointer to the Map
 	  * \param identifier Name of the binary file to load

@@ -53,7 +53,7 @@ FileLoader::~FileLoader()
 
 	for(int i = 0; i < CACHE_BLOCKS; i++){
 		if(m_cached_data[i].data)
-			delete m_cached_data[i].data;
+			delete[] m_cached_data[i].data;
 	}
 }
 
@@ -61,12 +61,7 @@ FileLoader::~FileLoader()
 bool FileLoader::openFile(const char* filename, bool write, bool caching /*= false*/)
 {
 	if(write) {
-#ifdef USING_VISUAL_2005
-		m_file = NULL;
-		fopen_s(&m_file, filename, "wb");
-#else
 		m_file = fopen(filename, "wb");
-#endif //USING_VISUAL_2005
 		if(m_file) {
 				uint32_t version = 0;
 				writeData(&version, sizeof(version), false);
@@ -79,12 +74,7 @@ bool FileLoader::openFile(const char* filename, bool write, bool caching /*= fal
 	}
 	else {
 		uint32_t version;
-#ifdef USING_VISUAL_2005
-		m_file = NULL;
-		fopen_s(&m_file, filename, "rb");
-#else
 		m_file = fopen(filename, "rb");
-#endif //USING_VISUAL_2005
 		if(m_file){
 			fread(&version, sizeof(uint32_t), 1, m_file);
 			if(version > 0){
@@ -145,7 +135,7 @@ const unsigned char* FileLoader::getProps(const NODE node, uint32_t &size)
 			unsigned char *tmp = new unsigned char[m_buffer_size+1024];
 			memcpy(tmp, m_buffer, m_buffer_size);
 			m_buffer_size = m_buffer_size + 1024;
-			delete m_buffer;
+			delete[] m_buffer;
 			m_buffer = tmp;
 		}
 		m_buffer[position] = byte;

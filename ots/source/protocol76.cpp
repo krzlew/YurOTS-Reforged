@@ -2411,13 +2411,7 @@ void Protocol76::sendThingAppear(const Thing *thing){
 			std::string tempstring;
 			tempstring = "Your last visit was on ";
 			time_t lastlogin = player->getLastLoginSaved();
-#ifdef USING_VISUAL_2005
-			char buf[128];
-			ctime_s(buf, sizeof(buf), &lastlogin);
-			tempstring += buf;
-#else
 			tempstring += ctime(&lastlogin);
-#endif //USING_VISUAL_2005
 			tempstring.erase(tempstring.length() -1);
 			tempstring += ".";
 

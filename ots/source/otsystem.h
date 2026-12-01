@@ -25,176 +25,71 @@
 #include "definitions.h"
 #include "logger.h"
 
-
 #include <list>
 #include <algorithm>
+#include <chrono>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
 
-#if defined WIN32 || defined __WINDOWS__
-#ifdef __WIN_LOW_FRAG_HEAP__
-#define _WIN32_WINNT 0x0501
-#endif
-#include <windows.h>
-#include <process.h>    /* _beginthread, _endthread */
-#include <stddef.h>
-#include <stdlib.h>
-#include <conio.h>
-#include <sys/timeb.h>
-#include <winsock.h>
-
-#define OTSYS_CREATE_THREAD(a, b) _beginthread(a, 0, b)
-
-#ifndef __DEBUG_CRITICALSECTION__
-	#define OTSYS_THREAD_LOCKVAR CRITICAL_SECTION
-
-	#define OTSYS_THREAD_LOCKVARINIT(a) InitializeCriticalSection(&a);
-	#define OTSYS_THREAD_LOCKVARRELEASE(a) DeleteCriticalSection(&a);
-	#define OTSYS_THREAD_LOCK(a, b)        EnterCriticalSection(&a);
-	#define OTSYS_THREAD_UNLOCK(a, b)      LeaveCriticalSection(&a);
-	#define OTSYS_THREAD_UNLOCK_PTR(a, b)  LeaveCriticalSection(a);
-#else
-	#define OTSYS_THREAD_LOCKVAR HANDLE
-	
-	static void addLockLog(OTSYS_THREAD_LOCKVAR* a, const char* s, bool lock);
-
-	struct logBlock {
-		bool lock;
-		unsigned long mutexaddr;
-		std::string str;
-		uint64_t time;
-		int threadid;
-	};
-
-	#define OTSYS_THREAD_LOCKVARINIT(a)    a = CreateMutex(NULL, FALSE, NULL);
-	#define OTSYS_THREAD_LOCKVARRELEASE(a) CloseHandle(a);
-	#define OTSYS_THREAD_LOCK(a, b) { WaitForSingleObject(a,INFINITE); addLockLog(&a, b, true);}
-	inline int OTSYS_THREAD_LOCKEX(HANDLE a, int b)   {return WaitForSingleObject(a, b);}
-	#define OTSYS_THREAD_UNLOCK(a, b)         {addLockLog(&a, b, false); ReleaseMutex(a);}
-	#define OTSYS_THREAD_UNLOCK_PTR(a, b)     {addLockLog(a, b, false); ReleaseMutex(*a);}
-#endif
-
-	#define OTSYS_THREAD_TIMEOUT			  WAIT_TIMEOUT
-	#define OTSYS_THREAD_SIGNALVARINIT(a) a = CreateEvent(NULL, FALSE, FALSE, NULL)
-	#define OTSYS_THREAD_SIGNAL_SEND(a)   SetEvent(a);
-
-typedef HANDLE OTSYS_THREAD_SIGNALVAR;
-
-inline __int64 OTSYS_TIME()
-{
-  _timeb t;
-#ifdef USING_VISUAL_2005
-  _ftime_s(&t);
-#else
-  _ftime(&t);
-#endif // USING_VISUAL_2005
-  return ((__int64)t.millitm) + ((__int64)t.time) * 1000;
-}
-
-inline int OTSYS_THREAD_WAITSIGNAL(OTSYS_THREAD_SIGNALVAR& signal, OTSYS_THREAD_LOCKVAR& lock)
-{
-  //LeaveCriticalSection(&lock);
-	OTSYS_THREAD_UNLOCK(lock, "OTSYS_THREAD_WAITSIGNAL");
-  WaitForSingleObject(signal, INFINITE);
-  //EnterCriticalSection(&lock);
-	OTSYS_THREAD_LOCK(lock, "OTSYS_THREAD_WAITSIGNAL");
-
-  return -0x4711;
-}
-
-inline void OTSYS_SLEEP(uint32_t t){
-	Sleep(t);
-}
-
-
-inline int OTSYS_THREAD_WAITSIGNAL_TIMED(OTSYS_THREAD_SIGNALVAR& signal, OTSYS_THREAD_LOCKVAR& lock, __int64 cycle)
-{
-  __int64 tout64 = (cycle - OTSYS_TIME());
-  
-  DWORD tout = 0;
-  if (tout64 > 0)
-    tout = (DWORD)(tout64);
-
-  //LeaveCriticalSection(&lock);
-	OTSYS_THREAD_UNLOCK(lock, "OTSYS_THREAD_WAITSIGNAL_TIMED");
-  int ret = WaitForSingleObject(signal, tout);
-  //EnterCriticalSection(&lock);
-	OTSYS_THREAD_LOCK(lock, "OTSYS_THREAD_WAITSIGNAL_TIMED");
-
-  return ret;
-}
-
-typedef int socklen_t;
-
-#else  // #if defined WIN32 || defined __WINDOWS__
-
-#include <pthread.h>
-#include <semaphore.h>
-#include <time.h>
 #include <sys/types.h>
-#include <sys/timeb.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <netdb.h>
-#include <stdint.h>
+#include <unistd.h>
 #include <errno.h>
 
-#define PTHREAD_MUTEX_RECURSIVE_NP PTHREAD_MUTEX_RECURSIVE
+// Thread helpers. The OTSYS_* names are kept from the original pthread/Win32
+// layer; they are now backed by the C++ standard library.
 
+typedef std::recursive_mutex OTSYS_THREAD_LOCKVAR;
+typedef std::condition_variable_any OTSYS_THREAD_SIGNALVAR;
 
-inline void OTSYS_CREATE_THREAD(void *(*a)(void*), void *b)
+#define OTSYS_THREAD_TIMEOUT ETIMEDOUT
+
+inline void OTSYS_CREATE_THREAD(void *(*func)(void*), void *arg)
 {
-  pthread_attr_t attr;
-  pthread_t id;
-  pthread_attr_init(&attr);
-  pthread_attr_setdetachstate(&attr,PTHREAD_CREATE_DETACHED);
-  pthread_create(&id, &attr, a, b);
+	std::thread(func, arg).detach();
 }
 
-typedef pthread_mutex_t OTSYS_THREAD_LOCKVAR;
+inline void OTSYS_THREAD_LOCKVARINIT(OTSYS_THREAD_LOCKVAR&) {}
+inline void OTSYS_THREAD_LOCKVARRELEASE(OTSYS_THREAD_LOCKVAR&) {}
+inline void OTSYS_THREAD_SIGNALVARINIT(OTSYS_THREAD_SIGNALVAR&) {}
 
-inline void OTSYS_THREAD_LOCKVARINIT(OTSYS_THREAD_LOCKVAR& l) {
-		  pthread_mutexattr_t attr;
-		  pthread_mutexattr_init(&attr);
-		  pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE_NP);
-		  pthread_mutex_init(&l, &attr);
-}
-
-#define OTSYS_THREAD_LOCKVARRELEASE(a)  //todo: working macro
-
-#define OTSYS_THREAD_LOCK(a, b)          pthread_mutex_lock(&a);
-#define OTSYS_THREAD_UNLOCK(a, b)        pthread_mutex_unlock(&a);
-#define OTSYS_THREAD_UNLOCK_PTR(a, b)    pthread_mutex_unlock(a);
-#define OTSYS_THREAD_TIMEOUT			  ETIMEDOUT
-#define OTSYS_THREAD_SIGNALVARINIT(a) pthread_cond_init(&a, NULL);
-#define OTSYS_THREAD_SIGNAL_SEND(a)   pthread_cond_signal(&a);
-
-typedef pthread_cond_t OTSYS_THREAD_SIGNALVAR;
+#define OTSYS_THREAD_LOCK(a, b)          (a).lock();
+#define OTSYS_THREAD_UNLOCK(a, b)        (a).unlock();
+#define OTSYS_THREAD_UNLOCK_PTR(a, b)    (a)->unlock();
+#define OTSYS_THREAD_SIGNAL_SEND(a)      (a).notify_one();
 
 inline void OTSYS_SLEEP(int t)
 {
-  timespec tv;
-  tv.tv_sec  = t / 1000;
-  tv.tv_nsec = (t % 1000)*1000000;
-  nanosleep(&tv, NULL);
+	std::this_thread::sleep_for(std::chrono::milliseconds(t));
 }
 
+// wall clock in milliseconds since the epoch (used for timestamps and scheduling)
 inline __int64 OTSYS_TIME()
 {
-  timeb t;
-  ftime(&t);
-  return ((__int64)t.millitm) + ((__int64)t.time) * 1000;
+	return std::chrono::duration_cast<std::chrono::milliseconds>(
+		std::chrono::system_clock::now().time_since_epoch()).count();
 }
 
-#define OTSYS_THREAD_WAITSIGNAL(a,b) pthread_cond_wait(&a, &b)
-
-inline int OTSYS_THREAD_WAITSIGNAL_TIMED(OTSYS_THREAD_SIGNALVAR& signal, OTSYS_THREAD_LOCKVAR& lock, __int64 cycle) {
-		  timespec tv;
-		  tv.tv_sec = (__int64)(cycle / 1000);
-		  // tv_nsec is in nanoseconds while we only store microseconds...
-		  tv.tv_nsec = (__int64)(cycle % 1000) * 1000000;
-		  return pthread_cond_timedwait(&signal, &lock, &tv);
+// lock must be held (once) by the caller; returns 0 when signalled
+inline int OTSYS_THREAD_WAITSIGNAL(OTSYS_THREAD_SIGNALVAR& signal, OTSYS_THREAD_LOCKVAR& lock)
+{
+	signal.wait(lock);
+	return 0;
 }
 
+// waits until signalled or until the absolute time 'cycle' (OTSYS_TIME() scale);
+// returns OTSYS_THREAD_TIMEOUT on timeout, 0 when signalled
+inline int OTSYS_THREAD_WAITSIGNAL_TIMED(OTSYS_THREAD_SIGNALVAR& signal, OTSYS_THREAD_LOCKVAR& lock, __int64 cycle)
+{
+	std::chrono::system_clock::time_point until{std::chrono::milliseconds(cycle)};
+	if (signal.wait_until(lock, until) == std::cv_status::timeout)
+		return OTSYS_THREAD_TIMEOUT;
+	return 0;
+}
 
 #ifndef SOCKET
 #define SOCKET int
@@ -204,65 +99,6 @@ inline int OTSYS_THREAD_WAITSIGNAL_TIMED(OTSYS_THREAD_SIGNALVAR& signal, OTSYS_T
 #define closesocket close
 #endif
 
-
-#endif // #if defined WIN32 || defined __WINDOWS__
-
-
-#ifdef __DEBUG_CRITICALSECTION__
-
-class OTSYS_THREAD_LOCK_CLASS{
-public:
-	inline OTSYS_THREAD_LOCK_CLASS(OTSYS_THREAD_LOCKVAR &a){
-		logmsg = NULL;
-		mutex = &a;
-		OTSYS_THREAD_LOCK(a, NULL)
-	};
-
-	inline OTSYS_THREAD_LOCK_CLASS(OTSYS_THREAD_LOCKVAR &a, const char* s){
-		mutex = &a;
-		OTSYS_THREAD_LOCK(a, NULL)
-
-		logmsg = s;
-
-		OTSYS_THREAD_LOCK_CLASS::addLog(mutex, s, true);
-	}
-
-	static void addLog(OTSYS_THREAD_LOCKVAR* a, const char *s, bool lock) {
-		if(s == NULL)
-			return;
-
-    logBlock lb;
-		lb.mutexaddr = (unsigned long)(a);
-		lb.lock = lock;
-		lb.str = s;
-		lb.time = OTSYS_TIME();
-		lb.threadid = GetCurrentThreadId();
-
-		OTSYS_THREAD_LOCK_CLASS::loglist.push_back(lb);
-
-		if(OTSYS_THREAD_LOCK_CLASS::loglist.size() > 1000) {
-			OTSYS_THREAD_LOCK_CLASS::loglist.pop_front();
-		}
-	}
-
-	inline ~OTSYS_THREAD_LOCK_CLASS(){
-		OTSYS_THREAD_LOCK_CLASS::addLog(mutex, logmsg, false);
-		OTSYS_THREAD_UNLOCK_PTR(mutex, NULL)
-	};
-		
-	OTSYS_THREAD_LOCKVAR *mutex;
-	const char* logmsg;
-	typedef std::list< logBlock > LogList;
-	static LogList loglist;
-};
-
-static void addLockLog(OTSYS_THREAD_LOCKVAR* a, const char* s, bool lock)
-{
-	OTSYS_THREAD_LOCK_CLASS::addLog(a, s, lock);
-}
-
-#else
-
 class OTSYS_THREAD_LOCK_CLASS{
 public:
 	inline OTSYS_THREAD_LOCK_CLASS(OTSYS_THREAD_LOCKVAR &a){
@@ -278,10 +114,8 @@ public:
 	inline ~OTSYS_THREAD_LOCK_CLASS(){
 		OTSYS_THREAD_UNLOCK_PTR(mutex, NULL)
 	};
-		
+
 	OTSYS_THREAD_LOCKVAR *mutex;
 };
-
-#endif //__DEBUG_CRITICALSECTION__
 
 #endif // #ifndef __OTTHREAD_H__
