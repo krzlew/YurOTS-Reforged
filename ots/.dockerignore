@@ -1,0 +1,5 @@
+build*/
+docs/
+perl/
+tools/
+*.md

@@ -37,6 +37,10 @@ location = "Poland"
 -- the ip the server should redirect too (auto - set as first local ip)
 ip = os.getenv("OTS_IP") or "auto"
 
+-- give clients from the server's local networks the local address instead of the ip above (yes/no)
+-- set to "no" behind NAT or in Docker, where port-forwarded clients look local
+localips = os.getenv("OTS_LOCAL_IPS") or "yes"
+
 -- The messagebox you sometimes get before you choose characters
 motd = "Welcome to YurOTS"
 motdnum="0"
