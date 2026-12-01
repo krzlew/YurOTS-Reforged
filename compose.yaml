@@ -44,9 +44,11 @@ services:
       OTS_SQL_USER: ${OTS_SQL_USER:-yurots}
       OTS_SQL_PASS: ${OTS_SQL_PASS}
     volumes:
-      # houses, guilds and (in XML mode) accounts/players are saved under data/
-      - ots-data:/srv/ots/data
+      # houses, guilds and (in XML mode) accounts/players; game data stays in the image
+      - ots-state:/srv/ots/state
+    # on stop the server logs everyone out and saves before exiting
+    stop_grace_period: 30s
 
 volumes:
   db-data:
-  ots-data:
+  ots-state:

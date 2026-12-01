@@ -16,9 +16,10 @@ This repository starts from the original **YurOTS 0.9.4f** release, imported as-
 What changed against the 2006 code:
 
 - **Build**: CMake replaces the Dev-C++/MSVC projects. The feature switches (`YUR_*`, `TLM_*`, ...) from the Dev-C++ project are in `ots/CMakeLists.txt`. Windows-only code is removed.
-- **Lua 5.0 → 5.4**: the C++ binding is ported. Numbers are passed to scripts as integers, so texts show `100`, not `100.0`. `fishing.lua` uses `//` where 5.4 requires integer arguments.
+- **Lua 5.0 → 5.4**: the C++ binding is ported. Numbers are passed to scripts as integers, so texts show `100`, not `100.0`. `fishing.lua` uses `//` where 5.4 requires integer arguments. Errors in action, spell and NPC scripts are now logged with file and line. Before, failing action and spell scripts stopped working without any message.
 - **Standard library**: threads, locks and timers use `std::thread`/`std::recursive_mutex`/`std::chrono`. Boost (`bind`, `function`, `regex`, `tokenizer`) and `hash_map` are replaced by their `std` counterparts.
 - **64-bit fixes**: the 2006 code assumed a 4-byte `long`. Fixed: reading `items.otb`/OTBM headers, client IP checks, IP bans, `/info`, and `rand()` overflows (Linux `RAND_MAX` is 2^31-1) in hit, defense and loot chances.
+- **Linux fixes**: NPC files are lowercase, because the server looks them up in lowercase and Linux file names are case-sensitive (before, no NPC loaded on Linux). SIGTERM/SIGINT log everyone out, save and exit, so `docker compose stop` and Ctrl+C no longer lose progress since the last autosave.
 - **Other fixes**: undefined behaviour and memory errors found with ASan/UBSan, including a stack overwrite in `/info`, a race when handing sockets to connection threads, and unaligned reads.
 - **MySQL backend** (new): `sourcedata = "SQL"` stores accounts, players, items, depots, storage, deaths, spells and VIP lists in MySQL/MariaDB. The XML backend still works.
 - **Config**: `config.lua` is read from the working directory, falling back to `~/.otserv/config.lua`. Selected settings can be overridden by environment variables (see below). The new `localips` option is needed behind NAT/Docker.
@@ -33,7 +34,8 @@ docker compose run --rm ots --import-xml   # once: copy data/ accounts and playe
 
 - `OTS_IP` is the address the server hands out in the character list. Use your LAN or public IP so the client can reach it (`127.0.0.1` only works for a client on the same machine). Keep the host port at 7171, because the character list advertises port 7171.
 - `--import-xml` copies `ots/data/accounts`, `players` and `vip` into the database: the sample account `111111` / `tibia` and the character templates `0`–`4` used by the built-in account maker. Run it once on an empty database. It updates players that already exist.
-- Houses, guilds and other server state are saved under `/srv/ots/data` (volume `ots-data`). The database lives in the volume `db-data`.
+- The image holds the game data (map, items, scripts, monsters, NPCs), so `docker compose up -d --build` applies changes to them. What the server writes lives in the volume `ots-state` (`/srv/ots/state`): houses, `houseitems.xml`, `guilds.xml`, `queue.xml`, `report.log`, and in XML mode also `players`, `accounts` and `vip`. These start as copies of the files in `ots/data/` on the first run. The database lives in the volume `db-data`.
+- `docker compose stop` logs online players out and saves before the server exits.
 - Set `OTS_SOURCEDATA=XML` to use the XML files instead of MySQL. The MariaDB service still starts, but the server doesn't use it.
 
 Connect with a Tibia 7.6 client through an IP changer pointed at `OTS_IP`.
