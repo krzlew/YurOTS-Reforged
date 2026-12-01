@@ -5372,28 +5372,7 @@ void Game::vipLogout(std::string vipname)
 bool Game::isPlayer(std::string name)
 {
 	OTSYS_THREAD_LOCK_CLASS lockClass(gameLock, "Game::isPlayer()");
-	extern xmlMutexPtr xmlmutex;
-
-	std::string datadir = g_config.getGlobalString("datadir");
-	std::string filenamecheck = datadir + "players/" + name + ".xml";
-	std::transform(filenamecheck.begin(),filenamecheck.end(), filenamecheck.begin(), (int(*)(int))tolower);
-
-	xmlDocPtr doc;
-	xmlMutexLock(xmlmutex);
-	doc = xmlParseFile(filenamecheck.c_str());
-
-	if (doc)
-	{
-		xmlMutexUnlock(xmlmutex);
-		xmlFreeDoc(doc);
-		return true;
-	}
-	else
-	{
-		xmlMutexUnlock(xmlmutex);
-		xmlFreeDoc(doc);
-		return false;
-	}
+	return IOPlayer::instance()->playerExists(name);
 }
 #endif //ELEM_VIP_LIST
 

@@ -5,6 +5,7 @@ Steps: status query, account login (character list), game login, logout.
 Exit code 0 when every step passes.
 
 usage: smoke_login.py [--host H] [--port P] [--account N] [--password PW] [--character NAME]
+       smoke_login.py --create "Name,password,sex,vocation"   (built-in account maker, then log in)
 """
 import argparse
 import socket
@@ -84,6 +85,16 @@ def status(host, port):
     return text
 
 
+def create_account(host, port, request):
+    with connect(host, port) as s:
+        s.sendall(frame(b"\xac\xff" + request.encode("latin-1")))
+        reply = Reader(recv_frame(s)).str()
+    prefix = "Your account number is "
+    if not reply.startswith(prefix):
+        raise AssertionError("account maker: " + reply)
+    return int(reply[len(prefix):])
+
+
 def account_login(host, port, account, password):
     # 0x01 = login protocol, 0x02 = client OS, then version 760 and 12 bytes of file signatures
     payload = b"\x01\x02" + struct.pack("<H", 760) + b"\x00" * 13 + struct.pack("<I", account) + tstr(password)
@@ -140,11 +151,16 @@ def main():
     ap.add_argument("--account", type=int, default=111111)
     ap.add_argument("--password", default="tibia")
     ap.add_argument("--character", default="Yurez")
+    ap.add_argument("--create", metavar="NAME,PASS,SEX,VOC")
     a = ap.parse_args()
 
     try:
         status(a.host, a.port)
         print("status ok")
+        if a.create:
+            a.account = create_account(a.host, a.port, a.create)
+            a.character, a.password = a.create.split(",")[:2]
+            print("account created:", a.account)
         chars = account_login(a.host, a.port, a.account, a.password)
         print("account login ok:", ", ".join("%s @ %s:%d" % (c[0], c[2], c[3]) for c in chars))
         pid, size = game_login(a.host, a.port, a.account, a.password, a.character)

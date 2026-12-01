@@ -37,6 +37,10 @@
 
 #include "ioaccount.h"
 #include "ioplayer.h"
+#ifdef __USE_MYSQL__
+#include "database.h"
+#include "ioplayersql.h"
+#endif
 
 #include "status.h"
 #include "spells.h"
@@ -558,6 +562,28 @@ int main(int argc, char *argv[])
 		return -1;
 	}
 	std::cout << "[done]" << std::endl;
+
+#ifdef __USE_MYSQL__
+	if (argc > 1 && std::string(argv[1]) == "--import-xml")
+	{
+		std::cout << ":: Importing XML accounts and players into the database..." << std::endl;
+		return importXmlToSql() ? 0 : 1;
+	}
+
+	if (g_config.getGlobalString("sourcedata") == "SQL")
+	{
+		std::cout << ":: Connecting to the database...    ";
+		if (!Database::instance().connect())
+		{
+			ErrorMessage("Could not connect to the database!");
+			return -1;
+		}
+		std::cout << "[done]" << std::endl;
+	}
+#endif
+	// create the account/player backends before any connection thread uses them
+	IOAccount::instance();
+	IOPlayer::instance();
 
 
 #ifdef YUR_GUILD_SYSTEM

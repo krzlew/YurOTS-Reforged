@@ -43,6 +43,7 @@ class IOPlayerXML : protected IOPlayer{
 	  * \param player the player to save
 	  */
 	bool savePlayer(Player* player);
+	virtual bool playerExists(const std::string& name);
 	IOPlayerXML();
 	virtual ~IOPlayerXML(){};
   private:

@@ -10,7 +10,7 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
 
-option(YUROTS_MYSQL "Build the MySQL/MariaDB account and player backend" OFF)
+option(YUROTS_MYSQL "Build the MySQL/MariaDB account and player backend" ON)
 option(YUROTS_SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
 find_package(PkgConfig REQUIRED)

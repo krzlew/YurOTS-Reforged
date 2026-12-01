@@ -19,6 +19,8 @@
 //////////////////////////////////////////////////////////////////////
 
 #include <sstream>
+#include <fstream>
+#include <algorithm>
 
 #include "ioplayer.h"
 #include "ioplayerxml.h"
@@ -655,6 +657,13 @@ bool IOPlayerXML::loadPlayer(Player* player, std::string name){
 	}	
 	xmlMutexUnlock(xmlmutex);	
 	return false;
+}
+
+bool IOPlayerXML::playerExists(const std::string& name)
+{
+	std::string filename = g_config.getGlobalString("datadir") + "players/" + name + ".xml";
+	std::transform(filename.begin(), filename.end(), filename.begin(), tolower);
+	return std::ifstream(filename).good();
 }
 
 bool IOPlayerXML::LoadContainer(xmlNodePtr nodeitem,Container* ccontainer)

@@ -76,6 +76,7 @@ promoted_vocations = {"a master sorcerer", "an elder druid", "a royal paladin", 
 
 --- SQL part
 sql_host = os.getenv("OTS_SQL_HOST") or "localhost"
+sql_port = os.getenv("OTS_SQL_PORT") or "3306"
 sql_user = os.getenv("OTS_SQL_USER") or "root"
 sql_pass = os.getenv("OTS_SQL_PASS") or ""
 sql_db   = os.getenv("OTS_SQL_DB") or "otserv"

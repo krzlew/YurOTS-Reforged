@@ -662,6 +662,7 @@ protected:
 	friend class Map;
 	friend class IOPlayerXML;
 	friend class IOPlayerSQL;
+	friend class IOPlayerSQL;
 };
 
 

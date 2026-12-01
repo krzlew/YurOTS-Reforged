@@ -1,0 +1,97 @@
+//////////////////////////////////////////////////////////////////////
+// YurOTS Reforged - accounts stored in MySQL/MariaDB
+//////////////////////////////////////////////////////////////////////
+// This program is free software; you can redistribute it and/or
+// modify it under the terms of the GNU General Public License
+// as published by the Free Software Foundation; either version 2
+// of the License, or (at your option) any later version.
+//////////////////////////////////////////////////////////////////////
+
+#ifdef __USE_MYSQL__
+
+#include "ioaccountsql.h"
+#include "database.h"
+
+#include <sstream>
+
+IOAccountSQL::IOAccountSQL()
+{
+}
+
+Account IOAccountSQL::loadAccount(unsigned long accno)
+{
+	Account acc;
+	Database& db = Database::instance();
+	std::lock_guard<std::recursive_mutex> guard(db.getLock());
+
+	std::ostringstream query;
+	query << "SELECT password, type, premdays FROM accounts WHERE id = " << accno;
+	DBResultPtr result = db.storeQuery(query.str());
+	if (!result || !result->next())
+		return acc;
+
+	acc.password = result->getString("password");
+	acc.accType = (int)result->getInt("type");
+	acc.premDays = (int)result->getInt("premdays");
+
+	query.str("");
+	query << "SELECT name FROM players WHERE account_id = " << accno;
+	result = db.storeQuery(query.str());
+	if (result)
+	{
+		while (result->next())
+			acc.charList.push_back(result->getString("name"));
+	}
+
+	// same order as the XML backend (byte-wise sort)
+	acc.charList.sort();
+	acc.accnumber = accno;
+	return acc;
+}
+
+bool IOAccountSQL::getPassword(unsigned long accno, const std::string &name, std::string &password)
+{
+	Database& db = Database::instance();
+	std::lock_guard<std::recursive_mutex> guard(db.getLock());
+
+	std::ostringstream query;
+	query << "SELECT a.password, p.name FROM accounts a JOIN players p ON p.account_id = a.id"
+	      << " WHERE a.id = " << accno << " AND p.name = " << db.escape(name);
+	DBResultPtr result = db.storeQuery(query.str());
+	if (!result || !result->next())
+		return false;
+
+	// the XML backend matches the character name case-sensitively
+	if (result->getString("name") != name)
+		return false;
+
+	password = result->getString("password");
+	return true;
+}
+
+bool IOAccountSQL::accountExists(unsigned long accno)
+{
+	std::ostringstream query;
+	query << "SELECT id FROM accounts WHERE id = " << accno;
+	DBResultPtr result = Database::instance().storeQuery(query.str());
+	return result && result->next();
+}
+
+#ifdef YUR_BUILTIN_AAC
+// The character list is not stored here: characters belong to an account
+// through players.account_id, written when the player is saved.
+bool IOAccountSQL::saveAccount(const Account& account)
+{
+	Database& db = Database::instance();
+	std::lock_guard<std::recursive_mutex> guard(db.getLock());
+
+	std::ostringstream query;
+	query << "INSERT INTO accounts (id, password, type, premdays) VALUES ("
+	      << account.accnumber << ", " << db.escape(account.password) << ", "
+	      << account.accType << ", " << account.premDays << ")"
+	      << " ON DUPLICATE KEY UPDATE password = VALUES(password), type = VALUES(type), premdays = VALUES(premdays)";
+	return db.execute(query.str());
+}
+#endif //YUR_BUILTIN_AAC
+
+#endif // __USE_MYSQL__
