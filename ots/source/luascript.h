@@ -174,6 +174,8 @@ public:
   // Lua 5.4 helpers
   static lua_State* newState();
   static bool runFile(lua_State* L, const std::string& file);
+  // log the error message on top of the stack (left by a failed lua_pcall) and pop it
+  static void reportError(lua_State* L, const char* callback);
   // keep a C++ object pointer in the registry (Lua numbers can't hold 64-bit pointers)
   void setRegistryPointer(const char* key, void* ptr);
   static void* getRegistryPointer(lua_State* L, const char* key);

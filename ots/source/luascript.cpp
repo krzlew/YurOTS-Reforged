@@ -324,6 +324,13 @@ bool LuaScript::runFile(lua_State* L, const std::string& file)
 	return true;
 }
 
+void LuaScript::reportError(lua_State* L, const char* callback)
+{
+	const char* err = lua_tostring(L, -1);
+	std::cout << "Lua error in " << callback << ": " << (err ? err : "unknown error") << std::endl;
+	lua_pop(L, 1);
+}
+
 void LuaScript::setRegistryPointer(const char* key, void* ptr)
 {
 	lua_pushlightuserdata(luaState, ptr);

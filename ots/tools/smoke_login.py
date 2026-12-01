@@ -120,7 +120,7 @@ def account_login(host, port, account, password):
     return chars
 
 
-def game_login(host, port, account, password, character):
+def game_login(host, port, account, password, character, say=(), use_slot=None):
     # 0x0A = game protocol; then OS (u16), version, GM flag, account, name, password
     payload = (b"\x0a" + struct.pack("<HHB", 2, 760, 0) + struct.pack("<I", account)
                + tstr(character) + tstr(password))
@@ -139,6 +139,25 @@ def game_login(host, port, account, password, character):
             seen_map = b"\x64" in recv_frame(s)
         if not seen_map:
             raise AssertionError("no map description received")
+        for text in say:  # say something: 0x96, type 0x01 (say), text
+            s.sendall(frame(b"\x96\x01" + tstr(text)))
+            time.sleep(2.5)  # spells are exhausted for 2 s
+        if use_slot is not None:
+            # client item id as sent in the inventory packet (0x78 slot id)
+            marker = b"\x78" + bytes([use_slot])
+            if marker not in first:
+                raise AssertionError("no item in inventory slot %d" % use_slot)
+            client_id = struct.unpack_from("<H", first, first.index(marker) + 2)[0]
+            # use item: position (0xFFFF, slot, 0), item id, stackpos, index
+            s.sendall(frame(b"\x82" + struct.pack("<HHBHBB", 0xFFFF, use_slot, 0, client_id, 0, 0)))
+            time.sleep(1)
+        s.settimeout(0.5)
+        try:  # drain whatever the server sent meanwhile
+            while recv_frame(s):
+                pass
+        except (socket.timeout, ConnectionError):
+            pass
+        s.settimeout(10)
         s.sendall(frame(b"\x14"))  # logout
         time.sleep(1)
     return player_id, len(first)
@@ -152,6 +171,8 @@ def main():
     ap.add_argument("--password", default="tibia")
     ap.add_argument("--character", default="Yurez")
     ap.add_argument("--create", metavar="NAME,PASS,SEX,VOC")
+    ap.add_argument("--say", action="append", default=[], help="text to say after login (repeatable)")
+    ap.add_argument("--use-slot", type=int, help="use the item in this inventory slot (1-10)")
     a = ap.parse_args()
 
     try:
@@ -163,7 +184,7 @@ def main():
             print("account created:", a.account)
         chars = account_login(a.host, a.port, a.account, a.password)
         print("account login ok:", ", ".join("%s @ %s:%d" % (c[0], c[2], c[3]) for c in chars))
-        pid, size = game_login(a.host, a.port, a.account, a.password, a.character)
+        pid, size = game_login(a.host, a.port, a.account, a.password, a.character, a.say, a.use_slot)
         print("game login ok: %s (id %d, first frame %d bytes), logged out" % (a.character, pid, size))
     except Exception as e:  # noqa: BLE001 - report any failure as a test failure
         print("FAIL:", e)

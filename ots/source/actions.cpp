@@ -414,8 +414,11 @@ bool Action::executeUse(Player *player,Item* item, PositionEx &posFrom, Position
 		script->internalAddPositionEx(luaState,posEx);
 	}
 	
-	lua_pcall(luaState, 5, 1, 0);
-	
+	if(lua_pcall(luaState, 5, 1, 0) != LUA_OK){
+		LuaScript::reportError(luaState, "action onUse");
+		return false;
+	}
+
 	bool ret = (script->internalGetNumber(luaState) != 0);
 	
 	return ret;

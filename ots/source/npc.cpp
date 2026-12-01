@@ -362,14 +362,7 @@ NpcScript::NpcScript(std::string scriptname, Npc* npc){
 void NpcScript::onThink(){
 	lua_getglobal(luaState, "onThink");
 	if(lua_pcall(luaState, 0, 0, 0)){
-		std::cerr << "NpcScript: onThink: lua error: " << lua_tostring(luaState, -1) << std::endl;
-		lua_pop(luaState,1);
-		std::cerr << "Backtrace: " << std::endl;
-		lua_Debug* d = NULL;
-		int i = 0;
-		while(lua_getstack(luaState, i++, d)){
-			std::cerr << "    " << d->name << " @ " << d->currentline << std::endl;
-		}
+		reportError(luaState, "npc onThink");
 	}
 }
 
@@ -379,14 +372,7 @@ void NpcScript::onCreatureAppear(unsigned long cid){
 		lua_getglobal(luaState, "onCreatureAppear");
 		lua_pushinteger(luaState, cid);
 		if(lua_pcall(luaState, 1, 0, 0)){
-			std::cerr << "NpcScript: onCreatureAppear: lua error: " << lua_tostring(luaState, -1) << std::endl;
-			lua_pop(luaState,1);
-			std::cerr << "Backtrace: " << std::endl;
-			lua_Debug* d = NULL;
-			int i = 0;
-			while(lua_getstack(luaState, i++, d)){
-				std::cerr << "    " << d->name << " @ " << d->currentline << std::endl;
-			}
+			reportError(luaState, "npc onCreatureAppear");
 		}
 	}
 }
@@ -395,14 +381,7 @@ void NpcScript::onCreatureDisappear(int cid){
 	lua_getglobal(luaState, "onCreatureDisappear");
 	lua_pushinteger(luaState, cid);
 	if(lua_pcall(luaState, 1, 0, 0)){
-		std::cerr << "NpcScript: onCreatureDisappear: lua error: " << lua_tostring(luaState, -1) << std::endl;
-		lua_pop(luaState,1);
-		std::cerr << "Backtrace: " << std::endl;
-		lua_Debug* d = NULL;
-		int i = 0;
-		while(lua_getstack(luaState, i++, d)){
-			std::cerr << "    " << d->name << " @ " << d->currentline << std::endl;
-		}
+		reportError(luaState, "npc onCreatureDisappear");
 	}
 }
 
@@ -417,14 +396,7 @@ void NpcScript::onCreatureSay(int cid, SpeakClasses type, const std::string &tex
 	lua_pushinteger(luaState, type);
 	lua_pushstring(luaState, text.c_str());
 	if(lua_pcall(luaState, 3, 0, 0)){
-		std::cerr << "NpcScript: onCreatureSay: lua error: " << lua_tostring(luaState, -1) << std::endl;
-		lua_pop(luaState,1);
-		std::cerr << "Backtrace: " << std::endl;
-		lua_Debug* d = NULL;
-		int i = 0;
-		while(lua_getstack(luaState, i++, d)){
-			std::cerr << "    " << d->name << " @ " << d->currentline << std::endl;
-		}
+		reportError(luaState, "npc onCreatureSay");
 	}
 }
 

@@ -309,7 +309,10 @@ bool SpellScript::castSpell(Creature* creature, const Position& pos, std::string
 	lua_pushinteger(luaState, creature->maglevel);
 	lua_pushstring(luaState, var.c_str());
 
-	lua_pcall(luaState, 5, 1, 0);
+	if(lua_pcall(luaState, 5, 1, 0) != LUA_OK){
+		LuaScript::reportError(luaState, "spell onCast");
+		return false;
+	}
 
 	bool ret = (bool)(lua_toboolean(luaState, -1) > 0);
 	lua_pop(luaState, 1);
