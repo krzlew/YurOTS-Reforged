@@ -24,6 +24,8 @@
 #include <iostream>
 #include <iomanip>
 #include <fstream>
+#include <atomic>
+#include <csignal>
 #include <sstream>
 #include <ctime>
 
@@ -182,6 +184,36 @@ std::string MakeRejectMessage(int place)
 }
 #endif //YUR_LOGIN_QUEUE
 
+
+static std::atomic<bool> serverRunning(false);
+
+static int shutdownPipe[2] = {-1, -1};
+
+static void onShutdownSignal(int sig)
+{
+	unsigned char byte = (unsigned char)sig;
+	ssize_t ignored = write(shutdownPipe[1], &byte, 1);
+	(void)ignored;
+}
+
+OTSYS_THREAD_RETURN shutdownSignalThread(void *dat)
+{
+	unsigned char sig = 0;
+	while (read(shutdownPipe[0], &sig, 1) != 1)
+	{
+		if (errno != EINTR)
+			return NULL;
+	}
+	std::cout << ":: received signal " << (int)sig << ", saving and shutting down..." << std::endl;
+	if (!serverRunning)
+		exit(0);
+#ifdef TLM_SERVER_SAVE
+	g_game.saveAndExit(0);
+#else
+	exit(0);
+#endif
+	return NULL;
+}
 
 OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 {
@@ -497,6 +529,19 @@ int main(int argc, char *argv[])
 	sigh.sa_handler = SIG_IGN;
 	sigaction(SIGPIPE, &sigh, NULL);
 
+	// SIGTERM/SIGINT (docker stop, Ctrl+C): the handler only wakes a thread
+	// that saves and exits (threads already run before main, so no signal masks)
+	if (pipe(shutdownPipe) == 0)
+	{
+		struct sigaction shutdownAction;
+		memset(&shutdownAction, 0, sizeof(shutdownAction));
+		shutdownAction.sa_handler = onShutdownSignal;
+		sigemptyset(&shutdownAction.sa_mask);
+		sigaction(SIGTERM, &shutdownAction, NULL);
+		sigaction(SIGINT, &shutdownAction, NULL);
+		OTSYS_CREATE_THREAD(shutdownSignalThread, NULL);
+	}
+
 //	LOG_MESSAGE("main", EVENT, 1, "Starting server");
 
 
@@ -800,6 +845,7 @@ int main(int argc, char *argv[])
 	IpNetMask.second = 0;
 	serverIPs.push_back(IpNetMask);
 	std::cout << ":: Starting Server... ";
+	serverRunning = true;
 
 	Status* status = Status::instance();
 	status->playersmax = g_config.getGlobalNumber("maxplayers");

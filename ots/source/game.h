@@ -313,6 +313,8 @@ public:
 #ifdef TLM_SERVER_SAVE
 	void serverSave();
 	void autoServerSave();
+	// close the game, log everyone out (saving them), save the world and exit
+	void saveAndExit(int exitCode);
 #endif //TLM_SERVER_SAVE
 
 #ifdef ELEM_VIP_LIST

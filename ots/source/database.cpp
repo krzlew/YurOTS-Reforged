@@ -83,7 +83,7 @@ Database& Database::instance()
 	return db;
 }
 
-Database::Database() : m_handle(NULL), m_connected(false)
+Database::Database() : m_handle(NULL), m_connected(false), m_transaction(TX_NONE)
 {
 }
 
@@ -137,6 +137,9 @@ bool Database::reconnect()
 
 bool Database::runQuery(const std::string& query)
 {
+	if (m_transaction == TX_BROKEN)
+		return false;
+
 	if (!m_connected && !connect())
 		return false;
 
@@ -144,7 +147,16 @@ bool Database::runQuery(const std::string& query)
 		return true;
 
 	unsigned int err = mysql_errno(m_handle);
-	if ((err == CR_SERVER_GONE_ERROR || err == CR_SERVER_LOST) && reconnect())
+	bool connectionLost = (err == CR_SERVER_GONE_ERROR || err == CR_SERVER_LOST);
+	if (connectionLost && m_transaction == TX_ACTIVE)
+	{
+		// the server rolled the transaction back; don't retry its statements
+		std::cout << "Database: connection lost during a transaction" << std::endl;
+		m_transaction = TX_BROKEN;
+		m_connected = false;
+		return false;
+	}
+	if (connectionLost && reconnect())
 	{
 		if (mysql_real_query(m_handle, query.c_str(), (unsigned long)query.size()) == 0)
 			return true;
@@ -182,6 +194,34 @@ DBResultPtr Database::storeQuery(const std::string& query)
 		return DBResultPtr();
 	}
 	return DBResultPtr(new DBResult(res));
+}
+
+bool Database::beginTransaction()
+{
+	std::lock_guard<std::recursive_mutex> guard(m_lock);
+	m_transaction = TX_NONE;
+	if (!execute("START TRANSACTION"))
+		return false;
+	m_transaction = TX_ACTIVE;
+	return true;
+}
+
+bool Database::commit()
+{
+	std::lock_guard<std::recursive_mutex> guard(m_lock);
+	bool ok = execute("COMMIT");
+	m_transaction = TX_NONE;
+	return ok;
+}
+
+bool Database::rollback()
+{
+	std::lock_guard<std::recursive_mutex> guard(m_lock);
+	bool ok = true;
+	if (m_transaction == TX_ACTIVE)
+		ok = execute("ROLLBACK");
+	m_transaction = TX_NONE;
+	return ok;
 }
 
 uint64_t Database::lastInsertId()

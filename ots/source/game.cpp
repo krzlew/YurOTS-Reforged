@@ -5334,6 +5334,20 @@ void Game::serverSave()
 	std::cout << "ok (" << timer() << "s)" << std::endl;
 }
 
+void Game::saveAndExit(int exitCode)
+{
+	OTSYS_THREAD_LOCK_CLASS lockClass(gameLock, "Game::saveAndExit()");
+	setGameState(GAME_STATE_CLOSED);
+	while (!Player::listPlayer.list.empty())
+		Player::listPlayer.list.begin()->second->kickPlayer();
+
+	serverSave();
+	std::cout << ":: shutdown..." << std::endl;
+	//setGameState(GAME_STATE_SHUTDOWN);
+	OTSYS_SLEEP(1000);
+	exit(exitCode);
+}
+
 void Game::autoServerSave()
 {
 	OTSYS_THREAD_LOCK_CLASS lockClass(gameLock, "Game::autoServerSave()");
@@ -5974,15 +5988,7 @@ void Game::checkShutdown(int minutes)
 	OTSYS_THREAD_LOCK_CLASS lockClass(gameLock, "Game::checkShutdown()");
 	if (minutes == 0)
 	{
-		setGameState(GAME_STATE_CLOSED);
-		while (!Player::listPlayer.list.empty())
-			Player::listPlayer.list.begin()->second->kickPlayer();
-
-		serverSave();
-		std::cout << ":: shutdown..." << std::endl;
-		//setGameState(GAME_STATE_SHUTDOWN);
-		OTSYS_SLEEP(1000);
-		exit(1);
+		saveAndExit(1);
 	}
 	else
 	{

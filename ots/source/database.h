@@ -63,9 +63,9 @@ public:
 	// returns the value quoted and escaped, ready to put into a query
 	std::string escape(const std::string& value);
 
-	bool beginTransaction() { return execute("START TRANSACTION"); }
-	bool commit() { return execute("COMMIT"); }
-	bool rollback() { return execute("ROLLBACK"); }
+	bool beginTransaction();
+	bool commit();
+	bool rollback();
 
 	std::recursive_mutex& getLock() { return m_lock; }
 
@@ -75,8 +75,13 @@ private:
 	bool reconnect();
 	bool runQuery(const std::string& query);
 
+	enum TransactionState { TX_NONE, TX_ACTIVE, TX_BROKEN };
+
 	MYSQL* m_handle;
 	bool m_connected;
+	// a transaction that lost its connection stays broken until rollback(),
+	// so later statements of a half-done save can't run in autocommit mode
+	TransactionState m_transaction;
 	std::recursive_mutex m_lock;
 };
 
