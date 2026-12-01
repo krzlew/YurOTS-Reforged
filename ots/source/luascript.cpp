@@ -40,9 +40,9 @@ LuaScript::~LuaScript()
 
 int LuaScript::OpenFile(const char *filename)
 {
-	luaState = lua_open();
+	luaState = newState();
 
-	if (lua_dofile(luaState, filename))
+	if (!runFile(luaState, filename))
 		return false;
 
 #ifdef YUR_MULTIPLIERS
@@ -216,11 +216,14 @@ std::string LuaScript::getGlobalString(std::string var, const std::string &defSt
 {
 	lua_getglobal(luaState, var.c_str());
 
-  if(!lua_isstring(luaState, -1))
+  if(!lua_isstring(luaState, -1)){
+	  lua_pop(luaState,1);
   	  return defString;
+  }
 
-	int len = (int)lua_strlen(luaState, -1);
-	std::string ret(lua_tostring(luaState, -1), len);
+	size_t len = 0;
+	const char* str = lua_tolstring(luaState, -1, &len);
+	std::string ret(str, len);
 	lua_pop(luaState,1);
 
 	return ret;
@@ -230,8 +233,10 @@ int LuaScript::getGlobalNumber(std::string var, const int defNum)
 {
 	lua_getglobal(luaState, var.c_str());
 
-  if(!lua_isnumber(luaState, -1))
+  if(!lua_isnumber(luaState, -1)){
+	  lua_pop(luaState,1);
   	  return defNum;
+  }
 
 	int val = (int)lua_tonumber(luaState, -1);
 	lua_pop(luaState,1);
@@ -246,7 +251,7 @@ int LuaScript::setGlobalString(std::string var, std::string val)
 }
 
 int LuaScript::setGlobalNumber(std::string var, int val){
-	lua_pushnumber(luaState, val);
+	lua_pushinteger(luaState, val);
 	lua_setglobal(luaState, var.c_str());
 	return true;
 }
@@ -254,10 +259,16 @@ int LuaScript::setGlobalNumber(std::string var, int val){
 std::string LuaScript::getGlobalStringField (std::string var, const int key, const std::string &defString) {
       lua_getglobal(luaState, var.c_str());
 
-      lua_pushnumber(luaState, key);
+      if(!lua_istable(luaState, -1)){
+	  lua_pop(luaState, 1);
+	  return defString;
+      }
+      lua_pushinteger(luaState, key);
       lua_gettable(luaState, -2);  /* get table[key] */
-      if(!lua_isstring(luaState, -1))
+      if(!lua_isstring(luaState, -1)){
+	  lua_pop(luaState, 2);
   	  return defString;
+      }
       std::string result = lua_tostring(luaState, -1);
       lua_pop(luaState, 2);  /* remove number and key*/
       return result;
@@ -274,7 +285,7 @@ int LuaScript::getField (const char *key) {
 
 void LuaScript::setField (const char *index, int val) {
       lua_pushstring(luaState, index);
-      lua_pushnumber(luaState, (double)val);
+      lua_pushinteger(luaState, val);
       lua_settable(luaState, -3);
     }
 
@@ -290,6 +301,39 @@ int LuaScript::getField (lua_State *L , const char *key) {
 
 void LuaScript::setField (lua_State *L, const char *index, int val) {
       lua_pushstring(L, index);
-      lua_pushnumber(L, (double)val);
+      lua_pushinteger(L, val);
       lua_settable(L, -3);
     }
+
+
+lua_State* LuaScript::newState()
+{
+	lua_State* L = luaL_newstate();
+	luaL_openlibs(L);
+	return L;
+}
+
+bool LuaScript::runFile(lua_State* L, const std::string& file)
+{
+	if(luaL_dofile(L, file.c_str()) != LUA_OK){
+		const char* err = lua_tostring(L, -1);
+		std::cout << "Lua error: " << (err ? err : "unknown error") << std::endl;
+		lua_pop(L, 1);
+		return false;
+	}
+	return true;
+}
+
+void LuaScript::setRegistryPointer(const char* key, void* ptr)
+{
+	lua_pushlightuserdata(luaState, ptr);
+	lua_setfield(luaState, LUA_REGISTRYINDEX, key);
+}
+
+void* LuaScript::getRegistryPointer(lua_State* L, const char* key)
+{
+	lua_getfield(L, LUA_REGISTRYINDEX, key);
+	void* ptr = lua_touserdata(L, -1);
+	lua_pop(L, 1);
+	return ptr;
+}

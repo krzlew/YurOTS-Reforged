@@ -396,10 +396,9 @@ bool Action::executeUse(Player *player,Item* item, PositionEx &posFrom, Position
 	unsigned int itemid1 = script->AddThingToMap(item,posFrom);
 	lua_State*  luaState = script->getLuaState();
 	
-	lua_pushstring(luaState, "onUse");
-	lua_gettable(luaState, LUA_GLOBALSINDEX);
+	lua_getglobal(luaState, "onUse");
 	
-	lua_pushnumber(luaState, cid);
+	lua_pushinteger(luaState, cid);
 	script->internalAddThing(luaState,item,itemid1);
 	script->internalAddPositionEx(luaState,posFrom);
 	//std::cout << "posTo" <<  (Position)posTo << " stack" << (int)posTo.stackpos <<std::endl;
@@ -433,13 +432,8 @@ _player(NULL)
 	lastuid = 0;
 	if(scriptname == "")
 		return;
-	luaState = lua_open();
-	luaopen_loadlib(luaState);
-	luaopen_base(luaState);
-	luaopen_math(luaState);
-	luaopen_string(luaState);
-	luaopen_io(luaState);
-    lua_dofile(luaState, std::string(datadir + "actions/lib/actions.lua").c_str());
+	luaState = newState();
+    runFile(luaState, std::string(datadir + "actions/lib/actions.lua"));
 
 #ifdef USING_VISUAL_2005
 	FILE* in = NULL;
@@ -453,8 +447,9 @@ _player(NULL)
 	}
 	else
 		fclose(in);
-	lua_dofile(luaState, scriptname.c_str());
-	this->setGlobalNumber("addressOfActionScript", (int)this);
+	if(!runFile(luaState, scriptname))
+		return;
+	this->setRegistryPointer("addressOfActionScript", this);
 	this->loaded = true;
 	this->registerFunctions();
 }
@@ -715,9 +710,7 @@ int ActionScript::registerFunctions()
 }
 
 ActionScript* ActionScript::getActionScript(lua_State *L){
-	lua_getglobal(L, "addressOfActionScript");
-	int val = (int)internalGetNumber(L);
-	ActionScript* myaction = (ActionScript*)val;
+	ActionScript* myaction = (ActionScript*)getRegistryPointer(L, "addressOfActionScript");
 	if(!myaction){
 		return 0;
 	}
@@ -789,13 +782,16 @@ void ActionScript::internalGetPositionEx(lua_State *L, PositionEx& pos)
 
 unsigned long ActionScript::internalGetNumber(lua_State *L)
 {
+	unsigned long value = (unsigned long)(long long)lua_tonumber(L, -1);
 	lua_pop(L,1);
-	return (unsigned long)lua_tonumber(L, 0);
+	return value;
 }
-const char* ActionScript::internalGetString(lua_State *L)
-{	
-	lua_pop(L,1);		
-	return lua_tostring(L, 0);
+std::string ActionScript::internalGetString(lua_State *L)
+{
+	const char* str = lua_tostring(L, -1);
+	std::string value(str ? str : "");
+	lua_pop(L,1);
+	return value;
 }
 
 int ActionScript::internalGetPlayerInfo(lua_State *L, ePlayerInfo info)
@@ -857,16 +853,16 @@ int ActionScript::internalGetPlayerInfo(lua_State *L, ePlayerInfo info)
 			value = 0;
 			break;		
 		}
-		lua_pushnumber(L,value);
+		lua_pushinteger(L,value);
 		return 1;
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "GetPlayerInfo(" << info << "): player not found" << std::endl;
 		return 1;
 	}		
 	
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 //getPlayer[Info](uid)
@@ -919,13 +915,13 @@ int ActionScript::luaActionDoRemoveItem(lua_State *L)
 		tmpitem = (Item*)tmp->thing;
 		tmppos = tmp->pos;
 		if(tmpitem->isSplash()){
-			lua_pushnumber(L, -1);
+			lua_pushinteger(L, -1);
 			std::cout << "luaDoRemoveItem: can not remove a splash" << std::endl;
 			return 1;
 		}
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luaDoRemoveItem: item not found" << std::endl;
 		return 1;
 	}
@@ -940,7 +936,7 @@ int ActionScript::luaActionDoRemoveItem(lua_State *L)
 		}
 	}	
 	
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
@@ -957,14 +953,14 @@ int ActionScript::luaActionDoPlayerRemoveItem(lua_State *L)
 	if(tmp){
 		Player *player = (Player*)(tmp->thing);
 		if(player->removeItem(itemid, count)){
-			lua_pushnumber(L, 1);
+			lua_pushinteger(L, 1);
 		}
 		else{
-			lua_pushnumber(L, 0);
+			lua_pushinteger(L, 0);
 		}
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luaDoPlayerRemoveItem: player not found" << std::endl;
 		return 1;
 	}	
@@ -986,19 +982,20 @@ int ActionScript::luaActionDoFeedPlayer(lua_State *L)
 		player->food += food*1000;
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luaDoFeedPlayer: player not found" << std::endl;
 		return 1;
 	}
 	
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
 int ActionScript::luaActionDoSendCancel(lua_State *L)
 {	
 	//doSendCancel(uid,text)
-	const char * text = internalGetString(L);
+	std::string text_str = internalGetString(L);
+	const char* text = text_str.c_str();
 	unsigned int cid = (unsigned int)internalGetNumber(L);	
 	
 	ActionScript *action = getActionScript(L);
@@ -1009,11 +1006,11 @@ int ActionScript::luaActionDoSendCancel(lua_State *L)
 		player->sendCancel(text);
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luaSendCancel: player not found" << std::endl;
 		return 1;
 	}		
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
@@ -1033,7 +1030,7 @@ int ActionScript::luaActionDoTeleportThing(lua_State *L)
 		tmpthing = tmp->thing;		
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luaTeleport: thing not found" << std::endl;
 		return 1;
 	}
@@ -1041,7 +1038,7 @@ int ActionScript::luaActionDoTeleportThing(lua_State *L)
 	if(tmp->type == thingTypeItem){
 		//avoid teleport notMoveable items
 		if(((Item*)tmp->thing)->isNotMoveable()){
-			lua_pushnumber(L, -1);
+			lua_pushinteger(L, -1);
 			std::cout << "luaTeleport: item is not moveable" << std::endl;
 			return 1;
 		}
@@ -1058,7 +1055,7 @@ int ActionScript::luaActionDoTeleportThing(lua_State *L)
 	}
 	action->UpdateThingPos(id,pos);
 	
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
@@ -1079,7 +1076,7 @@ int ActionScript::luaActionDoTransformItem(lua_State *L)
 		tmppos = tmp->pos;		
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luaDoTransform: Item not found" << std::endl;
 		return 1;
 	}
@@ -1088,7 +1085,7 @@ int ActionScript::luaActionDoTransformItem(lua_State *L)
 	
 	action->game->sendUpdateThing(action->_player,(Position&)tmppos,tmpitem,tmppos.stackpos);
 	
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
@@ -1096,7 +1093,8 @@ int ActionScript::luaActionDoPlayerSay(lua_State *L)
 {
 	//doPlayerSay(uid,text,type)
 	int type = (int)internalGetNumber(L);	
-	const char * text = internalGetString(L);
+	std::string text_str = internalGetString(L);
+	const char* text = text_str.c_str();
 	unsigned int cid = (unsigned int)internalGetNumber(L);	
 					
 	ActionScript *action = getActionScript(L);
@@ -1107,12 +1105,12 @@ int ActionScript::luaActionDoPlayerSay(lua_State *L)
 		action->game->creatureSay(player,(SpeakClasses)type,std::string(text));
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luaDoPlayerSay: player not found" << std::endl;
 		return 1;
 	}		
 		
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
@@ -1137,7 +1135,7 @@ int ActionScript::luaActionDoSendMagicEffect(lua_State *L)
 			p->sendMagicEffect(realpos,type);
 	}	
 	
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
@@ -1157,7 +1155,7 @@ int ActionScript::luaActionDoChangeTypeItem(lua_State *L)
 		tmppos = tmp->pos;		
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luaDoChangeTypeItem: Item not found" << std::endl;
 		return 1;
 	}
@@ -1166,7 +1164,7 @@ int ActionScript::luaActionDoChangeTypeItem(lua_State *L)
 	
 	action->game->sendUpdateThing(action->_player,(Position&)tmppos,tmpitem,tmppos.stackpos);
 	
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;		
 }
 
@@ -1186,12 +1184,12 @@ int ActionScript::luaActionDoPlayerAddSkillTry(lua_State *L)
 		player->addSkillTryInternal(n,skillid);
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luaDoPlayerAddSkillTry: player not found" << std::endl;
 		return 1;
 	}		
 		
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
@@ -1230,12 +1228,12 @@ int ActionScript::luaActionDoPlayerAddHealth(lua_State *L)
 		}
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luaDoPlayerAddHealth: player not found" << std::endl;
 		return 1;
 	}		
 		
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
@@ -1254,12 +1252,12 @@ int ActionScript::luaActionDoPlayerAddMana(lua_State *L)
 		player->sendStats();
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luaDoPlayerAddMana: player not found" << std::endl;
 		return 1;
 	}		
 		
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
@@ -1295,12 +1293,12 @@ int ActionScript::luaActionDoPlayerAddItem(lua_State *L)
 		uid = action->AddThingToMap((Thing*)newitem,pos);
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luaDoPlayerAddItem: player not found" << std::endl;
 		return 1;
 	}		
 		
-	lua_pushnumber(L, uid);
+	lua_pushinteger(L, uid);
 	return 1;
 }
 
@@ -1308,7 +1306,8 @@ int ActionScript::luaActionDoPlayerAddItem(lua_State *L)
 int ActionScript::luaActionDoPlayerSendTextMessage(lua_State *L)
 {	
 	//doPlayerSendTextMessage(uid,MessageClasses,message)
-	const char * text = internalGetString(L);
+	std::string text_str = internalGetString(L);
+	const char* text = text_str.c_str();
 	unsigned char messageClass = (unsigned char)internalGetNumber(L);	
 	unsigned int cid = (unsigned int)internalGetNumber(L);	
 	
@@ -1320,11 +1319,11 @@ int ActionScript::luaActionDoPlayerSendTextMessage(lua_State *L)
 		player->sendTextMessage((MessageClasses)messageClass,text);;
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luaSendTextMessage: player not found" << std::endl;
 		return 1;
 	}		
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
@@ -1332,7 +1331,8 @@ int ActionScript::luaActionDoSendAnimatedText(lua_State *L)
 {	
 	//doSendAnimatedText(position,text,color)
 	int color = (int)internalGetNumber(L);
-	const char * text = internalGetString(L);
+	std::string text_str = internalGetString(L);
+	const char* text = text_str.c_str();
 	PositionEx pos;
 	internalGetPositionEx(L,pos);
 	
@@ -1350,7 +1350,7 @@ int ActionScript::luaActionDoSendAnimatedText(lua_State *L)
 			p->sendAnimatedText(realpos, color, text);
 	}
 	
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
@@ -1365,17 +1365,17 @@ int ActionScript::luaActionGetPlayerSkill(lua_State *L)
 	const KnownThing* tmp = action->GetPlayerByUID(cid);
 	if(tmp){
 		if(skillid > 6){
-			lua_pushnumber(L, -1);
+			lua_pushinteger(L, -1);
 			std::cout << "GetPlayerSkill: invalid skillid" << std::endl;
 			return 1;
 		}
 		Player *player = (Player*)(tmp->thing);
 		int value = player->skills[skillid][SKILL_LEVEL];
-		lua_pushnumber(L,value);
+		lua_pushinteger(L,value);
 		return 1;
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "GetPlayerSkill: player not found" << std::endl;
 		return 1;
 	}
@@ -1395,14 +1395,14 @@ int ActionScript::luaActionDoShowTextWindow(lua_State *L){
 		tmpitem = (Item*)tmp->thing;
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luadoShowTextWindow: Item not found" << std::endl;
 		return 1;
 	}
 	
 	action->_player->sendTextWindow(tmpitem,maxlen,canWrite);
 	
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
@@ -1419,12 +1419,12 @@ int ActionScript::luaActionGetItemRWInfo(lua_State *L)
 		tmpitem = (Item*)tmp->thing;
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luagetItemRWInfo: Item not found" << std::endl;
 		return 1;
 	}
 	
-	lua_pushnumber(L, (int)tmpitem->getRWInfo());
+	lua_pushinteger(L, (int)tmpitem->getRWInfo());
 	
 	return 1;
 }
@@ -1442,14 +1442,14 @@ int ActionScript::luaActionDoDecayItem(lua_State *L){
 		tmpitem = (Item*)tmp->thing;
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luadoDecayItem: Item not found" << std::endl;
 		return 1;
 	}
 	
 	action->game->startDecay(tmpitem);
 	
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
@@ -1527,7 +1527,7 @@ int ActionScript::luaActionDoCreateItem(lua_State *L){
 	
 	unsigned int uid = action->AddThingToMap((Thing*)newitem,pos);
 	
-	lua_pushnumber(L, uid);
+	lua_pushinteger(L, uid);
 	return 1;	
 }
 
@@ -1544,15 +1544,15 @@ int ActionScript::luaActionGetPlayerStorageValue(lua_State *L)
 		Player *player = (Player*)(tmp->thing);
 		long value;
 		if(player->getStorageValue(key,value)){
-			lua_pushnumber(L,value);
+			lua_pushinteger(L,value);
 		}
 		else{
-			lua_pushnumber(L,-1);
+			lua_pushinteger(L,-1);
 		}
 		return 1;
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "GetPlayerStorageValue: player not found" << std::endl;
 		return 1;
 	}
@@ -1573,11 +1573,11 @@ int ActionScript::luaActionSetPlayerStorageValue(lua_State *L)
 		player->addStorageValue(key,value);
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "SetPlayerStorageValue: player not found" << std::endl;
 		return 1;
 	}
-	lua_pushnumber(L,0);
+	lua_pushinteger(L,0);
 	return 1;
 }
 
@@ -1596,21 +1596,22 @@ int ActionScript::luaActionDoSetItemActionId(lua_State *L)
 		tmpitem = (Item*)tmp->thing;
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luaDoSetActionId: Item not found" << std::endl;
 		return 1;
 	}
 	
 	tmpitem->setActionId(actionid);
 	
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
 int ActionScript::luaActionDoSetItemText(lua_State *L)
 {
 	//doSetItemText(uid,text)
-	const char *text = internalGetString(L);
+	std::string text_str = internalGetString(L);
+	const char* text = text_str.c_str();
 	unsigned int itemid = (unsigned int)internalGetNumber(L);	
 	
 	ActionScript *action = getActionScript(L);
@@ -1622,21 +1623,22 @@ int ActionScript::luaActionDoSetItemText(lua_State *L)
 		tmpitem = (Item*)tmp->thing;
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luaDoSetText: Item not found" << std::endl;
 		return 1;
 	}
 	
 	tmpitem->setText(text);
 	
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
 int ActionScript::luaActionDoSetItemSpecialDescription(lua_State *L)
 {
 	//doSetItemSpecialDescription(uid,desc)
-	const char *desc = internalGetString(L);
+	std::string desc_str = internalGetString(L);
+	const char* desc = desc_str.c_str();
 	unsigned int itemid = (unsigned int)internalGetNumber(L);
 	
 	ActionScript *action = getActionScript(L);
@@ -1648,14 +1650,14 @@ int ActionScript::luaActionDoSetItemSpecialDescription(lua_State *L)
 		tmpitem = (Item*)tmp->thing;
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "luaDoSetSpecialDescription: Item not found" << std::endl;
 		return 1;
 	}
 	
 	tmpitem->setSpecialDescription(desc);
 	
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
@@ -1672,15 +1674,15 @@ int ActionScript::luaActionGetTilePzInfo(lua_State *L)
 	
 	if(tile){
 		if(tile->isPz()){
-			lua_pushnumber(L, 1);
+			lua_pushinteger(L, 1);
 		}
 		else{
-			lua_pushnumber(L, 0);
+			lua_pushinteger(L, 0);
 		}
 	}//if(tile)
 	else{
 		std::cout << "luagetTilePzInfo: Tile not found" << std::endl;
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 	}
 	return 1;
 }
@@ -1689,7 +1691,8 @@ int ActionScript::luaActionDoSummonCreature(lua_State *L){
 	//doSummonCreature(name, position)
 	PositionEx pos;
 	internalGetPositionEx(L,pos);
-	const char *name = internalGetString(L);
+	std::string name_str = internalGetString(L);
+	const char* name = name_str.c_str();
 	
 	ActionScript *action = getActionScript(L);
 	
@@ -1698,21 +1701,21 @@ int ActionScript::luaActionDoSummonCreature(lua_State *L){
 	//if(!monster->isLoaded()){
 	if(!monster){
 		//delete monster;
-		lua_pushnumber(L, 0);
+		lua_pushinteger(L, 0);
 		std::cout << "luadoSummonCreature: Monster not found" << std::endl;
 		return 1;
 	}
 	
 	if(!action->game->placeCreature((Position&)pos, monster)) {
 		delete monster;
-		lua_pushnumber(L, 0);
+		lua_pushinteger(L, 0);
 		std::cout << "luadoSummonCreature: Can not place the monster" << std::endl;
 		return 1;
 	}
 	
 	unsigned int cid = action->AddThingToMap((Thing*)monster,pos);
 	
-	lua_pushnumber(L, cid);
+	lua_pushinteger(L, cid);
 	return 1;	
 }
 
@@ -1729,14 +1732,14 @@ int ActionScript::luaActionDoPlayerRemoveMoney(lua_State *L)
 	if(tmp){
 		Player *player = (Player*)(tmp->thing);
 		if(player->substractMoney(money)){
-			lua_pushnumber(L, 1);
+			lua_pushinteger(L, 1);
 		}
 		else{
-			lua_pushnumber(L, 0);
+			lua_pushinteger(L, 0);
 		}
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "doPlayerRemoveMoney: player not found" << std::endl;
 		return 1;
 	}		
@@ -1759,11 +1762,11 @@ int ActionScript::luaActionDoPlayerSetMasterPos(lua_State *L)
 		player->masterPos = pos;
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "doPlayerSetMasterPos: player not found" << std::endl;
 		return 1;
 	}
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
@@ -1781,12 +1784,12 @@ int ActionScript::luaActionDoPlayerSetVocation(lua_State *L)
 		player->vocation = (playervoc_t)voc;
 	}
 	else{
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 		std::cout << "doPlayerSetVocation: player not found" << std::endl;
 		return 1;
 	}
 	
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 

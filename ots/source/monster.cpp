@@ -82,7 +82,7 @@ Creature()
 }
 
 unsigned long Monster::getRandom(){
-	return (unsigned long)((rand()<< 16 | rand()) % CHANCE_MAX);
+	return (unsigned long)(rand() % CHANCE_MAX);
 }
 
 
@@ -931,7 +931,7 @@ void Monster::reThink(bool updateOnlyState /* = true*/)
 	else {
 		//change target
 		if(state != STATE_IDLE) {
-			if(mType->changeTargetChance > rand()*10000/(RAND_MAX+1)){
+			if(mType->changeTargetChance > (int)(10000.0*rand()/(RAND_MAX+1.0))){
 				bool canReach;
 				Creature *newtarget = findTarget(3, canReach);
 				if(newtarget && (canReach || state == STATE_TARGETNOTREACHABLE) && newtarget->getID() != attackedCreature){

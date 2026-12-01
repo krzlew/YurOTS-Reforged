@@ -34,11 +34,6 @@
 #include "luascript.h"
 extern LuaScript g_config;
 
-#ifdef YUR_HIGH_LEVELS
-typedef __int64 exp_t;
-#else
-typedef unsigned long exp_t;
-#endif //YUR_HIGH_LEVELS
 
 
 typedef std::vector<Creature*> CreatureVector;

@@ -576,7 +576,8 @@ bool Commands::getInfo(Creature* c, const std::string &cmd, const std::string &p
 			player->sendTextMessage(MSG_BLUE_TEXT,"You can not get info about this player.");
 			return true;
 		}
-		*(unsigned long*)&ip = paramPlayer->lastip;
+		uint32_t lastip = (uint32_t)paramPlayer->lastip;
+		memcpy(ip, &lastip, sizeof(ip));
 		info << "name:   " << paramPlayer->getName() << std::endl <<
 		        "access: " << paramPlayer->access << std::endl <<
 		        "level:  " << paramPlayer->getPlayerInfo(PLAYERINFO_LEVEL) << std::endl <<

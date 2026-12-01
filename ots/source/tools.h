@@ -36,6 +36,8 @@ std::string tickstr(int ticks);
 std::string str(int value);
 std::string str(long value);
 std::string str(unsigned long value);
-std::string str(__int64 value);
+std::string str(unsigned int value);
+std::string str(long long value);
+std::string str(unsigned long long value);
 
 #endif

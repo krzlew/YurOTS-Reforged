@@ -27,7 +27,7 @@
 #include "game.h"
 
 typedef unsigned char attribute_t;
-typedef unsigned long flags_t;
+typedef uint32_t flags_t;
 
 enum tile_flags_t{
 	TILE_PZ = 1,
@@ -65,11 +65,11 @@ enum OTBM_AttrTypes_t{
 #pragma pack(1)
 
 struct OTBM_root_header{
-	unsigned long version;
+	uint32_t version;
 	unsigned short width;
 	unsigned short height;
-	unsigned long majorVersionItems;
-	unsigned long minorVersionItems;
+	uint32_t majorVersionItems;
+	uint32_t minorVersionItems;
 };
 
 struct OTBM_TeleportDest{
@@ -100,7 +100,7 @@ bool IOMapOTBM::loadMap(Map* map, std::string identifier)
 		return false;
 	}
 	
-	unsigned long type;
+	uint32_t type;
 	PropStream propStream;
 
 	NODE root = f.getChildNode((NODE)NULL, type);
@@ -118,11 +118,11 @@ bool IOMapOTBM::loadMap(Map* map, std::string identifier)
 		return false;
 	}
 	
-	if(root_header->majorVersionItems > (unsigned long)Items::dwMajorVersion){
+	if(root_header->majorVersionItems > (uint32_t)Items::dwMajorVersion){
 		return false;
 	}
 
-	if(root_header->minorVersionItems > (unsigned long)Items::dwMinorVersion){
+	if(root_header->minorVersionItems > (uint32_t)Items::dwMinorVersion){
 		std::cout << "Warning: This map needs an updated items OTB file." <<std::endl;
 	}
 
@@ -206,7 +206,7 @@ bool IOMapOTBM::loadMap(Map* map, std::string identifier)
 						while(propStream.GET_UCHAR(attribute)){
 							switch(attribute){
 							case OTBM_ATTR_TILE_FLAGS:
-								unsigned long flags;
+								uint32_t flags;
 								if(!propStream.GET_ULONG(flags)){
 									return false;
 								}
@@ -397,7 +397,7 @@ Item* IOMapOTBM::unserializaItemNode(FileLoader* f, NODE node)
 		
 		Container* container;
 		if(container = dynamic_cast<Container*>(item)){
-			unsigned long type;
+			uint32_t type;
 			NODE item_node = f->getChildNode(node, type);
 			while(item_node){
 				if(type == OTBM_ITEM){
@@ -406,7 +406,7 @@ Item* IOMapOTBM::unserializaItemNode(FileLoader* f, NODE node)
 						container->addItem(item);
 					}
 					else{
-						return false;
+						return NULL;
 					}
 				}
 				item_node = f->getNextNode(item_node, type);

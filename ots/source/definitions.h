@@ -24,7 +24,8 @@
 
 
 
-typedef unsigned long long uint64_t;
+#include <cstdint>
+#include <cstring>
 
 #ifdef XML_GCC_FREE
 #define xmlFreeOTSERV(s)	free(s)
@@ -60,10 +61,14 @@ typedef unsigned char uint8_t;
 
 #define OTSYS_THREAD_RETURN void*
 
-#include <stdint.h>
 typedef int64_t __int64;
 
 #endif
 
+#ifdef YUR_HIGH_LEVELS
+typedef int64_t exp_t;
+#else
+typedef uint32_t exp_t;
+#endif //YUR_HIGH_LEVELS
 
 #endif // __definitions_h

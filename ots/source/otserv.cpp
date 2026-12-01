@@ -81,11 +81,6 @@
 OTSYS_THREAD_LOCK_CLASS::LogList OTSYS_THREAD_LOCK_CLASS::loglist;
 #endif
 
-#ifdef MSVC_EXCEPTION_TRACER
-#include "mdump.h"
-MiniDumper miniDumper("YurOTS");
-#endif //MSVC_EXCEPTION_TRACER
-
 std::vector< std::pair<unsigned long, unsigned long> > serverIPs;
 std::vector< std::pair<unsigned long, unsigned long> > bannedIPs;
 
@@ -156,7 +151,7 @@ bool isclientBanished(SOCKET s)
 
 	if (getpeername(s, (sockaddr*)&sain, &salen) == 0)
 	{
-		unsigned long clientip = *(unsigned long*)&sain.sin_addr;
+		unsigned long clientip = sain.sin_addr.s_addr;
 
 		for (size_t i = 0; i < bannedIPs.size(); ++i) {
       if ((bannedIPs[i].first & bannedIPs[i].second) == (clientip & bannedIPs[i].second))
@@ -217,7 +212,7 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 			socklen_t salen = sizeof(sockaddr_in);
 			if (getpeername(s, (sockaddr*)&sain, &salen) == 0)
 			{
-				unsigned long clientip = *(unsigned long*)&sain.sin_addr;
+				unsigned long clientip = sain.sin_addr.s_addr;
 				for (unsigned int i = 0; i < serverIPs.size(); i++)
 					if ((serverIPs[i].first & serverIPs[i].second) == (clientip & serverIPs[i].second))
 					{
@@ -518,14 +513,12 @@ int main(int argc, char *argv[])
 
 	// read global config
 	std::cout << ":: Loading lua script config.lua... ";
+	std::string configpath = "config.lua";
 #ifdef _HOMEDIR_CONF_
-	std::string configpath;
-	configpath = getenv("HOME");
-	configpath += "/.otserv/config.lua";
-	if (!g_config.OpenFile(configpath.c_str()))
-#else
-	if (!g_config.OpenFile("config.lua"))
+	if (!std::ifstream(configpath).good() && getenv("HOME"))
+		configpath = std::string(getenv("HOME")) + "/.otserv/config.lua";
 #endif
+	if (!g_config.OpenFile(configpath.c_str()))
 	{
 		ErrorMessage("Unable to load config.lua!");
 		return -1;
@@ -774,7 +767,9 @@ int main(int argc, char *argv[])
 				<< (unsigned int)(addr[0][2]) << "."
 				<< (unsigned int)(addr[0][3]) << "  ";
 
-			IpNetMask.first  = *(unsigned long*)(*addr);
+			uint32_t hostip;
+			memcpy(&hostip, *addr, sizeof(hostip));
+			IpNetMask.first  = hostip;
 			IpNetMask.second = 0x0000FFFF;
 			serverIPs.push_back(IpNetMask);
 

@@ -629,7 +629,7 @@ void Protocol76::parseDebug(NetworkMessage &msg)
 		printf("data: ");
 		size_t data = msg.GetByte();
 		while( dataLength > 0){
-			printf("%d ", data);
+			printf("%d ", (int)data);
 			if(--dataLength >0)
 				data = msg.GetByte();
 		}

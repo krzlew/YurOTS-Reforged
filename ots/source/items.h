@@ -165,9 +165,9 @@ public:
 	
 	static unsigned long reverseLookUp(unsigned long id);
 	
-	static long dwMajorVersion;
-	static long dwMinorVersion;
-	static long dwBuildNumber;
+	static int32_t dwMajorVersion;
+	static int32_t dwMinorVersion;
+	static int32_t dwBuildNumber;
 	
 protected:
 	#ifdef __GNUC__
