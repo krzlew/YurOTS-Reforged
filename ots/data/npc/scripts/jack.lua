@@ -41,7 +41,7 @@
   		talk_start = os.clock()
   	end	if string.find(msg, '(%a*)hi(%a*)') and (focus ~= cid) and getDistanceToCreature(cid) < 4 then
   		selfSay('Leave us alone, ' .. creatureGetName(cid) .. '!')
-  	end
+  	end
   	if msgcontains(msg, 'buy beer') and focus == cid then
   		buy(cid,2006,3,10)
   		talk_start = os.clock()

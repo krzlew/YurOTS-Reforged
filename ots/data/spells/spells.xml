@@ -26,7 +26,7 @@
 <spell name="Creature Illusion"		words="utevo res ina"		maglv="10"	mana="100"	enabled="1"><vocation id="1" /><vocation id="2" /></spell>
 <spell name="Invisible"				words="utana vid"			maglv="15"	mana="210"	enabled="1"><vocation id="1" /><vocation id="2" /><vocation id="3" /></spell>
 <!--\\ End Instant //-->
-
+
 <!--// Monster \\-->
 <spell name="banshee_sonar" words="banshee_sonar" maglv="4000" mana="800" enabled="1"></spell>
 <spell name="demon_largefireball" words="demon_largefireball" maglv="4000" mana="800" enabled="1"></spell>

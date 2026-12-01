@@ -15,6 +15,6 @@ function onUse(cid, item, frompos, item2, topos)
  		doSendMagicEffect(topos,2)
  	else
  		return 0
- 	end
+ 	end
  	return 1
  end

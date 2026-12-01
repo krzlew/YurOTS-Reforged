@@ -21,7 +21,7 @@
  
   function onCreatureTurn(creature)
  
-  end
+  end
  
  
   function onCreatureSay(cid, type, msg)

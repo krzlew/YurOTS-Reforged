@@ -7,7 +7,7 @@ function onUse(cid, item, frompos, item2, topos)
    		if queststatus == -1 then
    			doPlayerSendTextMessage(cid,22,"You don't know how to steer.")
    		else			gopos = {x=188, y=150, z=7}
-   			doTeleportThing(cid, gopos)		end
+   			doTeleportThing(cid, gopos)		end
    	-- from island to main
    	elseif item.uid == 7003 then
    		backpos = {x=236, y=126, z=7}

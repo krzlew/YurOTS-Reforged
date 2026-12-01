@@ -25,7 +25,7 @@ end
 
 function onCreatureTurn(creature)
 
-end
+end
 function msgcontains(txt, str)
   	return (string.find(txt, str) and not string.find(txt, '(%w+)' .. str) and not string.find(txt, str .. '(%w+)'))
 end
@@ -39,7 +39,7 @@ function onCreatureSay(cid, type, msg)
   		focus = cid
   		talk_start = os.clock()
 	elseif msgcontains(msg, 'hi') and (focus ~= cid) and getDistanceToCreature(cid) < 4 then
-  		selfSay('Sorry, ' .. creatureGetName(cid) .. '! I talk to you in a minute.')
+  		selfSay('Sorry, ' .. creatureGetName(cid) .. '! I talk to you in a minute.')
   	elseif focus == cid then		talk_start = os.clock()		if msgcontains(msg, 'royal helmet') then
   			sell(cid,2498,1,20000)
   		elseif msgcontains(msg, 'warrior helmet') then
