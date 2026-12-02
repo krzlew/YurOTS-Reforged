@@ -1,0 +1,81 @@
+# Commands
+
+Commands and the access level they need are set in `data/commands.xml`. A character's access level is the `access` attribute in its player file (XML) or the `players.access` column (SQL); 3 is a full GM.
+
+## GM commands
+
+| Command | Access | Description |
+| --- | --- | --- |
+| `/a x` | 3 | Jump forward x squares |
+| `/B message` | 1 | Broadcast a message to all players |
+| `/b nick` | 3 | Ban the player's IP (until the server restarts) |
+| `/ban nick` | 3 | Ban the character |
+| `/c nick` | 3 | Teleport a player to you |
+| `/clean` | 2 | Remove portable items from the ground |
+| `/closeserver` | 3 | Only GMs can log in |
+| `/openserver` | 3 | Everyone can log in |
+| `/down`, `/up` | 3 | Teleport one floor down or up |
+| `/getonline` | 2 | List players online with their levels |
+| `/goto nick` | 3 | Teleport next to a player |
+| `/goto x y z` | 3 | Teleport to a position |
+| `/i id count` | 3 | Create an item (ids in [items.tsv](items.tsv)) |
+| `/info nick` | 2 | Show information about a player |
+| `/invisible` | 3 | Switch GM invisibility |
+| `/kick nick` | 2 | Kick a player |
+| `/m name` | 2 | Place a monster |
+| `/max x` | 3 | Set the maximum number of players online |
+| `/owner nick` | 3 | Set the owner of the house you stand in |
+| `/owner` | 3 | Clear the owner of the house you stand in |
+| `/pos` | 1 | Show your position |
+| `/premmy x nick` | 3 | Give a player x hours of premium account |
+| `/promote nick` | 3 | Promote a player |
+| `/pvp x` | 3 | Set the world type: 0 no-PvP, 1 PvP, 2 PvP-enforced |
+| `/q amount` | 3 | Take money from yourself; without an amount, show how much you have |
+| `/reload what` | 3 | Reload `actions`, `commands`, `monsters` or `config` |
+| `/s name` | 3 | Place an NPC |
+| `/save` | 2 | Save the server now |
+| `/send nick, x y z` | 3 | Teleport a player to a position |
+| `/shutdown m` | 3 | Shut the server down in m minutes |
+| `/summon name` | 3 | Place a monster as your summon (it drops no loot, so use `/m` for bosses) |
+| `/t` | 2 | Teleport to the temple |
+| `/z effect` | 1 | Show a magic effect on your position (for testing effect numbers) |
+
+## Player commands
+
+| Command | Description |
+| --- | --- |
+| `!exp` | Experience needed for the next level |
+| `!mana` | Mana needed for the next magic level |
+| `!online` | Players online |
+| `!house` | Reload house rights |
+| `!frags` | Unjustified kills |
+| `!report message` | Send a bug report to the server owner (saved in `report.log`) |
+| `!uptime` | Server uptime |
+| `!premmy` | Premium time left |
+
+## Guild master keywords
+
+Say these to the guild master NPC.
+
+| Keyword | Description |
+| --- | --- |
+| `found` | Found a new guild |
+| `invite` | Invite a player to your guild |
+| `kick`, `exclude` | Remove a player from your guild |
+| `join` | Join the guild that invited you |
+| `leave` | Leave your guild |
+| `pass` | Pass leadership to another member |
+| `vice` | Promote a member to vice-leader |
+| `member` | Demote a vice-leader to member |
+| `nick`, `title` | Change a member's title |
+
+## House spells
+
+| Spell | Description |
+| --- | --- |
+| `aleta gom` | Edit the owner (only one) |
+| `aleta som` | Edit the sub-owners |
+| `aleta grav` | Edit who may open a door (stand next to it) |
+| `aleta sio` | Edit the guests |
+| `alana sio "name` | Kick a player out of the house |
+| `alana sio` | Leave the house |

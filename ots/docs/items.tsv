@@ -1,0 +1,5007 @@
+id	client id	group	name
+100	100	ground	stranger dimension
+101	101	ground	earth
+102	102	ground	grass
+103	103	ground	dirt
+104	104	ground	sand
+105	105	ground	gravel
+106	106	ground	grass
+107	107	ground	rock soil
+108	108	ground	flowers
+109	109	ground	flowers
+110	110	ground	grass
+111	111	ground	grass
+112	112	ground	grass
+113	113	ground	grass
+114	114	ground	grass
+115	115	ground	grass
+116	116	ground	grass
+117	117	ground	grass
+118	118	ground	grass
+119	119	ground	grass
+120	120	ground	grass
+121	121	ground	grass
+122	122	ground	grass
+123	123	ground	grass
+124	124	ground	grass
+125	125	ground	grass
+126	126	ground	grass
+127	127	ground	grass
+128	128	ground	grass
+129	129	ground	grass
+130	130	ground	grass
+131	131	ground	grass
+132	132	ground	grass
+133	133	ground	grass
+134	134	ground	sand
+135	135	ground	sand
+136	136	ground	sand
+137	137	ground	sand
+138	138	ground	sand
+139	139	ground	sand
+140	140	ground	sand
+141	141	ground	sand
+142	142	ground	sand
+143	143	ground	sand
+144	144	ground	sand
+145	145	ground	sand
+146	146	ground	gravel
+147	147	ground	gravel
+148	148	ground	gravel
+149	149	ground	gravel
+150	150	ground	gravel
+151	151	ground	gravel
+152	152	ground	gravel
+153	153	ground	gravel
+154	154	ground	gravel
+155	155	ground	gravel
+156	156	ground	gravel
+157	157	ground	gravel
+158	158	ground	sand
+159	159	ground	sand
+160	160	ground	sand
+161	161	ground	sand
+162	162	ground	sand
+163	163	ground	sand
+164	164	ground	sand
+165	165	ground	sand
+166	166	ground	sand
+167	167	ground	sand
+168	168	ground	sand
+169	169	ground	sand
+170	170	ground	gravel
+171	171	ground	gravel
+172	172	ground	gravel
+173	173	ground	gravel
+174	174	ground	gravel
+175	175	ground	gravel
+176	176	ground	gravel
+177	177	ground	gravel
+178	178	ground	gravel
+179	179	ground	gravel
+180	180	ground	gravel
+181	181	ground	gravel
+182	182	ground	grass
+183	183	ground	grass
+184	184	ground	grass
+185	185	ground	grass
+186	186	ground	grass
+187	187	ground	grass
+188	188	ground	grass
+189	189	ground	grass
+190	190	ground	grass
+191	191	ground	grass
+192	192	ground	grass
+193	193	ground	grass
+194	194	ground	grass
+195	195	ground	grass
+196	196	ground	grass
+197	197	ground	grass
+198	198	ground	grass
+199	199	ground	grass
+200	200	ground	grass
+201	201	ground	grass
+202	202	ground	grass
+203	203	ground	grass
+204	204	ground	grass
+205	205	ground	grass
+206	206	ground	grass
+207	207	ground	gravel
+208	208	ground	gravel
+209	209	ground	gravel
+210	210	ground	gravel
+211	211	ground	gravel
+212	212	ground	gravel
+213	213	ground	gravel
+214	214	ground	gravel
+215	215	ground	gravel
+216	216	ground	gravel
+217	217	ground	gravel
+218	218	ground	gravel
+219	219	ground	grass
+220	220	ground	grass
+221	221	ground	grass
+222	222	ground	grass
+223	223	ground	grass
+224	224	ground	grass
+225	225	ground	grass
+226	226	ground	grass
+227	227	ground	grass
+228	228	ground	grass
+229	229	ground	grass
+230	230	ground	grass
+231	231	ground	sand
+232	232	ground	grass
+233	233	ground	grass
+234	234	ground	grass
+235	235	ground	grass
+236	236	ground	grass
+237	237	ground	grass
+238	238	ground	grass
+239	239	ground	grass
+240	240	ground	grass
+241	241	ground	grass
+242	242	ground	grass
+243	243	ground	grass
+244	244	ground	sand
+245	245	ground	sand
+246	246	ground	sand
+247	247	ground	sand
+248	248	ground	sand
+249	249	ground	sand
+250	250	ground	sand
+251	251	ground	sand
+252	252	ground	sand
+253	253	ground	sand
+254	254	ground	sand
+255	255	ground	sand
+256	256	ground	rock soil
+257	257	ground	rock soil
+258	258	ground	rock soil
+259	259	ground	rock soil
+260	260	ground	rock soil
+261	261	ground	rock soil
+262	262	ground	rock soil
+263	263	ground	rock soil
+264	264	ground	rock soil
+265	265	ground	rock soil
+266	266	ground	rock soil
+267	267	ground	rock soil
+268	268	ground	grass
+269	269	ground	grass
+270	270	ground	grass
+271	271	ground	grass
+272	272	ground	grass
+273	273	ground	grass
+274	274	ground	grass
+275	275	ground	grass
+276	276	ground	grass
+277	277	ground	grass
+278	278	ground	grass
+279	279	ground	grass
+280	280	ground	grass
+281	281	ground	grass
+282	282	ground	grass
+283	283	ground	grass
+284	284	ground	grass
+285	285	ground	grass
+286	286	ground	grass
+287	287	ground	grass
+288	288	ground	grass
+289	289	ground	grass
+290	290	ground	grass
+291	291	ground	grass
+292	292	ground	grass
+293	293	ground	grass
+294	294	ground	hole
+295	295	ground	grass
+296	296	ground	grass
+297	297	ground	grass
+298	298	ground	grass
+299	299	ground	grass
+300	300	ground	grass
+301	301	ground	grass
+302	302	ground	grass
+303	303	ground	grass
+304	304	ground	grass
+305	305	ground	grass
+306	306	ground	grass
+307	307	ground	grass
+308	308	ground	grass
+309	309	ground	grass
+310	310	ground	grass
+311	311	ground	grass
+312	312	ground	grass
+313	313	ground	grass
+314	314	ground	grass
+315	315	ground	grass
+316	316	ground	grass
+317	317	ground	grass
+318	318	ground	grass
+319	319	ground	sand
+320	320	ground	sand
+321	321	ground	sand
+322	322	ground	sand
+323	323	ground	sand
+324	324	ground	sand
+325	325	ground	sand
+326	326	ground	sand
+327	327	ground	grass
+328	328	ground	grass
+329	329	ground	grass
+330	330	ground	grass
+331	331	ground	grass
+332	332	ground	grass
+333	333	ground	grass
+334	334	ground	grass
+335	335	ground	sand
+336	336	ground	sand
+337	337	ground	sand
+338	338	ground	sand
+339	339	ground	sand
+340	340	ground	sand
+341	341	ground	sand
+342	342	ground	sand
+343	343	ground	gravel
+344	344	ground	gravel
+345	345	ground	gravel
+346	346	ground	gravel
+347	347	ground	gravel
+348	348	ground	gravel
+349	349	ground	gravel
+350	350	ground	gravel
+351	351	ground	dirt
+352	352	ground	dirt
+353	353	ground	dirt
+354	354	ground	dirt
+355	355	ground	muddy floor
+356	356	ground	dirt wall
+357	357	ground	dirt wall
+358	358	ground	dirt wall
+359	359	ground	dirt wall
+360	360	ground	dirt wall
+361	361	ground	dirt wall
+362	362	ground	dirt wall
+363	363	ground	dirt wall
+364	364	ground	dirt wall
+365	365	ground	dirt wall
+366	366	ground	dirt wall
+367	367	ground	dirt wall
+368	368	ground	earth ground
+369	369	ground	trapdoor
+370	370	ground	trapdoor
+371	373	ground	dirt wall
+372	374	ground	dirt wall
+373	375	ground	dirt wall
+374	376	ground	dirt wall
+375	377	ground	dirt wall
+376	378	ground	dirt wall
+377	379	ground	dirt wall
+378	380	ground	dirt wall
+379	381	ground	dirt wall
+380	382	ground	dirt wall
+381	383	ground	dirt wall
+382	384	ground	dirt wall
+383	385	ground	hole
+384	386	ground	hole
+385	387	ground	hole
+386	388		stalagmite
+387	389		stalagmite
+388	390		lava hole, without lava
+389	391		lava hole, with lava
+390	392		stalagmite
+391	393		stalagmite
+392	394	ground	hole
+393	396	ground	grass
+394	397	ground	grass
+395	398	ground	grass
+396	399	ground	grass
+397	400	ground	grass
+398	401	ground	grass
+399	402	ground	grass
+400	403	ground	grass
+401	404	ground	grass
+402	405	ground	grass
+403	406	ground	grass
+404	407	ground	grass
+405	408	ground	wooden floor
+406	409	ground	white marble floor
+407	410	ground	black marble floor
+408	411	ground	trapdoor
+409	412	ground	ladder
+410	413	ground	trapdoor
+411	414	ground	stair
+412	415	ground	stone tile
+413	416	ground	a tile
+414	417	ground	tiled floor
+415	418	ground	stone floor
+416	419	ground	stone tile
+417	420	ground	stone tile
+418	421	ground	stone tile
+419	422	ground	stone tile
+420	423	ground	tiled floor
+421	424	ground	a tile
+422	425	ground	a tile
+423	428	ground	stair
+424	429	ground	stone tile
+425	430	ground	stone tile
+426	431	ground	stone tile
+427	432	ground	trapdoor
+428	433	ground	ladder
+429	434	ground	trapdoor
+430	435		sewer grate
+431	436	ground	stone floor
+432	437	ground	stair
+433	438	ground	stairs
+434	439		wooden floor
+435	440		wooden floor
+436	441		wooden floor
+437	442		wooden floor
+438	443		wooden floor
+439	444		wooden floor
+440	445		wooden floor
+441	446		wooden floor
+442	447		wooden floor
+443	448		wooden floor
+444	449		wooden floor
+445	450		wooden floor
+446	452	ground	wooden floor
+447	453	ground	wooden floor
+448	454	ground	wooden floor
+449	455	ground	wooden floor
+450	456	ground	wooden floor
+451	457	ground	wooden floor
+452	458	ground	wooden floor
+453	459	ground	wooden floor
+454	460	ground	wooden floor
+455	461	ground	wooden floor
+456	462	ground	wooden floor
+457	463	ground	marble
+458	464	ground	wooden floor
+459	469	ground	ramp
+460	470	ground	strange carving
+461	475	ground	trap
+462	476	ground	open trap
+463	477		altar
+464	478	ground	sandstone wall
+465	479	ground	stone tile
+466	480	ground	sandstone wall
+467	481	ground	stone tile
+468	593	ground	stone
+469	594	ground	hole
+470	595	ground	hole
+471	596	ground	time tile
+472	597	ground	time tile
+473	598	ground	time tile
+474	599	ground	time tile
+475	601	ground	hole
+476	600	ground	hole
+477	602		ramp
+478	603		ramp
+479	604	ground	hole
+480	605	ground	hole
+481	606	ground	stone
+482	607	ground	hole
+483	608	ground	stone
+484	609	ground	hole
+485	610	ground	ice
+486	611		sand
+487	612		sand
+488	613		ramp
+489	615	ground	hole
+490	618	ground	water
+491	619	ground	water
+492	620	ground	water
+493	622	ground	water
+494	623	ground	water
+495	624	ground	water
+496	625	ground	water
+497	626	ground	water
+498	627	ground	water
+499	628	ground	water
+500	629	ground	water
+501	630	ground	water
+502	631	ground	water
+503	632	ground	water
+504	633	ground	water
+505	634	ground	water
+506	635	ground	water
+507	636	ground	water
+508	637	ground	water
+509	638	ground	water
+510	639	ground	water
+511	640	ground	water
+512	641	ground	water
+513	642	ground	water
+514	643	ground	water
+515	644	ground	water
+516	645	ground	water
+517	646	ground	water
+518	647	ground	lava
+519	648	ground	lava
+520	649	ground	lava
+521	650	ground	lava
+522	651	ground	lava
+523	652	ground	lava
+524	653	ground	lava
+525	654	ground	lava
+526	655	ground	lava
+527	656	ground	lava
+528	657	ground	lava
+529	658	ground	lava
+530	659	ground	swamp
+531	660	ground	swamp
+532	661	ground	swamp
+533	662	ground	swamp
+534	663	ground	swamp
+535	664	ground	swamp
+536	665	ground	swamp
+537	666	ground	swamp
+538	667	ground	swamp
+539	668	ground	swamp
+540	669	ground	swamp
+541	670	ground	swamp
+542	671	ground	lava
+543	672	ground	lava
+544	673	ground	lava
+545	674	ground	lava
+546	675	ground	lava
+547	676	ground	lava
+548	677	ground	lava
+549	678	ground	lava
+550	679	ground	lava
+551	680	ground	lava
+552	681	ground	lava
+553	682	ground	lava
+554	683	ground	lava
+555	684	ground	lava
+556	685	ground	lava
+557	686	ground	lava
+558	687	ground	lava
+559	688	ground	lava
+560	689	ground	lava
+561	690	ground	lava
+562	691	ground	lava
+563	692	ground	lava
+564	693	ground	lava
+565	694	ground	lava
+566	695	ground	water
+567	696	ground	water
+568	697	ground	water
+569	698	ground	water
+570	699	ground	water
+571	700	ground	water
+572	701	ground	water
+573	702	ground	water
+574	703	ground	water
+575	704	ground	water
+576	705	ground	water
+577	706	ground	water
+578	707	ground	water
+579	708	ground	water
+580	709	ground	water
+581	710	ground	water
+582	711	ground	water
+583	712	ground	water
+584	713	ground	water
+585	714	ground	water
+586	715	ground	water
+587	716	ground	water
+588	717	ground	water
+589	718	ground	water
+590	719	ground	water
+591	720	ground	water
+592	721	ground	water
+593	722	ground	water
+594	723	ground	water
+595	724	ground	water
+596	725	ground	water
+597	726	ground	water
+598	727	ground	lava
+599	728	ground	lava
+600	729	ground	lava
+601	730	ground	lava
+602	731	ground	swamp
+603	732	ground	swamp
+604	733	ground	swamp
+605	734	ground	swamp
+606	735	ground	water
+607	736	ground	water
+608	737	ground	water
+609	738	ground	water
+610	739	ground	water
+611	740	ground	water
+612	741	ground	water
+613	742	ground	water
+614	743	ground	water
+615	744	ground	water
+616	745	ground	water
+617	746	ground	water
+618	747	ground	water
+619	748	ground	water
+620	749	ground	water
+621	750	ground	water
+622	751	ground	water
+623	752	ground	water
+624	753	ground	water
+625	754	ground	water
+626	755	ground	water
+627	756	ground	water
+628	757	ground	water
+629	758	ground	water
+630	759	ground	water
+631	760	ground	water
+632	761	ground	water
+633	762	ground	water
+634	763	ground	water
+635	764	ground	water
+636	765	ground	water
+637	766	ground	water
+638	767	ground	swamp
+639	768	ground	swamp
+640	769	ground	swamp
+641	770	ground	swamp
+642	771	ground	swamp
+643	772	ground	swamp
+644	773	ground	swamp
+645	774	ground	swamp
+646	775	ground	swamp
+647	776	ground	swamp
+648	777	ground	swamp
+649	778	ground	swamp
+650	779	ground	swamp
+651	780	ground	swamp
+652	781	ground	swamp
+653	782	ground	swamp
+654	783	ground	swamp
+655	784	ground	swamp
+656	785	ground	swamp
+657	786	ground	swamp
+658	787	ground	water
+659	788	ground	water
+660	789	ground	water
+661	790	ground	water
+662	791	ground	water
+663	792	ground	water
+664	793	ground	water
+665	794	ground	water
+666	795	ground	water
+667	796	ground	water
+668	797	ground	water
+669	798	ground	water
+670	799	ground	snow
+671	800	ground	ice
+672	801	ground	grass
+673	802	ground	grass
+674	803	ground	grass
+675	804	ground	grass
+676	805	ground	grass
+677	806	ground	grass
+678	807	ground	grass
+679	808	ground	grass
+680	809	ground	grass
+681	810	ground	grass
+682	811	ground	grass
+683	812	ground	grass
+684	813	ground	ice
+685	814	ground	ice
+686	815	ground	ice
+687	816	ground	ice
+688	817	ground	ice
+689	818	ground	ice
+690	819	ground	ice
+691	820	ground	ice
+692	821	ground	ice
+693	822	ground	ice
+694	823	ground	ice
+695	824	ground	ice
+696	825	ground	ice
+697	826	ground	ice
+698	827	ground	ice
+699	828	ground	ice
+700	829	ground	ice
+701	830	ground	ice
+702	831	ground	ice
+703	832	ground	ice
+704	833	ground	ice
+705	834	ground	ice
+706	835	ground	ice
+707	836	ground	ice
+708	837	ground	tar
+709	838	ground	tar
+710	839	ground	tar
+711	840	ground	tar
+712	841	ground	tar
+713	842	ground	tar
+714	843	ground	tar
+715	844	ground	tar
+716	845	ground	tar
+717	846	ground	tar
+718	847	ground	tar
+719	848	ground	tar
+720	849	ground	tar
+721	850	ground	tar
+722	851	ground	tar
+723	852	ground	tar
+724	870	ground	cobbled pavement
+725	871	ground	cobbled pavement
+726	872	ground	cobbled pavement
+727	873	ground	cobbled pavement
+728	874	ground	cobbled pavement
+729	875	ground	cobbled pavement
+730	876	ground	cobbled pavement
+731	877	ground	cobbled pavement
+732	878	ground	cobbled pavement
+733	879	ground	cobbled pavement
+734	880	ground	cobbled pavement
+735	881	ground	cobbled pavement
+736	882	ground	cobbled pavement
+737	883	ground	cobbled pavement
+738	884	ground	cobbled pavement
+739	885	ground	cobbled pavement
+740	886	ground	cobbled pavement
+741	887	ground	cobbled pavement
+742	888	ground	cobbled pavement
+743	889	ground	cobbled pavement
+744	890	ground	cobbled pavement
+745	891	ground	cobbled pavement
+746	892	ground	cobbled pavement
+747	893	ground	cobbled pavement
+748	894	ground	cobbled pavement
+749	895	ground	cobbled pavement
+750	896	ground	cobbled pavement
+751	897	ground	cobbled pavement
+752	898	ground	cobbled pavement
+753	899	ground	cobbled pavement
+754	900	ground	cobbled pavement
+755	901	ground	cobbled pavement
+756	902	ground	cobbled pavement
+757	903	ground	cobbled pavement
+758	904	ground	cobbled pavement
+759	905	ground	cobbled pavement
+760	906	ground	cobbled pavement
+761	907	ground	cobbled pavement
+762	908	ground	cobbled pavement
+763	909	ground	cobbled pavement
+764	910	ground	cobbled pavement
+765	911	ground	cobbled pavement
+766	912	ground	cobbled pavement
+767	913	ground	cobbled pavement
+768	914	ground	cobbled pavement
+769	915	ground	cobbled pavement
+770	916	ground	cobbled pavement
+771	917	ground	cobbled pavement
+772	918	ground	cobbled pavement
+773	919	ground	cobbled pavement
+774	920	ground	cobbled pavement
+775	921	ground	cobbled pavement
+776	922	ground	cobbled pavement
+777	923	ground	sand stone
+778	924	ground	sand stone
+779	925	ground	sand stone
+780	926	ground	sand stone
+781	927	ground	sand stone
+782	928	ground	sand stone
+783	929	ground	sand stone
+784	930	ground	sand stone
+785	931	ground	sand stone
+786	932	ground	sand stone
+787	933	ground	sand stone
+788	934	ground	sand stone
+789	935	ground	sand stone
+790	936	ground	sand stone
+791	937	ground	grass
+792	938	ground	grass
+793	939	ground	grass
+794	940	ground	grass
+795	941	ground	grass
+796	942	ground	grass
+797	943	ground	grass
+798	944	ground	grass
+799	945	ground	grass
+800	946	ground	grass
+801	947	ground	grass
+802	948	ground	grass
+803	949	ground	grass
+804	950	ground	dirt
+805	951	ground	dirt
+806	952	ground	dirt
+807	953	ground	dirt
+808	954	ground	grass
+809	955	ground	grass
+810	956	ground	grass
+811	957	ground	grass
+812	958	ground	grass
+813	959	ground	grass
+814	960	ground	grass
+815	961	ground	grass
+816	962	ground	sand
+817	963	ground	sand
+818	964	ground	sand
+819	965	ground	sand
+820	966	ground	sand
+821	967	ground	sand
+822	968	ground	sand
+823	969	ground	sand
+824	970	ground	sand
+825	971	ground	sand
+826	972	ground	sand
+827	973	ground	sand
+828	974	ground	grass
+829	975	ground	grass
+830	976	ground	grass
+831	977	ground	grass
+832	978	ground	grass
+833	979	ground	grass
+834	980	ground	grass
+835	981	ground	grass
+836	982	ground	sand
+837	983	ground	sand
+838	984	ground	sand
+839	985	ground	sand
+840	986	ground	sand
+841	987	ground	sand
+842	988	ground	sand
+843	989	ground	sand
+844	990	ground	sand
+845	991	ground	sand
+846	992	ground	sand
+847	993	ground	sand
+848	994	ground	sand
+849	995	ground	grass
+850	996	ground	grass
+851	997	ground	grass
+852	998	ground	grass
+853	999	ground	grass
+854	1000	ground	grass
+855	1001	ground	grass
+856	1002	ground	grass
+857	1003	ground	grass
+858	1004	ground	grass
+859	1005	ground	grass
+860	1006	ground	grass
+861	1007	ground	sand
+862	1008	ground	sand
+863	1009	ground	sand
+864	1010	ground	sand
+865	1011	ground	sand
+866	1012	ground	sand
+867	1013	ground	sand
+868	1014	ground	sand
+869	1015	ground	sand
+870	1016	ground	sand
+871	1017	ground	sand
+872	1018	ground	sand
+873	1081		mountain
+874	1082		mountain
+875	1083		mountain
+876	1084		mountain
+877	1085		mountain
+878	1086		mountain
+879	1087	ground	grass
+880	1088	ground	grass
+881	1089	ground	grass
+882	1090	ground	grass
+883	1091	ground	grass
+884	1092	ground	grass
+885	1093	ground	grass
+886	1094	ground	grass
+887	1095	ground	grass
+888	1096	ground	grass
+889	1097	ground	grass
+890	1098	ground	grass
+891	1100		stone floor
+892	1101		stone floor
+893	1102		stone floor
+894	1103		stone floor
+895	1104		stone floor
+896	1105		stone floor
+897	1106		stone floor
+898	1107		stone floor
+899	1108		stone floor
+900	1109		stone floor
+901	1110		stone floor
+902	1111		stone floor
+903	1112		stone wall
+904	1113		stone wall
+905	1114		stone wall
+906	1115		stone wall
+907	1116		stone wall
+908	1117		stone wall
+909	1118		stone wall
+910	1119		stone wall
+911	1120		stone wall
+912	1121		stone wall
+913	1122		stone wall
+914	1123		stone archway
+915	1124		stone archway
+916	1125		stone archway
+917	1126		stone archway
+918	1127	ground	mountain
+919	1128	ground	mountain
+920	1152	ground	flat roof
+921	1153		flat roof
+922	1154		flat roof
+923	1155		flat roof
+924	1156	ground	stairs
+925	1157		tiled roof
+926	1158	ground	tiled roof
+927	1159	ground	tiled roof
+928	1160		tiled roof
+929	1161	ground	tiled roof
+930	1162		tiled roof
+931	1163		tiled roof
+932	1164		tiled roof
+933	1165		tiled roof
+934	1166		tiled roof
+935	1167		tiled roof
+936	1168	ground	tiled roof
+937	1169	ground	tiled roof
+938	1170		tiled roof
+939	1171	ground	tiled roof
+940	1172		tiled roof
+941	1173		tiled roof
+942	1174		tiled roof
+943	1175		tiled roof
+944	1176		tiled roof
+945	1177		wooden roof
+946	1178	ground	wooden roof
+947	1179	ground	wooden roof
+948	1180	ground	wooden roof
+949	1181		wooden roof
+950	1182		wooden roof
+951	1183		wooden roof
+952	1184		wooden roof
+953	1185		wooden roof
+954	1186		wooden roof
+955	1187		wooden roof
+956	1188	ground	wooden roof
+957	1189	ground	wooden roof
+958	1190	ground	wooden roof
+959	1191		wooden roof
+960	1192		wooden roof
+961	1193		wooden roof
+962	1194		wooden roof
+963	1195		wooden roof
+964	1196		wooden roof
+965	1210	ground	white marble floor
+966	1211	ground	black marble floor
+967	1212	ground	marble
+968	1213	ground	marble
+969	1214	ground	marble
+970	1215	ground	marble
+971	1216	ground	marble
+972	1217	ground	marble
+973	1218	ground	marble
+974	1219	ground	marble
+975	1220	ground	marble
+976	1221	ground	marble
+977	1222	ground	marble
+978	1223	ground	marble
+979	1224	ground	marble
+980	1225	ground	marble
+981	1226	ground	marble
+982	1227	ground	marble
+983	1228	ground	marble
+984	1229	ground	marble
+985	1230	ground	marble
+986	1231	ground	marble
+987	1232	ground	marble
+988	1233	ground	marble
+989	1234	ground	marble
+990	1235	ground	marble
+991	1236	ground	marble
+992	1237	ground	marble
+993	1238	ground	marble
+994	1239	ground	marble
+995	1240	ground	marble
+996	1241	ground	marble
+997	1242	ground	marble
+998	1243	ground	marble
+999	1244	ground	marble
+1000	1245	ground	marble
+1001	1246	ground	marble
+1002	1247	ground	marble
+1003	1248	ground	marble
+1004	1249	ground	marble
+1005	1250	ground	marble
+1006	1251	ground	marble
+1007	1252	ground	marble
+1008	1253	ground	marble
+1009	1254	ground	marble
+1010	1255	ground	marble
+1011	1256	ground	marble
+1012	1257	ground	marble
+1013	1258	ground	marble
+1014	1259	ground	marble
+1015	1260	ground	marble
+1016	1261	ground	marble
+1017	1262	ground	marble
+1018	1263	ground	marble
+1019	1264	ground	marble
+1020	1265	ground	marble
+1021	1266	ground	marble
+1022	1267	ground	marble
+1023	1268	ground	marble
+1024	1269	ground	marble
+1025	1270		brick wall
+1026	1271		brick wall
+1027	1272		brick wall
+1028	1273		brick wall
+1029	1274		brick wall
+1030	1275		brick wall
+1031	1276		brick wall
+1032	1277		brick wall
+1033	1278		brick wall
+1034	1279		brick wall
+1035	1280		brick wall
+1036	1281		framework wall
+1037	1282		framework wall
+1038	1283		framework wall
+1039	1284		framework wall
+1040	1285		framework wall
+1041	1286		framework wall
+1042	1287		framework wall
+1043	1288		framework wall
+1044	1289		framework wall
+1045	1290		framework wall
+1046	1291		framework wall
+1047	1292		framework wall
+1048	1293		framework wall
+1049	1294		stone wall
+1050	1295		stone wall
+1051	1296		stone wall
+1052	1297		stone wall
+1053	1298		stone wall
+1054	1299		stone wall
+1055	1300		stone wall
+1056	1301		stone wall
+1057	1302		stone wall
+1058	1303		stone wall
+1059	1304		stone wall
+1060	1305		sandstone wall
+1061	1306		sandstone wall
+1062	1307		sandstone wall
+1063	1308		sandstone wall
+1064	1309		sandstone wall
+1065	1310		sandstone wall
+1066	1311		sandstone wall
+1067	1312		sandstone wall
+1068	1313		sandstone wall
+1069	1314		sandstone wall
+1070	1315		sandstone wall
+1071	1316	ground	stone tile
+1072	1317		sandstone roof
+1073	1318		sandstone roof
+1074	1319		sandstone roof
+1075	1320		sandstone roof
+1076	1321		sandstone roof
+1077	1322		sandstone roof
+1078	1323		sandstone roof
+1079	1324		sandstone roof
+1080	1325		sandstone roof
+1081	1326		sandstone roof
+1082	1327		sandstone roof
+1083	1328		sandstone roof
+1084	1329		broken wall
+1085	1330		broken wall
+1086	1331		broken wall
+1087	1332		broken wall
+1088	1333		broken wall
+1089	1334		metal wall
+1090	1335		metal wall
+1091	1336		metal wall
+1092	1337		metal wall
+1093	1338		metal wall
+1094	1339		metal wall
+1095	1340		metal wall
+1096	1341		metal wall
+1097	1342		metal wall
+1098	1343		metal wall
+1099	1344		metal wall
+1100	1345		sandstone wall
+1101	1346		sandstone wall
+1102	1347		sandstone wall
+1103	1348		sandstone wall
+1104	1349		sandstone wall
+1105	1350		sandstone wall
+1106	1351		sandstone wall
+1107	1352		sandstone wall
+1108	1353		sandstone wall
+1109	1354		sandstone wall
+1110	1355		sandstone wall
+1111	1356		marble wall
+1112	1357		marble wall
+1113	1358		marble wall
+1114	1359		marble wall
+1115	1360		marble wall
+1116	1361		marble wall
+1117	1362		marble wall
+1118	1363		marble wall
+1119	1364		marble wall
+1120	1365		marble wall
+1121	1366		marble wall
+1122	1367		marble wall
+1123	1368		marble wall
+1124	1369		marble wall
+1125	1370		marble wall
+1126	1371		marble wall
+1127	1372		marble wall
+1128	1373		marble wall
+1129	1374		marble wall
+1130	1375		marble wall
+1131	1376		marble wall
+1132	1377		marble wall
+1133	1378		marble wall
+1134	1379		marble wall
+1135	1380		marble wall
+1136	1381		marble wall
+1137	1382		marble wall
+1138	1383		marble wall
+1139	1384		marble wall
+1140	1385		marble wall
+1141	1386		marble wall
+1142	1387		marble wall
+1143	1388		marble wall
+1144	1389		marble wall
+1145	1390		marble wall
+1146	1391		marble wall
+1147	1392		marble wall
+1148	1393		marble wall
+1149	1394		marble wall
+1150	1395		marble wall
+1151	1396		marble wall
+1152	1397		marble wall
+1153	1398		small basin
+1154	1399		small basin
+1155	1400		small basin
+1156	1401		small basin
+1157	1402		small basin
+1158	1403		marble wall
+1159	1404		marble wall
+1160	1405		marble wall
+1161	1406		marble wall
+1162	1407		marble wall
+1163	1408		marble wall
+1164	1409		marble wall
+1165	1410		marble wall
+1166	1411		marble wall
+1167	1412		marble wall
+1168	1413		marble wall
+1169	1414		marble wall
+1170	1415		paravent
+1171	1416		paravent
+1172	1417		paravent
+1173	1418		paravent
+1174	1419		paravent
+1175	1420		paravent
+1176	1421		marble wall
+1177	1422		marble wall
+1178	1423		marble wall
+1179	1424		marble wall
+1180	1425		marble wall
+1181	1426		marble wall
+1182	1427		marble wall
+1183	1428		marble wall
+1184	1429		marble wall
+1185	1430		marble wall
+1186	1431		marble wall
+1187	1432		marble wall
+1188	1433		marble wall
+1189	1434		marble wall
+1190	1435		marble wall
+1191	1436		marble wall
+1192	1437		marble wall
+1193	1438		marble wall
+1194	1439		small basin
+1195	1440		small basin
+1196	1441		light wall
+1197	1442		light wall
+1198	1443		light wall
+1199	1444		light wall
+1200	1445		light wall
+1201	1446		light wall
+1202	1447		light wall
+1203	1448		light wall
+1204	1449		light wall
+1205	1624		brick wall
+1206	1625		brick wall
+1207	1626		brick wall
+1208	1627		brick wall
+1209	1628		closed door
+1210	1629		closed door
+1211	1630		open door
+1212	1631		closed door
+1213	1632		closed door
+1214	1633		open door
+1215	1634		wooden door
+1216	1635		wooden door
+1217	1636		wooden door
+1218	1637		wooden door
+1219	1638		closed door
+1220	1639		open door
+1221	1640		closed door
+1222	1641		open door
+1223	1642		closed door
+1224	1643		open door
+1225	1644		closed door
+1226	1645		open door
+1227	1646		closed door
+1228	1647		open door
+1229	1648		closed door
+1230	1649		open door
+1231	1650		closed door
+1232	1651		closed door
+1233	1652		open door
+1234	1653		closed door
+1235	1654		closed door
+1236	1655		open door
+1237	1656		closed door
+1238	1657		open door
+1239	1658		closed door
+1240	1659		open door
+1241	1660		closed door
+1242	1661		open door
+1243	1662		closed door
+1244	1663		open door
+1245	1664		closed door
+1246	1665		open door
+1247	1666		closed door
+1248	1667		open door
+1249	1668		closed door
+1250	1669		closed door
+1251	1670		open door
+1252	1671		closed door
+1253	1672		closed door
+1254	1673		open door
+1255	1674		closed door
+1256	1675		open door
+1257	1676		closed door
+1258	1677		open door
+1259	1678		closed door
+1260	1679		open door
+1261	1680		closed door
+1262	1681		open door
+1263	1734		framework window
+1264	1735		framework window
+1265	1736		window brick wall
+1266	1737		window brick wall
+1267	1738		stone window
+1268	1739		stone window
+1269	1740		marble window
+1270	1741		marble window
+1271	1742		marble window
+1272	1743		marble window
+1273	1744		sandstone window
+1274	1745		sandstone window
+1275	1746		sandstone window
+1276	1747		sandstone window
+1277	1748		wooden pilar
+1278	1749		sail
+1279	1750		sail
+1280	1751		rudder of the boat
+1281	1752		rudder of the boat
+1282	1753		rudder of the boat
+1283	1754		rudder of the boat
+1284	1771	ground	drawbridge
+1285	1772		stone
+1286	1773		stone
+1287	1774		stone
+1288	1775		stone
+1289	1776		stone
+1290	1777		stone
+1291	1778		stone
+1292	1779		stone
+1293	1780		stone
+1294	1781	weapon	small stone
+1295	1782		stone
+1296	1783		stone
+1297	1784		stone
+1298	1785		stone
+1299	1786		stone
+1300	1787		stone
+1301	1788		stone
+1302	1789		stone
+1303	1790		stone
+1304	1791		stone
+1305	1792		stone
+1306	1793		stone
+1307	1794		stone
+1308	1795		stone
+1309	1796		stone
+1310	1797		stone
+1311	1798		stone
+1312	1799		stone
+1313	1800		stone
+1314	1801		stone
+1315	1802		stone
+1316	1803		stone
+1317	1804		stone
+1318	1805		stone
+1319	1806		stone
+1320	1807		stone
+1321	1808		stone
+1322	1809		stone
+1323	1810		stone
+1324	1811		stone
+1325	1812		stone
+1326	1813		stone
+1327	1814		stone
+1328	1815		stone
+1329	1816		stone
+1330	1817		stone
+1331	1818		stone
+1332	1819		stone
+1333	1820		stone
+1334	1821		stone
+1335	1822		stone
+1336	1823		stone
+1337	1824		stone
+1338	1825		stone
+1339	1826		stone
+1340	1827		stone
+1341	1828		stone
+1342	1829		stone
+1343	1830		stone
+1344	1831		stone
+1345	1832		stone
+1346	1833		stone
+1347	1834		stone
+1348	1835		stone
+1349	1836		stone
+1350	1837		stone
+1351	1838		stone
+1352	1839		stone
+1353	1840		mossy stone
+1354	1841		stone
+1355	1842		stone
+1356	1843		stone
+1357	1844		stone
+1358	1845		stone
+1359	1846		stone
+1360	1922		fountain
+1361	1923		fountain
+1362	1924		fountain
+1363	1925		fountain
+1364	1926		fountain
+1365	1927		fountain
+1366	1928		fountain
+1367	1929		fountain
+1368	1930		draw well
+1369	1931		draw well
+1370	1932		big fontain
+1371	1933		big fontain
+1372	1934		big fontain
+1373	1935		big fontain
+1374	1936		big fontain
+1375	1937		big fontain
+1376	1938		big fontain
+1377	1939		big fontain
+1378	1940		small basin
+1379	1941		mill
+1380	1942		mill
+1381	1943		mill
+1382	1944		mill
+1383	1945		mill
+1384	1946		mill
+1385	1947		stairs
+1386	1948		ladder
+1387	1949	teleport	magic forcefield
+1388	1950		ramp
+1389	1951		ramp
+1390	1952		ramp
+1391	1953		ramp
+1392	1954		ramp
+1393	1955		ramp
+1394	1956		ramp
+1395	1957		ramp
+1396	1958		stairs
+1397	1959		blue fire
+1398	1960		ramp
+1399	1961		ramp
+1400	1962		ramp
+1401	1963		ramp
+1402	1964		ramp
+1403	1965		ramp
+1404	1966		ramp
+1405	1967		ramp
+1406	1979		grave
+1407	1980		gravestone
+1408	1981		gravestone
+1409	1982		gravestone
+1410	1983	container	stone coffin
+1411	1984		stone coffin
+1412	1985	container	stone coffin
+1413	1986	container	stone coffin
+1414	1987	container	stone coffin
+1415	1988		buried coffin
+1416	1989		buried coffin
+1417	1992	container	sarcophagus
+1418	1993		sarcophagus
+1419	1994	container	sarcophagus
+1420	1995		sarcophagus
+1421	1996		campfire
+1422	1997		campfire
+1423	1998		campfire
+1424	1999		campfire
+1425	2000		campfire
+1426	2001		campfire
+1427	2002		campfire
+1428	2003		campfire
+1429	2012		sign
+1430	2013		sign
+1431	2014		sign
+1432	2015		sign
+1433	2016		sign
+1434	2017		sign
+1435	2018		dragon flag
+1436	2019		castle flag
+1437	2020		tibian flag
+1438	2021		street sign
+1439	2022		street sign
+1440	2023		sign
+1441	2024		sign
+1442	2025		statue
+1443	2026		statue
+1444	2027		hero
+1445	2028		monument
+1446	2029		minotaur
+1447	2030		goblin
+1448	2031		angel statue
+1449	2032		dwarven statue
+1450	2033		watchdog statue
+1451	2034		sandstone statue
+1452	2035		gargoyle statue
+1453	2036		gargoyle statue
+1454	2037		gargoyle statue
+1455	2038		gargoyle statue
+1456	2039		rune stone
+1457	2040		rune stone
+1458	2041		rune stone
+1459	2042		rune stone
+1460	2043		minotaur
+1461	2044		minotaur
+1462	2045		minotaur
+1463	2046		goblin
+1464	2047		goblin
+1465	2048		goblin
+1466	2049		pedestal
+1467	2050		cobra statue
+1468	2051		cobra statue
+1469	2052		pedestal
+1470	2053		cobra statue
+1471	2054		cobra statue
+1472	2055		sobra statue
+1473	2056		sobra statue
+1474	2057		sobra statue
+1475	2058		cobra statue
+1476	2059		statue
+1477	2060		statue
+1478	2061		statue
+1479	2108		streetlamp
+1480	2109		streetlamp
+1481	2110		coal bassin
+1482	2111		coal bassin
+1483	2112		coal bassin
+1484	2113		coal bassin
+1485	2114		coal bassin
+1486	2115		stone coal basin
+1487	2118		fire
+1488	2119		fire
+1489	2120		fire
+1490	2121		poison field
+1491	2122		energy
+1492	2123		fire
+1493	2124		fire
+1494	2125		fire
+1495	2126		energy
+1496	2127		poison field
+1497	2128		magic wall
+1498	2129		magic wall
+1499	2130		wild growth
+1500	2131		yellow fire
+1501	2132		yellow fire
+1502	2133		yellow fire
+1503	2134		yellow poison
+1504	2135		yellow energy
+1505	2136		grey poison
+1506	2137		purpel field
+1507	2138		purpel field
+1508	2140		smoke
+1509	2144	ground	lava
+1510	2145		trap
+1511	2146		trap
+1512	2147		magic item
+1513	2148		trap
+1514	2152		pillar
+1515	2153		marble pillar
+1516	2154		wooden railing
+1517	2155		wooden railing
+1518	2156		wooden railing
+1519	2157		wooden railing
+1520	2158		wooden railing
+1521	2159		wooden railing
+1522	2160		wooden railing
+1523	2161		wooden railing
+1524	2162		stone railing
+1525	2163		stone railing
+1526	2164		stone railing
+1527	2165		stone railing
+1528	2166		stone railing
+1529	2167		stone railing
+1530	2168		stone railing
+1531	2169		stone railing
+1532	2170		stone railing
+1533	2171		fence
+1534	2172		fence
+1535	2173		fence
+1536	2174		fence
+1537	2175		fence
+1538	2176		fence
+1539	2177		fence
+1540	2178		fence
+1541	2179		fence
+1542	2180		fence
+1543	2181		bars
+1544	2182		bars
+1545	2183		bars
+1546	2184		bars
+1547	2185		bars
+1548	2187		strange carving
+1549	2188		sandstone pillar
+1550	2189		sandstone statue
+1551	2190		oriental pillar
+1552	2191		ramp
+1553	2192		ramp
+1554	2193		ramp
+1555	2194		ramp
+1556	2195		ramp
+1557	2196		ramp
+1558	2197		ramp
+1559	2198		ramp
+1560	2199		egipcian column
+1561	2200		broken obelisk
+1562	2201		sandstone railing
+1563	2202		sandstone railing
+1564	2203		sandstone railing
+1565	2204		sandstone railing
+1566	2205		sandstone railing
+1567	2206		sandstone railing
+1568	2207		sandstone railing
+1569	2208		sandstone railing
+1570	2209		sandstone railing
+1571	2210		sandstone railing
+1572	2211		sandstone railing
+1573	2212		sandstone railing
+1574	2213		sandstone railing
+1575	2214		sandstone railing
+1576	2215		sandstone railing
+1577	2216		sandstone railing
+1578	2218		sandstone
+1579	2219		sandstone
+1580	2220		sandstone
+1581	2221		sandstone
+1582	2222		marble railing
+1583	2223		marble railing
+1584	2224		marble railing
+1585	2225		marble railing
+1586	2226		marble railing
+1587	2227		marble railing
+1588	2228		marble railing
+1589	2229		marble railing
+1590	2230		marble railing
+1591	2231		marble railing
+1592	2232		marble railing
+1593	2233		marble railing
+1594	2234		metal railing
+1595	2235		metal railing
+1596	2236		metal railing
+1597	2237		metal railing
+1598	2238		metal railing
+1599	2239		metal railing
+1600	2240		metal railing
+1601	2241		metal railing
+1602	2302		big table
+1603	2303		big table
+1604	2304		big table
+1605	2305		big table
+1606	2306		big table
+1607	2307		big table
+1608	2308		big table
+1609	2309		big table
+1610	2310		big table
+1611	2311		big table
+1612	2312		big table
+1613	2313		big table
+1614	2314		square table
+1615	2315		square table
+1616	2316		small round table
+1617	2317		counter
+1618	2318		counter
+1619	2319		small table
+1620	2320		counter
+1621	2321		counter
+1622	2322		table
+1623	2323		table
+1624	2324		table
+1625	2325		table
+1626	2326		table
+1627	2327		table
+1628	2328		table
+1629	2329		table
+1630	2330		table
+1631	2331		table
+1632	2332		table
+1633	2333		table
+1634	2334		table
+1635	2335		table
+1636	2336		table
+1637	2337		table
+1638	2338		table
+1639	2339		table
+1640	2340		table
+1641	2341		table
+1642	2342		altar stone
+1643	2343		altar stone
+1644	2344		altar stone
+1645	2345		altar stone
+1646	2354		thron
+1647	2355		thron
+1648	2356		thron
+1649	2357		thron
+1650	2358		wooden chairs
+1651	2359		wooden chairs
+1652	2360		wooden chairs
+1653	2361		wooden chairs
+1654	2362		thron
+1655	2363		thron
+1656	2364		thron
+1657	2365		thron
+1658	2366		sofa chair
+1659	2367		sofa chair
+1660	2368		sofa chair
+1661	2369		sofa chair
+1662	2370		bank
+1663	2371		bank
+1664	2372		bank, lengthwise
+1665	2373		bank, lengthwise
+1666	2374		red cushioned chair
+1667	2375		red cushioned chair
+1668	2376		red cushioned chair
+1669	2377		red cushioned chair
+1670	2378		green cushioned chair
+1671	2379		green cushioned chair
+1672	2380		green cushioned chair
+1673	2381		green cushioned chair
+1674	2382		rocking chair
+1675	2383		rocking chair
+1676	2384		rocking chair
+1677	2385		rocking chair
+1678	2386		purple pillow
+1679	2387		green pillow
+1680	2388		red pillow
+1681	2389		blue pillow
+1682	2390		orange pillow
+1683	2391		turqoise pillow
+1684	2392		white pillow
+1685	2393		heart pillow
+1686	2394		blue round pillow
+1687	2395		red round pillow
+1688	2396		green round pillow
+1689	2397		yellow round pillow
+1690	2398		blue round pillow
+1691	2399		red round pillow
+1692	2400		purple round pillow
+1693	2401		turqoise round pillow
+1694	2402		sofa
+1695	2403		sofa
+1696	2404		sofa
+1697	2405		sofa
+1698	2406		sofa
+1699	2407		sofa
+1700	2408		sofa
+1701	2409		sofa
+1702	2410		sofa
+1703	2411		sofa
+1704	2412		sofa
+1705	2413		sofa
+1706	2414		sofa
+1707	2415		sofa
+1708	2416		sofa
+1709	2417		sofa
+1710	2427	container	wardrobe
+1711	2428	container	wardrobe
+1712	2429	container	wardrobe
+1713	2430	container	wardrobe
+1714	2431	container	drawer
+1715	2432	container	drawer
+1716	2433	container	drawer
+1717	2434	container	drawer
+1718	2435	container	bookcase
+1719	2436	container	bookcase
+1720	2437	container	bookcase
+1721	2438	container	bookcase
+1722	2439	container	bookcase
+1723	2440	container	bookcase
+1724	2441	container	drawer
+1725	2442	container	drawer
+1726	2443	container	drawer
+1727	2444	container	drawer
+1728	2445		pendulum clock
+1729	2446		pendulum clock
+1730	2447		pendulum clock
+1731	2448		pendulum clock
+1732	2449	container	locker
+1733	2450	container	locker
+1734	2451	container	locker
+1735	2452	container	locker
+1736	2453		looking glass
+1737	2454		looking glass
+1738	2469	container	box
+1739	2471	container	crate
+1740	2472	container	chest
+1741	2473	container	box
+1742	2474		wooden coffin
+1743	2475		wooden coffin
+1744	2476		wooden coffin
+1745	2477		wooden coffin
+1746	2478	container	treasure chest
+1747	2480	container	chest
+1748	2481	container	chest
+1749	2482	container	chest
+1750	2483	container	big box
+1751	2484	container	big box
+1752	2485	container	big box
+1753	2486	container	big box
+1754	2487		bed
+1755	2488		bed
+1756	2489		cot
+1757	2490		cot
+1758	2491		cot
+1759	2492		cot
+1760	2493		bed
+1761	2494		bed
+1762	2495		bed
+1763	2496		bed
+1764	2497		bed
+1765	2498		bed
+1766	2499		bed
+1767	2500		bed
+1768	2501		bed
+1769	2502		bed
+1770	2519	container	barrel
+1771	2520		water cask
+1772	2521		beer cask
+1773	2522		wine cask
+1774	2523	container	barrel
+1775	2524	fluid	trough
+1776	2525		cask
+1777	2526		dustbin
+1778	2527		big cask
+1779	2528		big cask
+1780	2529		big cask
+1781	2530		big cask
+1782	2531		big cask
+1783	2532		big cask
+1784	2533		big cask
+1785	2534		big cask
+1786	2535		oven
+1787	2536		oven
+1788	2537		oven
+1789	2538		oven
+1790	2539		oven
+1791	2540		oven
+1792	2541		oven
+1793	2542		oven
+1794	2572		red carpet
+1795	2573		red carpet
+1796	2574		red carpet
+1797	2575		red carpet
+1798	2576		red carpet
+1799	2577		red carpet
+1800	2578		red carpet
+1801	2579		red carpet
+1802	2580		red carpet
+1803	2581		oriental carpet
+1804	2582		oriental carpet
+1805	2583		oriental carpet
+1806	2584		oriental carpet
+1807	2585		oriental carpet
+1808	2586		oriental carpet
+1809	2596		painting
+1810	2597		blackboard
+1811	2598	writeable	blackboard
+1812	2599		tapestry
+1813	2600		tapestry
+1814	2601		painting
+1815	2602		blackboard
+1816	2603		mirrow
+1817	2604		mirrow
+1818	2605	writeable	blackboard
+1819	2606		banner
+1820	2607		banner
+1821	2608		banner
+1822	2609		banner
+1823	2610		banner
+1824	2611		banner
+1825	2612		picture
+1826	2613		picture
+1827	2614		picture
+1828	2615		picture
+1829	2616		painting
+1830	2617		painting
+1831	2618		picture
+1832	2619		picture
+1833	2620		picture
+1834	2621		picture
+1835	2622		picture
+1836	2623		picture
+1837	2624		picture
+1838	2625		picture
+1839	2626		picture
+1840	2627		picture
+1841	2628		picture
+1842	2629		picture
+1843	2630		wall mirror
+1844	2631		wall mirror
+1845	2632		wall mirror
+1846	2633		wall mirror
+1847	2634		wall mirror
+1848	2635		wall mirror
+1849	2636		wall mirror
+1850	2637		wall mirror
+1851	2638		wall mirror
+1852	2639		picture
+1853	2640		picture
+1854	2641		picture
+1855	2642		purple tapestry
+1856	2643		purple tapestry
+1857	2644		purple tapestry
+1858	2645		green tapestry
+1859	2646		green tapestry
+1860	2647		green tapestry
+1861	2648		yellow tapestry
+1862	2649		yellow tapestry
+1863	2650		yellow tapestry
+1864	2651		orange tapestry
+1865	2652		orange tapestry
+1866	2653		orange tapestry
+1867	2654		red tapestry
+1868	2655		red tapestry
+1869	2656		red tapestry
+1870	2657		blue tapestry
+1871	2658		blue tapestry
+1872	2659		blue tapestry
+1873	2660		cuckoo clock
+1874	2661		cuckoo clock
+1875	2662		cuckoo clock
+1876	2663		cuckoo clock
+1877	2664		cuckoo clock
+1878	2665		white tapestry
+1879	2666		white tapestry
+1880	2667		white tapestry
+1881	2668		cuckoo clock
+1882	2669		demon trophy
+1883	2670		demon trophy
+1884	2671		wolf trophy
+1885	2672		wolf trophy
+1886	2673		orc trophy
+1887	2674		orc trophy
+1888	2675		behemnot trophy
+1889	2676		behemnot trophy
+1890	2677		deer trophy
+1891	2678		deer trophy
+1892	2679		cyclops trophy
+1893	2680		cyclops trophy
+1894	2681		dragon trophy
+1895	2682		dragon trophy
+1896	2683		egipcian trophy
+1897	2684		egipcian trophy
+1898	2685		minotaur trophy
+1899	2686		minotaur trophy
+1900	2693		bloodspot
+1901	2694		bloodspot
+1902	2695		bloodspot
+1903	2696		bloodspot
+1904	2697		bloodspot
+1905	2698		bloodspot
+1906	2699		spider web
+1907	2700		spider web
+1908	2701		spider web
+1909	2702		green fungi
+1910	2703		green fungi
+1911	2704		green fungi
+1912	2705		green fungi
+1913	2706		green fungi
+1914	2707		green fungi
+1915	2708		green fungi
+1916	2709		green fungi
+1917	2710		green fungi
+1918	2711		green fungi
+1919	2712		green fungi
+1920	2713		green fungi
+1921	2714		green fungi
+1922	2715		green fungi
+1923	2716		green fungi
+1924	2717		green fungi
+1925	2718		green fungi
+1926	2719		green fungi
+1927	2720		green fungi
+1928	2721		green fungi
+1929	2722		green fungi
+1930	2723		green fungi
+1931	2724		green fungi
+1932	2725		green fungi
+1933	2726		green fungi
+1934	2727		green fungi
+1935	2728		green fungi
+1936	2729		green fungi
+1937	2730		green fungi
+1938	2731		green fungi
+1939	2732		green fungi
+1940	2733		green fungi
+1941	2734		green fungi
+1942	2735		green fungi
+1943	2736		green fungi
+1944	2737		green fungi
+1945	2772		switch
+1946	2773		switch
+1947	2813	writeable	blank paper
+1948	2814	writeable	parchment
+1949	2815	writeable	scroll
+1950	2816		book
+1951	2817	writeable	parchment
+1952	2818	writeable	document
+1953	2819		parchment
+1954	2820		paper
+1955	2821		book
+1956	2822		map
+1957	2823		map
+1958	2824		book
+1959	2825		book
+1960	2826		book
+1961	2827		book
+1962	2828		book
+1963	2829		book
+1964	2830		book
+1965	2831		book
+1966	2832		book
+1967	2833		parchment
+1968	2834		document
+1969	2835		written parchment
+1970	2836		book
+1971	2837		book
+1972	2838		book
+1973	2839		book
+1974	2840		book
+1975	2841		book
+1976	2842		book
+1977	2843		book
+1978	2844		book
+1979	2845		book
+1980	2846		book
+1981	2847		book
+1982	2848		purpel tome
+1983	2849		green tome
+1984	2850		blue tome
+1985	2851		grey tome
+1986	2852		red tome
+1987	2853	container	bag
+1988	2854	container	backpack
+1989	2855	container	basket
+1990	2856	container	present
+1991	2857	container	bag
+1992	2858	container	bag
+1993	2859	container	bag
+1994	2860	container	bag
+1995	2861	container	bag
+1996	2862	container	bag
+1997	2863	container	bag
+1998	2865	container	backpack
+1999	2866	container	backpack
+2000	2867	container	backpack
+2001	2868	container	backpack
+2002	2869	container	backpack
+2003	2870	container	backpack
+2004	2871	container	backpack
+2005	2873	fluid	bucket
+2006	2874	fluid	vial
+2007	2875	fluid	blue bottle
+2008	2876	fluid	vase
+2009	2877	fluid	green flask
+2010	2878		broken bottle
+2011	2879	fluid	blue amphora
+2012	2880	fluid	mug
+2013	2881	fluid	cup
+2014	2882	fluid	jug
+2015	2885	fluid	beer bottle
+2016	2886	splash	pool
+2017	2887	splash	pool
+2018	2888	splash	pool
+2019	2889	splash	pool
+2020	2890	splash	pool
+2021	2891	splash	pool
+2022	2892		broken bottle
+2023	2893	fluid	amphora
+2024	2894		broken brown glas
+2025	2895	splash	pool
+2026	2896	splash	pool
+2027	2897	splash	pool
+2028	2898	splash	pool
+2029	2899	splash	pool
+2030	2900	splash	pool
+2031	2901	fluid	waterhose
+2032	2902	fluid	bowl
+2033	2903	fluid	golden mug
+2034	2904	fluid	large amphora
+2035	2905		plate
+2036	2906		watch
+2037	2907		wall lamp
+2038	2908		wall lamp
+2039	2909		wall lamp
+2040	2910		wall lamp
+2041	2911		candelabrum
+2042	2912		candelabrum
+2043	2913		candelabrum
+2044	2914		lamp
+2045	2915		lamp
+2046	2916		lamp
+2047	2917		candle
+2048	2918		candle
+2049	2919		candle
+2050	2920		torch
+2051	2921		torch
+2052	2922		torch
+2053	2923		torch
+2054	2924		torch
+2055	2925		torch
+2056	2926		torch
+2057	2927		candelabrum
+2058	2928		wall torch
+2059	2929		wall torch
+2060	2930		wall torch
+2061	2931		wall torch
+2062	2932		small oil lamp
+2063	2933		small oil lamp
+2064	2934		table lamp
+2065	2935		table lamp
+2066	2936		wall lamp
+2067	2937		wall lamp
+2068	2938		wall lamp
+2069	2939		wall lamp
+2070	2948		flute
+2071	2949		lyre
+2072	2950		lute
+2073	2952		drum
+2074	2953		panpipes
+2075	2954		simple fanfare
+2076	2955		fanfare
+2077	2956		royal fanfare
+2078	2957		post horn
+2079	2958		horn
+2080	2959		piano
+2081	2960		piano
+2082	2961		piano
+2083	2962		piano
+2084	2963		harp
+2085	2964		harp
+2086	2967	key	purple key
+2087	2968	key	wooden key
+2088	2969	key	silver key
+2089	2970	key	orange key
+2090	2971	key	crystal key
+2091	2972	key	golden key
+2092	2973	key	bone key
+2093	2974		water-pipe
+2094	2975		bird cage
+2095	2976		bird cage
+2096	2977		halloween pumpkin
+2097	2978		halloween pumpkin
+2098	2979		globe
+2099	2980		water-pipe
+2100	2981		god flowers
+2101	2982		indoor plant
+2102	2983		flower bowl
+2103	2984		honey flower
+2104	2985		potted flower
+2105	2986		christmas tree
+2106	2987		big flowerpot
+2107	2988		exotic flower
+2108	2989		wooden doll
+2109	2990		football
+2110	2991		doll
+2111	2992	weapon	snowball
+2112	2993		teddy bear
+2113	2994		shipmodel
+2114	2995		piggy bank
+2115	2996		damage piggy bank
+2116	2997		rocking horse
+2117	2998		rocking horse
+2118	2999		rocking horse
+2119	3000		rocking horse
+2120	3003		rope
+2121	3004	armor	wedding ring
+2122	3005		brooches
+2123	3006	armor	ring of the skies
+2124	3007	armor	crystal ring
+2125	3008	armor	crystal necklace
+2126	3009	armor	bronzen necklace
+2127	3010	armor	emerald bangle
+2128	3011		crown
+2129	3012	armor	wolves teeth chain
+2130	3013	armor	golden amulet
+2131	3014	armor	star amulet
+2132	3015	armor	silver necklace
+2133	3016	armor	ruby necklace
+2134	3017		silver brooch
+2135	3018	armor	scarab amulet
+2136	3019		plate amulet
+2137	3020		egipcian present
+2138	3021	armor	starlight
+2139	3022		egipcian amulet
+2140	3023		holy scarab
+2141	3024		eagle amulet
+2142	3025	armor	ancient amulet
+2143	3026		white pearl
+2144	3027		black pearl
+2145	3028		small diamond
+2146	3029		small sapphire
+2147	3030		small ruby
+2148	3031		gold coin
+2149	3032		small emerald
+2150	3033		small amethyst
+2151	3034		talon
+2152	3035		platinum coin
+2153	3036		violet gem
+2154	3037		yellow gem
+2155	3038		big emerald
+2156	3039		big ruby
+2157	3040		gold nugget
+2158	3041		blue gem
+2159	3042		scarab coin
+2160	3043		crystal coin
+2161	3045	armor	strange talisman
+2162	3046		magic lightwand
+2163	3047		magic lightwand
+2164	3048	armor	mightring
+2165	3049	armor	stealthring
+2166	3050	armor	powerring
+2167	3051	armor	energyring
+2168	3052	armor	lifering
+2169	3053	armor	timering
+2170	3054	armor	silver amulet
+2171	3055	armor	platinum amulet
+2172	3056	armor	bronze amulet
+2173	3057	armor	amulet of loss
+2174	3058		strange symbol
+2175	3059		spellbook
+2176	3060		orb
+2177	3061		life crystal
+2178	3062		mind stone
+2179	3063	armor	gold ring
+2180	3064		orb of nature
+2181	3065		quagmire rod
+2182	3066		snakebite rod
+2183	3067		tempest rod
+2184	3068		crystal wand
+2185	3069		volcanic rod
+2186	3070		moonlight rod
+2187	3071		wand of Inferno
+2188	3072		wand of plague
+2189	3073		wand of cosmic energy
+2190	3074		wand of vortex
+2191	3075		wand of dragonbreath
+2192	3076		crystal ball
+2193	3077		ankh
+2194	3078		mysterious fetish
+2195	3079	armor	boots of haste
+2196	3080	armor	broken amulet
+2197	3081	armor	stone skin amulet
+2198	3082	armor	elven amulet
+2199	3083	armor	garlic necklace
+2200	3084	armor	protection amulet
+2201	3085	armor	dragon necklace
+2202	3086		stealthring
+2203	3087		powerring
+2204	3088		energyring
+2205	3089		lifering
+2206	3090		timering
+2207	3091	armor	swordring
+2208	3092	armor	axering
+2209	3093	armor	clubring
+2210	3094	armor	swordring
+2211	3095		axering
+2212	3096		clubring
+2213	3097	armor	dwarfenring
+2214	3098	armor	ring of healing
+2215	3099		dwarfenring
+2216	3100		ring of healing
+2217	3101		book
+2218	3102		hand monk amulet
+2219	3104		banana skin
+2220	3105		dirty fur
+2221	3106		old twig
+2222	3107		some wood
+2223	3108		rubbish
+2224	3109		rubbish
+2225	3110		pieces of iron
+2226	3111		fishbone
+2227	3112		rotten meat
+2228	3113		broken pottery
+2229	3114		skull
+2230	3115		bone
+2231	3116		big bone
+2232	3117		broken brown glas
+2233	3118		broken green glas
+2234	3119		broken sword
+2235	3120		moldy cheese
+2236	3121		torn book
+2237	3122		dirty cape
+2238	3123		broken boots
+2239	3124		burnt scroll
+2240	3125		fishremains
+2241	3126		rubbish
+2242	3127		rubbish
+2243	3128		rubbish
+2244	3129		leaves
+2245	3130		leaves
+2246	3131		burnt down firewood
+2247	3132		skull
+2248	3133		skull
+2249	3134		smoke
+2250	3135		wooden trash
+2251	3136		wooden trash
+2252	3137		wooden trash
+2253	3138		wooden trash
+2254	3139		wooden trash
+2255	3140		wooden trash
+2256	3141		metal trash
+2257	3142		metal trash
+2258	3143		golden trash
+2259	3144		stone rubbish
+2260	3147		blank rune
+2261	3148	rune	destroy field rune (adito grav)
+2262	3149	rune	energy bomb rune (adevo mas vis)
+2263	3150	rune	adori vita vis
+2264	3151	rune	rune
+2265	3152	rune	intense healing rune (adura gran)
+2266	3153	rune	antidote rune (adana pox)
+2267	3154	rune	rune
+2268	3155	rune	sudden death rune (adori vita vis)
+2269	3156	rune	rune
+2270	3157	rune	rune
+2271	3158	rune	adito grav
+2272	3159	rune	rune
+2273	3160	rune	ultimate healing rune (adura vita)
+2274	3161	rune	rune
+2275	3162	rune	rune
+2276	3163	rune	rune
+2277	3164	rune	energy field rune (adevo grav vis)
+2278	3165	rune	paralyze rune (adana ani)
+2279	3166	rune	energy wall rune (adevo mas grav vis)
+2280	3167	rune	rune
+2281	3168	rune	rune
+2282	3169	rune	rune
+2283	3170	rune	rune
+2284	3171	rune	rune
+2285	3172	rune	poison field rune (adevo grav pox)
+2286	3173	rune	poisonbomb rune (adevo mas pox)
+2287	3174	rune	light magic missile rune (adori)
+2288	3175	rune	rune
+2289	3176	rune	poison wall rune (adevo mas grav pox)
+2290	3177	rune	convince creature rune (adeta sio)
+2291	3178	rune	chameleon rune (adevo ina)
+2292	3179	rune	envenom rune (adevo res pox)
+2293	3180	rune	magic wall rune (adevo grav tera)
+2294	3181	rune	rune
+2295	3182	rune	rune
+2296	3183	rune	rune
+2297	3184	rune	rune
+2298	3185	rune	rune
+2299	3186	rune	rune
+2300	3187	rune	GMblock
+2301	3188	rune	fire field rune (adevo grav flam)
+2302	3189	rune	fireball rune (adori flam)
+2303	3190	rune	fire wall rune (adevo mas grav flam)
+2304	3191	rune	great fireball rune (adori gran flam)
+2305	3192	rune	firebomb rune (adevo mas flam)
+2306	3193	rune	rune
+2307	3194	rune	rune
+2308	3195	rune	soul fire rune (adevo res flam)
+2309	3196	rune	rune
+2310	3197	rune	desintegrate rune (annikilator rune)
+2311	3198	rune	heavy magic missile rune (adori gran)
+2312	3199	rune	rune
+2313	3200	rune	explosion rune (adevo mas hur)
+2314	3201	rune	rune
+2315	3202	rune	rune
+2316	3203	rune	animate dead rune (adana mort)
+2317	3204		dead human
+2318	3205		broch
+2319	3206	armor	strange symbol
+2320	3207		skull
+2321	3208		anniquilator battlehammer
+2322	3209		doll
+2323	3210		magician hat
+2324	3211		broom
+2325	3212		book
+2326	3213		annihilation teddy bear
+2327	3214		ankh
+2328	3215		dragon egg
+2329	3216		document
+2330	3217		bag
+2331	3218	container	present
+2332	3219		horn
+2333	3220		stamped letter
+2334	3221		mailbox
+2335	3222		piece of helmet of the ancient
+2336	3223		piece of helmet of the ancient
+2337	3224		piece of helmet of the ancient
+2338	3225		piece of helmet of the ancient
+2339	3226		piece of helmet of the ancient
+2340	3227		piece of helmet of the ancient
+2341	3228		piece of helmet of the ancient
+2342	3229	armor	helmet of the ancients
+2343	3230	armor	helmet of the ancients
+2344	3231		oil lamp
+2345	3232		spy report
+2346	3233		tear of daraman
+2347	3234		cookbook
+2348	3235		ancient rune
+2349	3236		music piece
+2350	3237		broken hilt
+2351	3238		cobrafang dagger
+2352	3239	ammunition	crystal arrow
+2353	3240		burning heart
+2354	3241		ornamented ankh
+2355	3242		rabbit present
+2356	3243		small oil lamp
+2357	3245	armor	ring of the skies
+2358	3246	armor	boots of waterwalking
+2359	3247		small oil lamp
+2360	3248		portable hole
+2361	3249		frozen starlight
+2362	3250		carrot
+2363	3251		red apple
+2364	3252		post horn
+2365	3253		backpack
+2366	3254		plume
+2367	3255		drum
+2368	3256		simple fanfare
+2369	3257		horn
+2370	3258		lute
+2371	3259		post horn
+2372	3260		lyre
+2373	3261		panpipes
+2374	3262		flute
+2375	3263		gemmed lamp
+2376	3264	weapon	sword
+2377	3265	weapon	two-handed sword
+2378	3266	weapon	battle axe
+2379	3267	weapon	dagger
+2380	3268	weapon	hand axe
+2381	3269	weapon	halberd
+2382	3270	weapon	club
+2383	3271	weapon	spikesword
+2384	3272	weapon	rapier
+2385	3273	weapon	sabre
+2386	3274	weapon	axe
+2387	3275	weapon	double axe
+2388	3276	weapon	hatchet
+2389	3277	weapon	spear
+2390	3278	weapon	magic longsword
+2391	3279	weapon	war hammer
+2392	3280	weapon	fire sword
+2393	3281	weapon	giant sword
+2394	3282	weapon	morning star
+2395	3283	weapon	carlinsword
+2396	3284	weapon	ice rapier
+2397	3285	weapon	longsword
+2398	3286	weapon	mace
+2399	3287	weapon	throwing star
+2400	3288	weapon	magic sword
+2401	3289	weapon	staff
+2402	3290	weapon	silver dagger
+2403	3291	weapon	knife
+2404	3292	weapon	combat knife
+2405	3293	weapon	sickle
+2406	3294	weapon	short sword
+2407	3295	weapon	bright sword
+2408	3296	weapon	warlord sword
+2409	3297	weapon	serpent sword
+2410	3298	weapon	throwing knife
+2411	3299	weapon	poison dagger
+2412	3300	weapon	katana
+2413	3301	weapon	broad sword
+2414	3302	weapon	dragon lance
+2415	3303	weapon	great axe
+2416	3304	weapon	crowbar
+2417	3305	weapon	battlehammer
+2418	3306	weapon	golden sickle
+2419	3307	weapon	scimitar
+2420	3308	weapon	machete
+2421	3309	weapon	thunder hammer
+2422	3310	weapon	iron hammer
+2423	3311	weapon	clerical mace
+2424	3312	weapon	silver mace
+2425	3313	weapon	obsidian lance
+2426	3314	weapon	naginata
+2427	3315	weapon	guardian halberd
+2428	3316	weapon	orcish axe
+2429	3317	weapon	barbarian axe
+2430	3318	weapon	knight axe
+2431	3319	weapon	stonecutter's axe
+2432	3320	weapon	fire axe
+2433	3321	weapon	magic staff
+2434	3322	weapon	dragon hammer
+2435	3323	weapon	dwarfish axe
+2436	3324	weapon	skull staff
+2437	3325	weapon	golden mace
+2438	3326	weapon	apocalipsis
+2439	3327	weapon	daramanian mace
+2440	3328	weapon	daramanian waraxe
+2441	3329	weapon	small axe
+2442	3330	weapon	heavy machete
+2443	3331	weapon	great halberd
+2444	3332	weapon	hammer of wrath
+2445	3333	weapon	crystal mace
+2446	3334	weapon	the pharao sword
+2447	3335		Twin axe
+2448	3336	weapon	studded club
+2449	3337	weapon	bone club
+2450	3338	weapon	bone sword
+2451	3339	weapon	djinn blade
+2452	3340	weapon	uknown mace
+2453	3341	weapon	sprite wand
+2454	3342		war axe
+2455	3349	weapon	crossbow
+2456	3350	weapon	bow
+2457	3351	armor	steel helmet
+2458	3352	armor	chain helmet
+2459	3353	armor	iron helmet
+2460	3354	armor	brass helmet
+2461	3355	armor	leather helmet
+2462	3356	armor	devil helmet
+2463	3357	armor	plate armor
+2464	3358	armor	chain armor
+2465	3359	armor	brass armor
+2466	3360	armor	golden armor
+2467	3361	armor	leather armor
+2468	3362	armor	studded legs
+2469	3363	armor	dragon scale legs
+2470	3364	armor	golden legs
+2471	3365	armor	golden helmet
+2472	3366	armor	magic plate armor
+2473	3367	armor	viking helmet
+2474	3368	armor	winged helmet
+2475	3369	armor	warrior helmet
+2476	3370	armor	knight armor
+2477	3371	armor	knight legs
+2478	3372	armor	brass legs
+2479	3373	armor	strange helmet
+2480	3374	armor	legion helmet
+2481	3375	armor	soldier helmet
+2482	3376	armor	studded helmet
+2483	3377	armor	scale armor
+2484	3378	armor	studded armor
+2485	3379	armor	doublet
+2486	3380	armor	noble armor
+2487	3381	armor	crown armor
+2488	3382	armor	crown legs
+2489	3383	armor	dark armor
+2490	3384	armor	dark helmet
+2491	3385	armor	crown helmet
+2492	3386	armor	dragon scale mail
+2493	3387	armor	demon helmet
+2494	3388	armor	demon armor
+2495	3389	armor	demon legs
+2496	3390	armor	horned helmet
+2497	3391	armor	crusader helmet
+2498	3392	armor	royal helmet
+2499	3393	armor	lady helmet
+2500	3394	armor	lady armor
+2501	3395		mask
+2502	3396	armor	dwarven helmet
+2503	3397	armor	dwarven armor
+2504	3398	armor	dwarven legs
+2505	3399	armor	elven armor
+2506	3400	armor	dragon scale helmet
+2507	3401	armor	elven legs
+2508	3402	armor	native armor
+2509	3409	weapon	steel shield
+2510	3410	weapon	plate shield
+2511	3411	weapon	brass shield
+2512	3412	weapon	wooden shield
+2513	3413	weapon	battle shield
+2514	3414	weapon	mastermind shield
+2515	3415	weapon	guardians shield
+2516	3416	weapon	dragon shield
+2517	3417	weapon	shield of honour
+2518	3418	weapon	beholder shield
+2519	3419	weapon	crown shield
+2520	3420	weapon	demon shield
+2521	3421	weapon	dark shield
+2522	3422	weapon	great shield
+2523	3423	weapon	blessed shield
+2524	3424	weapon	ornamented shield
+2525	3425	weapon	dwarfish shield
+2526	3426	weapon	studded shield
+2527	3427	weapon	rose shield
+2528	3428	weapon	tower shield
+2529	3429	weapon	black shield
+2530	3430	weapon	copper shield
+2531	3431	weapon	viking shield
+2532	3432	weapon	ancient shield
+2533	3433	weapon	griffin shield
+2534	3434	weapon	vampire shield
+2535	3435	weapon	castle shield
+2536	3436	weapon	medusa shield
+2537	3437	weapon	amazon shield
+2538	3438	weapon	eagle shield
+2539	3439	weapon	phoenix shield
+2540	3440	weapon	scarab shield
+2541	3441	weapon	bone shield
+2542	3442	weapon	plasma shield
+2543	3446	ammunition	bolt
+2544	3447	ammunition	arrow
+2545	3448	ammunition	poison arrow
+2546	3449	ammunition	burst arrow
+2547	3450	ammunition	power bolt
+2548	3451		pitch fork
+2549	3452		rake
+2550	3453	weapon	scythe
+2551	3454		broom
+2552	3455		hacket
+2553	3456		pick
+2554	3457		shovel
+2555	3458		anvil
+2556	3459		wooden hammer
+2557	3460		carpenter hammer
+2558	3461		saw
+2559	3462		small axe
+2560	3463		mirror
+2561	3464		baking tray
+2562	3465	fluid	pot
+2563	3466		pan
+2564	3467		fork
+2565	3468		spoon
+2566	3469		knife
+2567	3470		wooden spoon
+2568	3471		cleaver
+2569	3472		oven spatula
+2570	3473		rolling pin
+2571	3474		bowl
+2572	3475		bowl
+2573	3476		bowl
+2574	3477	fluid	grey ewers
+2575	3478	fluid	yellow ewers
+2576	3479	fluid	blue ewers
+2577	3480	fluid	green ewers
+2578	3481		closed trap
+2579	3482		open trap
+2580	3483		fishing rod
+2581	3484		telescope
+2582	3485		telescope
+2583	3486		telescope
+2584	3487		telescope
+2585	3488		wooden telescope
+2586	3489		wooden telescope
+2587	3490		wooden telescope
+2588	3491		wooden telescope
+2589	3497	container	locker
+2590	3498	container	locker
+2591	3499	container	locker
+2592	3500	container	locker
+2593	3501		mailbox
+2594	3502	container	depot chest
+2595	3503	container	parcel
+2596	3504	container	stamped parcel
+2597	3505	writeable	letter
+2598	3506		stamped letter
+2599	3507	writeable	label
+2600	3509		inkwell
+2601	3510		coal basin
+2602	3511		coal basin
+2603	3512		coal basin
+2604	3513		coal basin
+2605	3514		coal basin
+2606	3515		altar
+2607	3516		altar
+2608	3517		altar
+2609	3518		altar
+2610	3519		sacrifical stone
+2611	3520		sacrifical stone
+2612	3521		sacrifical stone
+2613	3522		sacrifical stone
+2614	3523		altar
+2615	3524		altar
+2616	3525		sacrifical stone
+2617	3526		sacrifical stone
+2618	3527		sacrifical stone
+2619	3528		sacrifical stone
+2620	3529		sacrifical stone
+2621	3530		sacrifical stone
+2622	3531		sacrifical stone
+2623	3532		sacrifical stone
+2624	3533		black gamestone
+2625	3534		white gamestone
+2626	3535		white pawn
+2627	3536		white castle
+2628	3537		white knight
+2629	3538		white bishop
+2630	3539		white queen
+2631	3540		white king
+2632	3541		black pawn
+2633	3542		black castle
+2634	3543		black knight
+2635	3544		black bishop
+2636	3545		black queen
+2637	3546		black king
+2638	3547		tic-tac-toe X
+2639	3548		tic-tac-toe o
+2640	3549	armor	boots of waterwalking
+2641	3550	armor	traper boots
+2642	3551	armor	sandals
+2643	3552	armor	leather boots
+2644	3553	armor	bunny slippers
+2645	3554	armor	steel boots
+2646	3555	armor	golden boots
+2647	3557	armor	plate legs
+2648	3558	armor	chain trousers
+2649	3559	armor	leather trousers
+2650	3561	armor	jacket
+2651	3562	armor	coat
+2652	3563	armor	green tunic
+2653	3564	armor	red tunic
+2654	3565	armor	cape
+2655	3566	armor	red robe
+2656	3567	armor	blue robe
+2657	3568	armor	simple dress
+2658	3569	armor	dress
+2659	3570	armor	ball gown
+2660	3571	armor	hidden turbant
+2661	3572	armor	scarf
+2662	3573	armor	magician hat
+2663	3574	armor	mystic turban
+2664	3575	armor	cowl
+2665	3576	armor	post officers hat
+2666	3577		meat
+2667	3578		fish
+2668	3579		salmon
+2669	3580		big fish
+2670	3581		shrimp
+2671	3582		ham
+2672	3583		dragon ham
+2673	3584		pears
+2674	3585		apple
+2675	3586		orange
+2676	3587		banana
+2677	3588		blueberry
+2678	3589		coconut
+2679	3590		cherry
+2680	3591		strawberry
+2681	3592		grape
+2682	3593		melon
+2683	3594		pumpkin
+2684	3595		carrot
+2685	3596		tomato
+2686	3597		corncob
+2687	3598		cookie
+2688	3599		candy cane
+2689	3600		bread
+2690	3601		roll
+2691	3602		brown bread
+2692	3603		flour
+2693	3604		dough
+2694	3605		wheat
+2695	3606		egg
+2696	3607		cheese
+2697	3608		dead tree
+2698	3609		pine
+2699	3613		magic tree
+2700	3614		firetree
+2701	3615		sycamore
+2702	3616		willow
+2703	3617		plum tree
+2704	3618		red maple
+2705	3619		pear
+2706	3620		yellow maple
+2707	3621		beech
+2708	3622		poplar
+2709	3623		dead tree
+2710	3624		dead tree
+2711	3625		dwarf tree
+2712	3626		pine
+2713	3627		dead tree
+2714	3628		dead tree
+2715	3629		dead tree
+2716	3630		dead tree
+2717	3631		dead tree
+2718	3632		dead tree
+2719	3633		dead tree
+2720	3634		dead tree
+2721	3635		old rush wood
+2722	3636		old tree
+2723	3637		cactus
+2724	3638		cactus
+2725	3639		palm
+2726	3640		coconut palm
+2727	3641		cactus
+2728	3642		cactus
+2729	3643		cactus
+2730	3644		cactus
+2731	3645		cactus
+2732	3646		cactus
+2733	3647		cactus
+2734	3648		cactus
+2735	3649		cactus
+2736	3650		cactus
+2737	3651		wheat
+2738	3652		wheat
+2739	3653		wheat
+2740	3654		moonflowers
+2741	3655		moonflower
+2742	3656		white flower
+2743	3657		heaven blossom
+2744	3658		red rose
+2745	3659		blue rose
+2746	3660		yellow rose
+2747	3661		grave flower
+2748	3662		love flower
+2749	3663		pink royal blossom
+2750	3664		yellow royal blossom
+2751	3665		red royal blossom
+2752	3666		sunflowers
+2753	3667		sunflower
+2754	3668		tulip
+2755	3669		water lily
+2756	3670		yellow water lily
+2757	3671		water lilies
+2758	3672		red water lily
+2759	3673		orange star
+2760	3674		goat grass
+2761	3675		orchid
+2762	3676		rose bush
+2763	3677		rose bush
+2764	3678		rose bush
+2765	3679		rose bush
+2766	3680		rose bush
+2767	3681		bush
+2768	3682		small firetree
+2769	3683		bush
+2770	3684		brough
+2771	3685		swamp plant
+2772	3686		swamp plant
+2773	3687		swamp plant
+2774	3688		swamp plant
+2775	3689		swamp plant
+2776	3690		swamp plant
+2777	3691		swamp plant
+2778	3692		swamp plant
+2779	3693		swamp plant
+2780	3694		swamp plant
+2781	3695		jungle gras
+2782	3696		agave
+2783	3697		swam flower
+2784	3698		dry bush
+2785	3699		blueberry bush
+2786	3700		blueberry bush
+2787	3723		white mushroom
+2788	3724		red mushroom
+2789	3725		brown mushroom
+2790	3726		mushroom
+2791	3727		mushroom
+2792	3728		dark mushroom
+2793	3729		mushroom
+2794	3730		mushroom
+2795	3731		fire mushroom
+2796	3732		greenmushroom
+2797	3733		stone
+2798	3734		blood herb
+2799	3735		stone herb
+2800	3736		star herb
+2801	3737		fern
+2802	3738		sling herb
+2803	3739		powder herb
+2804	3740		shadow herb
+2805	3741		troll green
+2806	3987	container	dead troll
+2807	3988	container	dead spider
+2808	3989	container	dead cyclop
+2809	3990	container	dead demon skeleton
+2810	3991		dead troll
+2811	3992		troll skeleton
+2812	3993		dead troll
+2813	3994	container	dead rat
+2814	3995		dead rat
+2815	3996		rat skeleton
+2816	3997		rat skeleton
+2817	3998		dead snake
+2818	3999		dead snake
+2819	4000		dead snake
+2820	4001	container	dead orc
+2821	4002		dead orc
+2822	4003		dead spider
+2823	4004		dead spider
+2824	4005	container	dead rotworm
+2825	4006		dead rotworm
+2826	4007	container	dead wolf
+2827	4008	container	dead wolf
+2828	4009		wolf skeleton
+2829	4010		wolf skeleton
+2830	4011	container	dead minotaur
+2831	4012	container	dead minotaur
+2832	4013	container	dead minotaur
+2833	4014		minotaur skeleton
+2834	4015		minotaur skeleton
+2835	4016	container	dead deer
+2836	4017	container	dead deer
+2837	4018	container	deer skeleton
+2838	4019		deer skeleton
+2839	4020	container	dead dog
+2840	4021	container	dead dog
+2841	4022		dog skeleton
+2842	4023		dog skeleton
+2843	4024	container	dead skeleton
+2844	4025	container	dead dragon
+2845	4026	container	dead dragon
+2846	4027	container	dead ghoul
+2847	4028		dragon skeleton
+2848	4029	container	dead poison spider
+2849	4030	container	dead bear
+2850	4031		dead bear
+2851	4032		bear skeleton
+2852	4033		bear skeleton
+2853	4034	container	dead ghoul
+2854	4035		ghoul skeleton
+2855	4036		ghoul skeleton
+2856	4037		ghoul skeleton
+2857	4038	container	dead giant spider
+2858	4039	container	dead giant spider
+2859	4040		dead giant spider
+2860	4041	container	dead orc shaman
+2861	4042		dead orc shaman
+2862	4043	container	dead orc warrior
+2863	4044		dead orc warrior
+2864	4045	container	dead orc berserker
+2865	4046		dead orc berserker
+2866	4047	container	dead minotaur mage
+2867	4048	container	dead minotaur mage
+2868	4049	container	dead minotaur
+2869	4050		minotaur skeleton
+2870	4051		minotaur skeleton
+2871	4052	container	dead minotaur archer
+2872	4053	container	dead minotaur archer
+2873	4054	container	dead minotaur
+2874	4055		minotaur skeleton
+2875	4056		minotaur skeleton
+2876	4057	container	dead minotaur guard
+2877	4058	container	dead minotaur guard
+2878	4059	container	minotaur skeleton
+2879	4060		minotaur skeleton
+2880	4061		minotaur skeleton
+2881	4062	container	dead dragon lord
+2882	4063	container	dead dragon lord
+2883	4064	container	dragon lord skeleton
+2884	4065		dragon skeleton
+2885	4066		dead poison spider
+2886	4067	container	dead fire devil
+2887	4068		dead fire devil
+2888	4069		fire devil skeleton
+2889	4070	container	dead lion
+2890	4071		dead lion
+2891	4072		lion skeleton
+2892	4073		lion skeleton
+2893	4074	container	dead polar bear
+2894	4075		dead polar bear
+2895	4076		bear skeleton
+2896	4077		bear skeleton
+2897	4078	container	dead scorpion
+2898	4079		dead scorpion
+2899	4080	container	dead wasp
+2900	4081		dead wasp
+2901	4082		dead wasp
+2902	4083	container	dead bug
+2903	4084		dead bug
+2904	4085		dead bug
+2905	4086	container	dead sheep
+2906	4087	container	dead sheep
+2907	4088		sheep skeleton
+2908	4089	container	dead beholder
+2909	4090	container	dead beholder
+2910	4091		dead beholder
+2911	4092		dead cyclop
+2912	4093		cyclop skeleton
+2913	4094	container	dead ghost
+2914	4095	container	dead black sheep
+2915	4096	container	dead black sheep
+2916	4097	container	dead demon
+2917	4098	container	dead demon
+2918	4099		dead demon
+2919	4100		demon skeleton
+2920	4101	container	dead orc spearmen
+2921	4102		dead orc spearmen
+2922	4103		dead demon skeleton
+2923	4104		dead demon skeleton
+2924	4105	container	dead winter wolf
+2925	4106	container	dead winter wolf
+2926	4107		wolf skeleton
+2927	4108		wolf skeleton
+2928	4109	container	dead frost troll
+2929	4110	container	dead frost troll
+2930	4111		frost troll skeleton
+2931	4112	container	dead behemoth
+2932	4113	container	dead behemoth
+2933	4114		dead skeleton behemoth
+2934	4115		behemoth skeleton
+2935	4116	container	dead pig
+2936	4117	container	dead pig
+2937	4118		pig skeleton
+2938	4119	container	dead orc leader
+2939	4120		dead orc leader
+2940	4121	container	dead goblin
+2941	4122	container	dead goblin
+2942	4123		goblin skeleton
+2943	4124		goblin skeleton
+2944	4125		dead poison spider
+2945	4126	container	dead elf
+2946	4127	container	dead elf
+2947	4128		elf skeleton
+2948	4129		elf skeleton
+2949	4130	container	dead mummy
+2950	4131		dead mummy
+2951	4132		dead mummy
+2952	4133	container	dead stone golem
+2953	4134	container	dead stone golem
+2954	4135		dead stone golem
+2955	4136		dead stone golem
+2956	4137	container	dead vampire
+2957	4138	container	dead vampire
+2958	4139		dead vampire
+2959	4140		vampire skeleton
+2960	4141	container	dead dwarf
+2961	4142	container	dead dwarf
+2962	4143		dwarf skeleton
+2963	4144		dwarf skeleton
+2964	4145		dead rotworm
+2965	4146		dead scorpion
+2966	4147		orc skeleton
+2967	4148	container	dead orc warlord
+2968	4149	container	dead orc warlord
+2969	4150	container	dead war wolf
+2970	4151	container	dead war wolf
+2971	4152		war wolf skeleton
+2972	4153	container	dead orc rider
+2973	4154	container	dead orc rider
+2974	4155		orc rider skeleton
+2975	4156	container	dead skeleton
+2976	4157		dead skeleton
+2977	4158	container	dead ghost
+2978	4159		dead ghost
+2979	4160	container	dead elf arcanist
+2980	4161	container	dead elf arcanist
+2981	4162	container	dead elf scout
+2982	4163	container	dead elf scout
+2983	4164	container	dead dwarf guard
+2984	4165	container	dead dwarf guard
+2985	4166	container	dead dwarf soldier
+2986	4167	container	dead dwarf soldier
+2987	4168	container	dead dwarf geomancer
+2988	4169	container	dead dwarf geomancer
+2989	4170	container	dead green djinn
+2990	4171	container	dead green djinn
+2991	4172		djinn skeleton
+2992	4173	container	dead rabbit
+2993	4174		dead rabbit
+2994	4175		rabbit skeleton
+2995	4176	container	dead swamp troll
+2996	4177		dead swamp troll
+2997	4178		swamp troll skeleton
+2998	4179	container	dead banshee
+2999	4180		dead banshee
+3000	4181		dead banshee
+3001	4182	container	dead blue djinn
+3002	4183	container	dead blue djinn
+3003	4184		djinn skeleton
+3004	4185	container	dead ancient scarab
+3005	4186	container	dead ancient scarab
+3006	4187		dead ancient scarab
+3007	4188		dead cobra
+3008	4189		dead cobra
+3009	4190		cobra skeleton
+3010	4191	container	dead larva
+3011	4192		dead larva
+3012	4193		dead larva
+3013	4194	container	dead scarab
+3014	4195		dead scarab
+3015	4196		dead scarab
+3016	4197	container	dead slain pharaoh
+3017	4198	container	dead slain pharaoh
+3018	4199		dead slain pharaoh
+3019	4200	container	dead hyaena
+3020	4201		dead hyaena
+3021	4202		hyaena skeleton
+3022	4203	container	dead gargoyle
+3023	4204		dead gargoyle
+3024	4205		dead gargoyle
+3025	4206	container	dead liche
+3026	4207		dead liche
+3027	4208		liche skeleton
+3028	4209	container	dead crypt shambler
+3029	4210		dead crypt shambler
+3030	4211		crypt shambler skeleton
+3031	4212	container	dead bonebeast
+3032	4213		dead bonebeast
+3033	4214		dead bonebeast
+3034	4215	container	dead slain pharaoh
+3035	4216	container	dead slain pharaoh
+3036	4217		dead slain pharaoh
+3037	4218	container	dead efreets
+3038	4219	container	dead efreets
+3039	4220		efreets skeleton
+3040	4221	container	dead marids
+3041	4222	container	dead marids
+3042	4223		marids skeleton
+3043	4224	container	dead badger
+3044	4225	container	dead badger
+3045	4226		badger skeleton
+3046	4227	container	dead skunk
+3047	4228		dead skunk
+3048	4229		skunk skeleton
+3049	4230	container	dead gazer
+3050	4231		dead gazer
+3051	4232		dead gazer
+3052	4233	container	dead elder beholder
+3053	4234		dead elder beholder
+3054	4235		dead elder beholder
+3055	4236	container	dead yeti
+3056	4237		dead yeti
+3057	4238		yeti skeleton
+3058	4240	container	dead human
+3059	4241	container	dead human
+3060	4242		human skeleton
+3061	4243		human skeleton
+3062	4244		human skeleton
+3063	4245		human skeleton
+3064	4246		human skeleton
+3065	4247	container	dead human
+3066	4248	container	dead human
+3067	4249	container	dead troll
+3068	4250	container	dead spider
+3069	4251	container	dead cyclop
+3070	4252		dead troll
+3071	4253		troll skeleton
+3072	4254		troll skeleton
+3073	4255	container	dead rat
+3074	4256		dead rat
+3075	4257		rat skeleton
+3076	4258		rat skeleton
+3077	4259		dead snake
+3078	4260		dead snake
+3079	4261		dead snake
+3080	4262	container	dead orc
+3081	4263		dead orc
+3082	4264		dead spider
+3083	4265		dead spider
+3084	4266	container	dead rotworm
+3085	4267		dead rotworm
+3086	4268	container	dead wolf
+3087	4269	container	dead wolf
+3088	4270		wolf skeleton
+3089	4271		wolf skeleton
+3090	4272	container	dead minotaur
+3091	4273	container	dead minotaur
+3092	4274	container	minotaur skeleton
+3093	4275		minotaur skeleton
+3094	4276		minotaur skeleton
+3095	4277	container	dead deer
+3096	4278	container	dead deer
+3097	4279	container	deer skeleton
+3098	4280		deer skeleton
+3099	4281	container	dead dog
+3100	4282	container	dead dog
+3101	4283		dog skeleton
+3102	4284		dog skeleton
+3103	4285	container	dead skeleton
+3104	4286	container	dead dragon
+3105	4287	container	dead dragon
+3106	4288	container	dragon skeleton
+3107	4289		dragon skeleton
+3108	4290	container	dead ghost
+3109	4291	container	dead bear
+3110	4292		dead bear
+3111	4293		bear skeleton
+3112	4294		bear skeleton
+3113	4295	container	dead ghoul
+3114	4296		dead ghoul
+3115	4297		dead ghoul
+3116	4298		ghoul skeleton
+3117	4299		dead cyclop
+3118	4300		cyclop skeleton
+3119	4301	container	dead rabbit
+3120	4302		dead rabbit
+3121	4303		rabbit skeleton
+3122	4304		dragon skeleton
+3123	4305		dragon skeleton
+3124	4306		dragon skeleton
+3125	4307		dragon skeleton
+3126	4308		dragon skeleton
+3127	4309		dragon skeleton
+3128	4311	container	dead human
+3129	4312	container	dead human
+3130	4313		dead human
+3131	4314		dead human
+3132	4315		dead human
+3133	4316		human skeleton
+3134	4317		human skeleton
+3135	482	ground	ladder
+3136	483	ground	ladder
+3137	484	ground	nothing
+3138	485	ground	stairway
+3139	486	ground	wooden roof
+3140	487	ground	wooden roof
+3141	488	ground	wooden roof
+3142	489	ground	wooden roof
+3143	490	ground	wooden roof
+3144	491	ground	wooden roof
+3145	492	ground	wooden roof
+3146	493	ground	wooden roof
+3147	494	ground	wooden roof
+3148	495	ground	wooden roof
+3149	496	ground	wooden roof
+3150	497	ground	wooden roof
+3151	498	ground	wooden roof
+3152	499	ground	strange carving
+3153	500	ground	strange carving
+3154	501	ground	strange carving
+3155	502	ground	strange carving
+3156	503	ground	strange carving
+3157	504	ground	strange carving
+3158	505	ground	strange carving
+3159	506	ground	strange carving
+3160	507	ground	strange carving
+3161	508	ground	strange carving
+3162	509	ground	strange carving
+3163	510	ground	strange carving
+3164	511	ground	strange carving
+3165	512	ground	strange carving
+3166	513	ground	strange carving
+3167	514	ground	strange carving
+3168	515	ground	strange carving
+3169	516	ground	strange carving
+3170	517	ground	strange carving
+3171	518	ground	strange carving
+3172	519	ground	strange carving
+3173	520	ground	strange carving
+3174	521	ground	strange carving
+3175	522	ground	strange carving
+3176	523	ground	strange carving
+3177	524	ground	strange carving
+3178	525	ground	strange carving
+3179	526	ground	strange carving
+3180	527	ground	strange carving
+3181	528	ground	strange carving
+3182	529	ground	strange carving
+3183	530	ground	strange carving
+3184	531	ground	strange carving
+3185	532	ground	strange carving
+3186	533	ground	strange carving
+3187	534	ground	strange carving
+3188	535		strange carving
+3189	536		strange carving
+3190	537	ground	strange carving
+3191	538	ground	strange carving
+3192	539	ground	strange carving
+3193	540	ground	strange carving
+3194	541	ground	strange carving
+3195	542	ground	strange carving
+3196	543	ground	strange carving
+3197	544	ground	strange carving
+3198	545	ground	strange carving
+3199	546	ground	strange carving
+3200	547	ground	strange carving
+3201	548	ground	strange carving
+3202	549	ground	strange carving
+3203	550	ground	strange carving
+3204	551	ground	strange carving
+3205	552	ground	strange carving
+3206	553	ground	strange carving
+3207	554	ground	strange carving
+3208	555	ground	strange carving
+3209	556	ground	strange carving
+3210	557	ground	strange carving
+3211	558	ground	strange carving
+3212	559	ground	strange carving
+3213	560	ground	strange carving
+3214	561	ground	strange carving
+3215	562	ground	strange carving
+3216	563	ground	wooden tile
+3217	564	ground	wooden tile
+3218	565		stone roof
+3219	566	ground	stone stairway
+3220	567	ground	stone stairway
+3221	568		stone roof
+3222	569		stone roof
+3223	570		stone roof
+3224	571		wooden roof
+3225	572		wooden roof
+3226	573		stone roof
+3227	574		stone roof
+3228	575		stone roof
+3229	576		stone roof
+3230	577		stone roof
+3231	578		stone roof
+3232	579		stone roof
+3233	580		stone roof
+3234	581		stone roof
+3235	582		stone roof
+3236	583		stone roof
+3237	584		stone roof
+3238	585		stone roof
+3239	586		stone roof
+3240	587		stone roof
+3241	588		stone roof
+3242	589		wooden roof
+3243	590		wooden roof
+3244	591		wooden roof
+3245	592		wooden roof
+3246	853	ground	cobbled pavement
+3247	854	ground	cobbled pavement
+3248	855	ground	cobbled pavement
+3249	856	ground	cobbled pavement
+3250	857	ground	cobbled pavement
+3251	858	ground	cobbled pavement
+3252	859	ground	cobbled pavement
+3253	860	ground	cobbled pavement
+3254	861	ground	cobbled pavement
+3255	862	ground	cobbled pavement
+3256	863	ground	cobbled pavement
+3257	864	ground	cobbled pavement
+3258	865	ground	shallow water
+3259	866	ground	grass
+3260	867	ground	grass
+3261	868	ground	grass
+3262	869	ground	grass
+3263	1019	ground	grass
+3264	1020	ground	mud
+3265	1021	ground	mud
+3266	1022	ground	grass
+3267	1023	ground	grass
+3268	1024	ground	grass
+3269	1025	ground	grass
+3270	1026	ground	grass
+3271	1027	ground	grass
+3272	1028	ground	grass
+3273	1029	ground	grass
+3274	1030	ground	grass
+3275	1031	ground	grass
+3276	1032	ground	grass
+3277	1033	ground	grass
+3278	1034	ground	grass
+3279	1035	ground	grass
+3280	1036	ground	grass
+3281	1037	ground	grass
+3282	1038	ground	grass
+3283	1039	ground	grass
+3284	1040	ground	grass
+3285	1041	ground	grass
+3286	1042	ground	grass
+3287	1043	ground	grass
+3288	1044	ground	grass
+3289	1045	ground	grass
+3290	1046	ground	grass
+3291	1047	ground	grass
+3292	1048	ground	grass
+3293	1049	ground	grass
+3294	1050	ground	grass
+3295	1051	ground	grass
+3296	1052	ground	grass
+3297	1053	ground	grass
+3298	1054		grass
+3299	1055		grass
+3300	1056		grass
+3301	1057		grass
+3302	1058		grass
+3303	1059		grass
+3304	1060		grass
+3305	1061		grass
+3306	1062		grass
+3307	1063		grass
+3308	1064		grass
+3309	1065		grass
+3310	1066		mud stain
+3311	1067		pitfall
+3312	1068		ant trail
+3313	1069		ant trail
+3314	1070		ant trail
+3315	1071		ant trail
+3316	1072		ant trail
+3317	1073		ant trail
+3318	1074		ant trail
+3319	1075		ant trail
+3320	1076		ant trail
+3321	1077		ant trail
+3322	1078		ant trail
+3323	1079		anthill
+3324	1080		pitfall
+3325	1129		rock
+3326	1130		rock
+3327	1131		rock
+3328	1132		rock
+3329	1133		rock
+3330	1134		rock
+3331	1135		rock
+3332	1136		rock
+3333	1137		rock
+3334	1138		rock
+3335	1139		rock
+3336	1140		rock
+3337	1141		rock
+3338	1142		rock
+3339	1143		rock
+3340	1144		rock
+3341	1145		rock
+3342	1146		rock
+3343	1147		rock
+3344	1148		rock
+3345	1149		rock
+3346	1150		rock
+3347	1151		rock
+3348	1197	ground	wooden roof
+3349	1198		wooden roof
+3350	1199		wooden roof
+3351	1200		wooden roof
+3352	1201		wooden roof
+3353	1202		wooden roof
+3354	1203		wooden roof
+3355	1204		wooden roof
+3356	1205		wooden roof
+3357	1206		wooden roof
+3358	1207		wooden roof
+3359	1208		wooden roof
+3360	1209		wooden roof
+3361	1450		stone wall
+3362	1451		stone wall
+3363	1452		stone wall
+3364	1453		stone wall
+3365	1454		stone wall
+3366	1455		stone wall
+3367	1456		stone wall
+3368	1457		stone wall
+3369	1458		stone wall
+3370	1459		stone wall
+3371	1460		stone wall
+3372	1461		stone wall
+3373	1462		stone wall
+3374	1463		stone wall
+3375	1464		stone wall
+3376	1465		stone wall
+3377	1466		stone wall
+3378	1467		stone wall
+3379	1468		stone wall
+3380	1469		stone wall
+3381	1470		stone wall
+3382	1471		stone wall
+3383	1472		stone wall
+3384	1473		stone wall
+3385	1474		stone wall
+3386	1475		stone wall
+3387	1476		stone wall
+3388	1477		stone wall
+3389	1478		stone wall
+3390	1479		stone wall
+3391	1480		stone wall
+3392	1481		stone wall
+3393	1482		stone wall
+3394	1483		stone wall
+3395	1484		stone wall
+3396	1485		stone wall
+3397	1486		stone wall
+3398	1487		stone wall
+3399	1488		stone wall
+3400	1489		stone wall
+3401	1490		stone wall
+3402	1491		stone wall
+3403	1492		stone wall
+3404	1493		stone wall
+3405	1494		stone wall
+3406	1495		stone wall
+3407	1496		stone wall
+3408	1497		stone wall
+3409	1498		stone wall
+3410	1499		stone wall
+3411	1500		stone wall
+3412	1501		stone wall
+3413	1502		stone wall
+3414	1503		stone wall
+3415	1504		stone wall
+3416	1505		stone wall
+3417	1506		stone wall
+3418	1507		stone wall
+3419	1508		stone wall
+3420	1509		stone wall
+3421	1510		stone wall
+3422	1511		stone wall
+3423	1512		bamboo wall
+3424	1513		bamboo wall
+3425	1514		bamboo wall
+3426	1515		bamboo wall
+3427	1516		bamboo wall
+3428	1517		bamboo wall
+3429	1518		bamboo wall
+3430	1519		bamboo wall
+3431	1520		bamboo wall
+3432	1521		bamboo wall
+3433	1522		bamboo wall
+3434	1523		bamboo wall
+3435	1524		bamboo wall
+3436	1525		bamboo wall
+3437	1526		bamboo wall
+3438	1527		bamboo wall
+3439	1528		stone archway
+3440	1529		stone archway
+3441	1530		stone archway
+3442	1531		stone archway
+3443	1532		stone archway
+3444	1533		stone archway
+3445	1534		stone archway
+3446	1535		stone archway
+3447	1536		bamboo wall
+3448	1537		bamboo wall
+3449	1538		window
+3450	1539		bamboo wall
+3451	1540		bamboo wall
+3452	1541		window
+3453	1542		broken bamboo
+3454	1543		stone wall
+3455	1544		stone wall
+3456	1545		stone wall
+3457	1546		stone wall
+3458	1547		stone wall
+3459	1548		stone wall
+3460	1549		stone wall
+3461	1550		stone wall
+3462	1551		stone wall
+3463	1552		stone wall
+3464	1553		stone wall
+3465	1554		stone wall
+3466	1555		stone wall
+3467	1556		window
+3468	1557		stone wall
+3469	1558		stone wall
+3470	1559		stone wall
+3471	1560		window
+3472	1561		stone wall
+3473	1562		stone wall
+3474	1563		stone wall
+3475	1564		stone wall
+3476	1565		stone archway
+3477	1566		stone archway
+3478	1567		stone archway
+3479	1568		stone archway
+3480	1569		stone wall
+3481	1570		stone wall
+3482	1571		stone wall
+3483	1572		stone wall
+3484	1573		stone wall
+3485	1574		stone wall
+3486	1575		stone wall
+3487	1576		stone wall
+3488	1577		stone wall
+3489	1578		stone wall
+3490	1579		stone wall
+3491	1580		stone wall
+3492	1581		stone wall
+3493	1582		stone wall
+3494	1583		stone wall
+3495	1584		stone wall
+3496	1585		grass wall
+3497	1586		grass wall
+3498	1587		grass wall
+3499	1588		window
+3500	1589		grass wall
+3501	1590		grass wall
+3502	1591		window
+3503	1592		grass wall
+3504	1593		grass archway
+3505	1594		grass archway
+3506	1595		hanging decoration
+3507	1596		hanging decoration
+3508	1597		wooden wall
+3509	1598		wooden wall
+3510	1599		wooden wall
+3511	1600		wooden wall
+3512	1601		wooden wall
+3513	1602		wooden wall
+3514	1603		wooden wall
+3515	1604		wooden wall
+3516	1605		wooden wall
+3517	1606		wooden wall
+3518	1607		wooden wall
+3519	1608		wooden wall
+3520	1609		wooden wall
+3521	1610		wooden wall
+3522	1611		wooden wall
+3523	1612		wooden wall
+3524	1613		wooden wall
+3525	1614		wooden wall
+3526	1615		wooden wall
+3527	1616		wooden wall
+3528	1617		wooden wall
+3529	1618		wooden wall
+3530	1619		wooden wall
+3531	1620		wooden wall
+3532	1621		wooden wall
+3533	1622		stone wall
+3534	1623		stone wall
+3535	1682		closed door
+3536	1683		closed door
+3537	1684		open door
+3538	1685		closed door
+3539	1686		open door
+3540	1687		closed door
+3541	1688		open door
+3542	1689		closed door
+3543	1690		open door
+3544	1691		closed door
+3545	1692		closed door
+3546	1693		open door
+3547	1694		closed door
+3548	1695		open door
+3549	1696		closed door
+3550	1697		open door
+3551	1698		closed door
+3552	1699		open door
+3553	1700	ground	grass
+3554	1701	ground	grass
+3555	1702	ground	grass
+3556	1703	ground	grass
+3557	1704	ground	grass
+3558	1705	ground	grass
+3559	1706	ground	grass
+3560	1707	ground	grass
+3561	1708	ground	grass
+3562	1709	ground	grass
+3563	1710	ground	grass
+3564	1711	ground	grass
+3565	1712	ground	grass
+3566	1713	ground	grass
+3567	1714	ground	grass
+3568	1715	ground	grass
+3569	1716		waterfall
+3570	1717		waterfall
+3571	1718		waterfall
+3572	1719		waterfall
+3573	1720		waterfall
+3574	1721		waterfall
+3575	1722	ground	grass
+3576	1723	ground	grass
+3577	1724	ground	grass
+3578	1725	ground	grass
+3579	1726	ground	grass
+3580	1727	ground	grass
+3581	1728	ground	grass
+3582	1729	ground	grass
+3583	1730	ground	grass
+3584	1731	ground	grass
+3585	1732	ground	grass
+3586	1733	ground	grass
+3587	1755		boat
+3588	1756		boat
+3589	1757		boat
+3590	1758		boat
+3591	1759		boat
+3592	1760		boat
+3593	1761		boat
+3594	1762		boat
+3595	1763		boat
+3596	1764		boat
+3597	1765		sail
+3598	1766		sail
+3599	1767		paddle
+3600	1768		paddle
+3601	1769	ground	boat
+3602	4945	ground	boat
+3603	1847		stone
+3604	1848		stone
+3605	1849		stone
+3606	1850		stone
+3607	1851		stone
+3608	1852		stone
+3609	1853		stone
+3610	1854		stone
+3611	1855		stone
+3612	1856		stone
+3613	1857		stone
+3614	1858		stone
+3615	1859		stone
+3616	1860		stone
+3617	1861		stone
+3618	1862		stone
+3619	1863		stone
+3620	1864		stone
+3621	1865		stone
+3622	1866		stone
+3623	1867		stone
+3624	1868		stone
+3625	1869		stone
+3626	1870		stone
+3627	1871		stone
+3628	1872		stone
+3629	1873		stone
+3630	1874		stone
+3631	1875		stone
+3632	1876		stone
+3633	1877		stone
+3634	1878		stone
+3635	1879		stone
+3636	1880		stone
+3637	1881		stone
+3638	1882		stone
+3639	1883		stone
+3640	1884		stone
+3641	1885		stone
+3642	1886		stone
+3643	1887		stone
+3644	1888		stone
+3645	1889		stone
+3646	1890		stone
+3647	1891		stone
+3648	1892		stone
+3649	1893		stone
+3650	1894		stone
+3651	1895		stone
+3652	1896		stone
+3653	1897		stone
+3654	1898		stone
+3655	1899		stone
+3656	1900		stone
+3657	1901		stone
+3658	1902		stone
+3659	1903		stone
+3660	1904		stone
+3661	1905		stone
+3662	1906		stone
+3663	1907		stone
+3664	1908		stone
+3665	1909		stone
+3666	1910		stone
+3667	1911		stone
+3668	1912		stone
+3669	1913		stone
+3670	1914		stone
+3671	1915		stone
+3672	1916		stone
+3673	1917		stone
+3674	1918		stone
+3675	1919		stone
+3676	1920		stone
+3677	1921		stone
+3678	1968		ladder
+3679	1969		ramp
+3680	1970		ramp
+3681	1971		ramp
+3682	1972		ramp
+3683	1973		ramp
+3684	1974		ramp
+3685	1975		ramp
+3686	1976		ramp
+3687	1977		stairs
+3688	1978		stairs
+3689	2004		pot
+3690	2005		pot
+3691	2006		pot
+3692	2007		pot
+3693	2008		pot
+3694	2009		pot
+3695	2010		pot
+3696	2011		pot
+3697	2062		statue
+3698	2063		statue
+3699	2064		statue
+3700	2065		statue
+3701	2066		statue
+3702	2067		statue
+3703	2068		statue
+3704	2069		statue
+3705	2070		statue
+3706	2071		statue
+3707	2072		statue
+3708	2073		statue
+3709	2074		statue
+3710	2075		statue
+3711	2076		statue
+3712	2077		statue
+3713	2078		statue
+3714	2079		statue
+3715	2080		statue
+3716	2081		statue
+3717	2082		statue
+3718	2083		statue
+3719	2084		statue
+3720	2085		statue
+3721	2086		statue
+3722	2087		statue
+3723	2088		statue
+3724	2089		statue
+3725	2090		statue
+3726	2091		statue
+3727	2092		statue
+3728	2093		statue
+3729	2094		fountain
+3730	2095		fountain
+3731	2096		fountain
+3732	2097		fountain
+3733	2098		fountain
+3734	2099		fountain
+3735	2100		fountain
+3736	2101		fountain
+3737	2102		statue
+3738	2103		statue
+3739	2104		statue
+3740	2105		statue
+3741	2106		statue
+3742	2107		statue
+3743	2116		lantern
+3744	5024		lantern
+3745	2242		bamboo fence
+3746	2243		bamboo fence
+3747	2244		bamboo fence
+3748	2245		bamboo fence
+3749	2246		bamboo fence
+3750	2247		bamboo fence
+3751	2248		bamboo fence
+3752	2249		bamboo fence
+3753	2250		bamboo fence
+3754	2251		bamboo fence
+3755	2252		bamboo fence
+3756	2253	ground	bridge
+3757	2254	ground	bridge
+3758	2255		bridge
+3759	2256		bridge
+3760	2257		bridge
+3761	2258		bridge
+3762	2259	ground	bridge
+3763	2260	ground	bridge
+3764	2261	ground	bridge
+3765	2262	ground	bridge
+3766	2263		pillar
+3767	2264		broken pillar
+3768	2265		bridge
+3769	2266		bridge
+3770	2267		bridge
+3771	2268		bridge
+3772	2269		bridge
+3773	2270		bridge
+3774	2271		bridge
+3775	2272		bridge
+3776	2273		bridge
+3777	2274		bridge
+3778	2275		bridge
+3779	2276		bridge
+3780	2277		bridge
+3781	2278		bridge
+3782	2279		bridge
+3783	2280		bridge
+3784	2281		bridge
+3785	2282		bridge
+3786	2283		bridge
+3787	2284		bridge
+3788	2285		bridge
+3789	2286		bridge
+3790	2287		bridge
+3791	2288		bridge
+3792	2289		bamboo wall
+3793	2290		bamboo wall
+3794	2291		bamboo wall
+3795	2292		bamboo wall
+3796	2293		bamboo wall
+3797	2294		bamboo wall
+3798	2295		bamboo wall
+3799	2296		bamboo wall
+3800	2297		bamboo wall
+3801	2298		bamboo wall
+3802	2299		statue
+3803	2300		statue
+3804	2301		statue
+3805	2346		stone table
+3806	2347		stone table
+3807	2348		tusk table
+3808	2349		tusk table
+3809	2350		wooden table
+3810	2351		wooden table
+3811	2352		tree stump
+3812	2353		time table
+3813	2418		wooden chair
+3814	2419		wooden chair
+3815	2420		wooden chair
+3816	2421		wooden chair
+3817	2422		wooden chair
+3818	2423		wooden chair
+3819	2424		wooden chair
+3820	2425		wooden chair
+3821	2426		tree stump
+3822	2455	container	bookcase
+3823	2456	container	bookcase
+3824	2457	container	bookcase
+3825	2458	container	bookcase
+3826	2459	container	bookcase
+3827	2460	container	bookcase
+3828	2461	container	bookcase
+3829	2462	container	bookcase
+3830	2463	container	bookcase
+3831	2464	container	bookcase
+3832	2465	container	bookcase
+3833	2466	container	bookcase
+3834	2467	container	bookcase
+3835	2468	container	bookcase
+3836	2503		hammock
+3837	2504		hammock
+3838	2505		hammock
+3839	2506		hammock
+3840	2507		hammock
+3841	2508		hammock
+3842	2509		hammock
+3843	2510		hammock
+3844	2511		grass
+3845	2512		grass
+3846	2513		grass
+3847	2514		grass
+3848	2515		hay
+3849	2516		hay
+3850	2517		hay
+3851	2518		hay
+3852	2587		bear skin rug
+3853	2588		bear skin rug
+3854	2589		bear skin rug
+3855	2590		bear skin rug
+3856	2591		bear skin rug
+3857	2592		bear skin rug
+3858	2593		bear skin rug
+3859	2594		bear skin rug
+3860	2595		skunk skin rug
+3861	2687		hung cloak
+3862	2688		hung cloak
+3863	2689		hung cloak
+3864	2690		hung cloak
+3865	2691		hung cloak
+3866	2692		hung cloak
+3867	2738		cloth wall
+3868	2739		cloth wall
+3869	2740		cloth wall
+3870	2741		cloth wall
+3871	2742		logs
+3872	2743		tree stump
+3873	2744		logs
+3874	2745		fishing net
+3875	2746		fishing net
+3876	2747		fishing net
+3877	2748		fishing net
+3878	2749		fishing net
+3879	2750		fishing net
+3880	2751		fishing net
+3881	2752		fishing net
+3882	2753		big footprint
+3883	2754		big footprint
+3884	2755		big footprint
+3885	2756		big footprint
+3886	2757		big footprint
+3887	2758		big footprint
+3888	2759		big footprint
+3889	2760		big footprint
+3890	2761		big footprint
+3891	2762		big footprint
+3892	2763		big footprint
+3893	2764		big footprint
+3894	2765		big footprint
+3895	2766		big footprint
+3896	2767		cloth wall
+3897	2768		cloth wall
+3898	2769		tiger skin
+3899	2770		tiger skin
+3900	2771		strange carving
+3901	2775		furniture construction kit
+3902	2776		furniture construction kit
+3903	2777		furniture construction kit
+3904	2778		furniture construction kit
+3905	2779		furniture construction kit
+3906	2780		furniture construction kit
+3907	2781		furniture construction kit
+3908	2782		furniture construction kit
+3909	2783		furniture construction kit
+3910	2784		furniture construction kit
+3911	2785		furniture construction kit
+3912	2786		furniture construction kit
+3913	2787		furniture construction kit
+3914	2788		furniture construction kit
+3915	2789		furniture construction kit
+3916	2790		furniture construction kit
+3917	2791		furniture construction kit
+3918	2792		furniture construction kit
+3919	2793		furniture construction kit
+3920	2794		furniture construction kit
+3921	2795		furniture construction kit
+3922	2796		furniture construction kit
+3923	2797		furniture construction kit
+3924	2798		furniture construction kit
+3925	2799		furniture construction kit
+3926	2800		furniture construction kit
+3927	2801		furniture construction kit
+3928	2802		furniture construction kit
+3929	2803		furniture construction kit
+3930	2804		furniture construction kit
+3931	2805		furniture construction kit
+3932	2806		furniture construction kit
+3933	2807		furniture construction kit
+3934	2808		furniture construction kit
+3935	2809		furniture construction kit
+3936	2810		furniture construction kit
+3937	2811		furniture construction kit
+3938	2812		furniture construction kit
+3939	2864	container	bag
+3940	2872	container	backpack
+3941	2883	fluid	cup
+3942	2884	fluid	cup
+3943	2940		wall candle
+3944	2941		lit wall candle
+3945	2942		wall candle
+3946	2943		lit wall candle
+3947	2944		wall lamp
+3948	2945		lit wall lamp
+3949	2946		wall lamp
+3950	2947		lit wall lamp
+3951	2951		drum
+3952	2965		horn
+3953	2966		drum
+3954	3001		bear
+3955	3002		vodoo doll
+3956	3044		elephant tusk
+3957	3103		horn
+3958	3145		garbage
+3959	3146		garbage
+3960	3244	container	backpack
+3961	3343	weapon	liche staff
+3962	3344	weapon	hatchet lizard
+3963	3345	weapon	templar scytheblade
+3964	3346	weapon	ripper lance
+3965	3347	weapon	hunting spear
+3966	3348	weapon	banana staff
+3967	3403	armor	tribal mask
+3968	3404	armor	leopard armor
+3969	3405	armor	horseman helmet
+3970	3406	armor	feather headdress
+3971	3407	armor	charmer tiara
+3972	3408	armor	beholder helmet
+3973	3443	weapon	tusk shield
+3974	3444	weapon	sentinel shield
+3975	3445	weapon	salamander shield
+3976	3492		worm
+3977	3493		fishing stand
+3978	3494		fishing stand
+3979	3495		fishing stand
+3980	3496		fishing stand
+3981	3508		mailbox
+3982	3556	armor	crocodile boots
+3983	3560	armor	bast skirt
+3984	3701		plant
+3985	3702		plant
+3986	3703		branch
+3987	3704		branch
+3988	3705		branch
+3989	3706		branch
+3990	3707		branch
+3991	3708		branch
+3992	3709		branch
+3993	3710		branch
+3994	3711		branch
+3995	3712		branch
+3996	3713		branch
+3997	3714		branch
+3998	3715		branch
+3999	3716		branch
+4000	3717		branch
+4001	3718		branch
+4002	3719		branch
+4003	3720		branch
+4004	3721		branch
+4005	3722		branch
+4006	3742		peach tree
+4007	3743		willow
+4008	3744		amazonian tree
+4009	3745		pine
+4010	3746		plant
+4011	3747		plant
+4012	3748		plant
+4013	3749		plant
+4014	3750		plant
+4015	3751		plant
+4016	3752		plant
+4017	3753		plant
+4018	3754		plant
+4019	3755		giant leaf
+4020	3756		giant leaves
+4021	3757		giant leaf
+4022	3758		giant leaf
+4023	3759		giant leaf
+4024	3760		tangled leaves
+4025	3761		tree
+4026	3762		tree
+4027	3763		tree
+4028	3764		tree
+4029	3765		tree
+4030	3766		tree
+4031	3767		tree
+4032	3768		tree
+4033	3769		tree
+4034	3770		tree
+4035	3771		tree
+4036	3772		tree
+4037	3773		tree
+4038	3774		tree stump
+4039	3775		tree stump
+4040	3776		tree stump
+4041	3777		skinny branch
+4042	3778		skinny branch
+4043	3779		skinny branch
+4044	3780		skinny branch
+4045	3781		skinny branch
+4046	3782		skinny branch
+4047	3783		skinny branch
+4048	3784		skinny branch
+4049	3785		skinny branch
+4050	3786		skinny branch
+4051	3787		skinny branch
+4052	3788		skinny branch
+4053	3789		skinny branch
+4054	3790		skinny branch
+4055	3791		skinny branch
+4056	3792		skinny branch
+4057	3793		skinny branch
+4058	3794		skinny branch
+4059	3795		skinny branch
+4060	3796		skinny branch
+4061	3797		skinny branch
+4062	3798		skinny branch
+4063	3799		skinny branch
+4064	3800		skinny branch
+4065	3801		skinny branch
+4066	3802		skinny branch
+4067	3803		skinny branch
+4068	3804		wild vines
+4069	3805		wild vines
+4070	3806		wild vines
+4071	3807		wild vines
+4072	3808		wild vines
+4073	3809		wild vine
+4074	3810		wild vine
+4075	3811		wild vine
+4076	3812		wild vine
+4077	3813		wild vine
+4078	3814		wild vine
+4079	3815		wild vine
+4080	3816		wild vine
+4081	3817		wild vine
+4082	3818		wild vine
+4083	3819		wild vine
+4084	3820		wild vine
+4085	3821		wild vine
+4086	3822		wild vine
+4087	3823		wild vine
+4088	3824		wild vine
+4089	3825		wild vine
+4090	3826		wild vine
+4091	3827		wild vine
+4092	3828		wild vine
+4093	3829		wild vine
+4094	3830		wild vine
+4095	3831		wild vine
+4096	3832		wild vine
+4097	3833		wild vine
+4098	3834		wild vine
+4099	3835		wild vine
+4100	3836		wild vine
+4101	3837		wild vine
+4102	3838		wild vine
+4103	3839		wild vine
+4104	3840		wild vine
+4105	3841		wild vine
+4106	3842		wild vine
+4107	3843		wild vine
+4108	3844		wild vine
+4109	3845		wild vine
+4110	3846		wild vine
+4111	3847		wild vine
+4112	3848		wild vine
+4113	3849		tree
+4114	3850		tree
+4115	3851		tree
+4116	3852		tree
+4117	3853		tree
+4118	3854		tree
+4119	3855		tree
+4120	3856		tree
+4121	3857		tree
+4122	3858		tree
+4123	3859		tree
+4124	3860		tree
+4125	3861		tree
+4126	3862		tree
+4127	3863		tree
+4128	3864		tree
+4129	3865		tree
+4130	3866		tree
+4131	3867		tree
+4132	3868		tree
+4133	3869		tree
+4134	3870		plant
+4135	3871		plant
+4136	3872		plant
+4137	3873		plant
+4138	3874		plant
+4139	3875		plant
+4140	3876		plant
+4141	3877		plant
+4142	3878		plant
+4143	3879		plant
+4144	3880		plant
+4145	3881		plant
+4146	3882		plant
+4147	3883		plant
+4148	3884		blood cactus
+4149	3885		rare amazonian plant
+4150	3886		weeds
+4151	3887		weeds
+4152	3888		small sunflower
+4153	3889		small sunflower
+4154	3890		small sunflower
+4155	3891		tulip
+4156	3892		white flower
+4157	3893		white flowers
+4158	3894		white flowers
+4159	3895		gold colored plant
+4160	3896		gold colored plant
+4161	3897		gold colored plant
+4162	3898		gold colored plant
+4163	3899		wild plant
+4164	3900		small spring blossom
+4165	3901		spring blossom
+4166	3902		spring blossom
+4167	3903		mushroom
+4168	3904		mushroom
+4169	3905		mushroom
+4170	3906		mushroom
+4171	3907		mushroom
+4172	3908		moldy mushroom
+4173	3909		moldy mushroom
+4174	3910		moldy mushroom
+4175	3911		moldy mushroom
+4176	3912		moldy mushroom
+4177	3913		mushroom
+4178	3914		mushroom
+4179	3915		mushroom
+4180	3916		mushroom
+4181	3917		pack of mushrooms
+4182	3918		small mushroom
+4183	3919		small mushrooms
+4184	3920		giant mushroom
+4185	3921		oversized marigold
+4186	3922		log
+4187	3923		log
+4188	3924		log
+4189	3925		log
+4190	3926		log
+4191	3927		log
+4192	3928		log
+4193	3929		log
+4194	3930		log
+4195	3931		log
+4196	3932		log
+4197	3933		log
+4198	3934		log
+4199	3935		log
+4200	3936		log
+4201	3937		log
+4202	3938		vine
+4203	3939		vine
+4204	3940		vine
+4205	3941		vine
+4206	3942		vine
+4207	3943		vine
+4208	3944		jungle maw
+4209	3945		jungle maw
+4210	3946		log
+4211	3947		log
+4212	3948		log
+4213	3949		log
+4214	3950		log
+4215	3951		log
+4216	3952		tree stump
+4217	3953		tree stump
+4218	3954		tree stump
+4219	3955		tree stump
+4220	3956		tree stump
+4221	3957		tree stump
+4222	3958		tree stump
+4223	3959		branch
+4224	3960		branch
+4225	3961		branch
+4226	3962		branch
+4227	3963		branch
+4228	3964		branch
+4229	3965		branch
+4230	3966		branch
+4231	3967		branch
+4232	3968		branch
+4233	3969		branch
+4234	3970		branch
+4235	3971		branch
+4236	3972		branch
+4237	3973		branch
+4238	3974		branch
+4239	3975		log covered in moss
+4240	3976		log covered in moss
+4241	3977		log covered in moss
+4242	3978		log covered in moss
+4243	3979		log covered in moss
+4244	3980		log covered in moss
+4245	3981		log covered in moss
+4246	3982		log covered in moss
+4247	3983		log covered in moss
+4248	3984		log covered in moss
+4249	3985		log covered in moss
+4250	3986		log covered in moss
+4251	4239		bear skeleton
+4252	4310	container	elephant skeleton
+4253	4318	container	dead crab
+4254	4319		dead crab
+4255	4320		dead crab
+4256	4321	container	dead lizard templar
+4257	4322		dead lizard templar
+4258	4323		lizard templar skeleton
+4259	4324	container	dead lizard sentinel
+4260	4325		dead lizard sentinel
+4261	4326		lizard sentinel skeleton
+4262	4327	container	dead lizard snakecharmer
+4263	4328		dead lizard snakecharmer
+4264	4329		lizard snakecharmer skeleton
+4265	4330	container	dead chicken
+4266	4331		dead chicken
+4267	4332		chicken skeleton
+4268	4333	container	dead kongra
+4269	4334		dead kongra
+4270	4335		kongra skeleton
+4271	4336	container	dead merlkin
+4272	4337		dead merlkin
+4273	4338		merlkin skeleton
+4274	4339	container	dead sibang
+4275	4340		dead sibang
+4276	4341		sibang skeleton
+4277	4342	container	dead crocodile
+4278	4343		dead crocodile
+4279	4344		crocodile skeleton
+4280	4345	container	dead carniphila
+4281	4346		dead carniphila
+4282	4347		dead carniphila
+4283	4348	container	dead hydra
+4284	4349	container	dead hydra
+4285	4350		hydra skeleton
+4286	4351	container	dead panda
+4287	4352		dead panda
+4288	4353		panda skeleton
+4289	4354	container	dead centipede
+4290	4355		dead centipede
+4291	4356		dead centipede
+4292	4357	container	dead tiger
+4293	4358		dead tiger
+4294	4359		tiger skeleton
+4295	4360	container	dead elephant
+4296	4361	container	dead elephant
+4297	4362		elephant skeleton
+4298	4363	container	dead bat
+4299	4364		dead bat
+4300	4365		bat skeleton
+4301	4366	container	dead flamingo
+4302	4367		dead flamingo
+4303	4368		flamingo skeleton
+4304	4369	container	dead dworc voodoomaster
+4305	4370		dead dworc voodoomaster
+4306	4371		dworc voodoomaster skeleton
+4307	4372	container	dead dworc fleshhunter
+4308	4373		dead dworc fleshhunter
+4309	4374		dworc fleshhunter skeleton
+4310	4375	container	dead dworc venomsniper
+4311	4376		dead dworc venomsniper
+4312	4377		dworc venomsniper skeleton
+4313	4378		dead butterfly
+4314	4379	container	dead parrot
+4315	4380		dead parrot
+4316	4381		parrot skeleton
+4317	4382	container	dead terror bird
+4318	4383		dead terror bird
+4319	4384		terror bird skeleton
+4320	4385	container	dead tarantula
+4321	4386		dead tarantula
+4322	4387		dead tarantula
+4323	4388	container	dead giant butterfly
+4324	4389	container	dead giant butterfly
+4325	4390		giant butterfly skeleton
+4326	4391	container	dead spit nettle
+4327	4392	container	dead spit nettle
+4328	371		
+4329	372		
+4330	395		
+4331	426		
+4332	427		
+4333	451		
+4334	465		
+4335	466		
+4336	467		
+4337	468		
+4338	471		
+4339	472		
+4340	473		
+4341	474		
+4342	614		
+4343	616		
+4344	617		
+4345	621		
+4346	1099		
+4347	1990		
+4348	1991		
+4349	2139		
+4350	2141		
+4351	2142		
+4352	2143		
+4353	2149		
+4354	2150		
+4355	2151		
+4356	2186		
+4357	2217		
+4358	2470		
+4359	2479		
+4360	2543		
+4361	2544		
+4362	2545		
+4363	2546		
+4364	2547		
+4365	2548		
+4366	2549		
+4367	2550		
+4368	2551		
+4369	2552		
+4370	2553		
+4371	2554		
+4372	2555		
+4373	2556		
+4374	2557		
+4375	2558		
+4376	2559		
+4377	2560		
+4378	2561		
+4379	2562		
+4380	2563		
+4381	2564		
+4382	2565		
+4383	2566		
+4384	2567		
+4385	2568		
+4386	2569		
+4387	2570		
+4388	2571		
+4389	2774		
+4390	3610		
+4391	3611		
+4392	3612		
+4393	4393		
+4394	4854		red carpet
+4395	4855		red carpet
+4396	4856		red carpet
+4397	4857		red carpet
+4398	4858		red carpet
+4399	4859		red carpet
+4400	4860		red carpet
+4401	4861		red carpet
+4402	4862		red carpet
+4403	1770		mast
+4404	2117		wooden lamp
+4405	4394	ground	rocks
+4406	4395	ground	rocks
+4407	4396	ground	rocks
+4408	4397	ground	rocks
+4409	4398	ground	rocks
+4410	4399	ground	rocks
+4411	4400	ground	rocks
+4412	4401	ground	rocks
+4413	4402	ground	rocks
+4414	4403	ground	rocks
+4415	4404	ground	rocks
+4416	4405	ground	rocks
+4417	4406	ground	rocks
+4418	4407	ground	rocks
+4419	4408	ground	rocks
+4420	4409	ground	rocks
+4421	4410	ground	rocks
+4422	4411	ground	rocks
+4423	4412	ground	rocks
+4424	4413	ground	rocks
+4425	4414	ground	rocks
+4426	4415	ground	rocks
+4427	4416	ground	rocks
+4428	4417	ground	rocks
+4429	4418	ground	rocks
+4430	4419	ground	rocks
+4431	4420	ground	rocks
+4432	4421	ground	rocks
+4433	4422	ground	rocks
+4434	4423	ground	rocks
+4435	4424	ground	rocks
+4436	4425	ground	rocks
+4437	4426	ground	rocks
+4438	4427	ground	rocks
+4439	4428	ground	rocks
+4440	4429	ground	rocks
+4441	4430	ground	rocks
+4442	4431	ground	rocks
+4443	4432	ground	rocks
+4444	4433	ground	rocks
+4445	4434	ground	rocks
+4446	4435	ground	rocks
+4447	4436	ground	rocks
+4448	4437	ground	rocks
+4449	4438	ground	rocks
+4450	4439	ground	rocks
+4451	4440	ground	rocks
+4452	4441	ground	rocks
+4453	4442	ground	rocks
+4454	4443	ground	rocks
+4455	4444	ground	rocks
+4456	4445		rocks
+4457	4446		rocks
+4458	4447		rocks
+4459	4448		rocks
+4460	4449		rocks
+4461	4450		rocks
+4462	4451		rocks
+4463	4452		rocks
+4464	4453		rocks
+4465	4454		rocks
+4466	4455		rocks
+4467	4456		rocks
+4468	4457		rocks
+4469	4458		rocks
+4470	4459		rocks
+4471	4460		rocks
+4472	4461		rocks
+4473	4462		rocks
+4474	4463		rocks
+4475	4464		rocks
+4476	4465		rocks
+4477	4466		rocks
+4478	4467		rocks
+4479	4468		rocks
+4480	4469		rocks
+4481	4470		rocks
+4482	4471		rocks
+4483	4472		rocks
+4484	4473		rocks
+4485	4474		rocks
+4486	4475		rocks
+4487	4476		rocks
+4488	4477		rocks
+4489	4478		rocks
+4490	4479		rocks
+4491	4480		rocks
+4492	4481		rocks
+4493	4482		rocks
+4494	4483		rocks
+4495	4484		rocks
+4496	4485		rocks
+4497	4486		rocks
+4498	4487		rocks
+4499	4488		rocks
+4500	4489		rocks
+4501	4490		rocks
+4502	4491		rocks
+4503	4492		rocks
+4504	4493		rocks
+4505	4494		rocks
+4506	4495		rocks
+4507	4496		rocks
+4508	4497		rocks
+4509	4498		rocks
+4510	4499		rocks
+4511	4500		rocks
+4512	4501		rocks
+4513	4502		rocks
+4514	4503		rocks
+4515	4504		rocks
+4516	4505		rocks
+4517	4506		rocks
+4518	4507		rocks
+4519	4508		rocks
+4520	4509		rocks
+4521	4510		rocks
+4522	4511		rocks
+4523	4512		rocks
+4524	4513		rocks
+4525	4514		rocks
+4526	4515	ground	grass
+4527	4516	ground	grass
+4528	4517	ground	grass
+4529	4518	ground	grass
+4530	4519	ground	grass
+4531	4520	ground	grass
+4532	4521	ground	grass
+4533	4522	ground	grass
+4534	4523	ground	grass
+4535	4524	ground	grass
+4536	4525	ground	grass
+4537	4526	ground	grass
+4538	4527	ground	grass
+4539	4528	ground	grass
+4540	4529	ground	grass
+4541	4530	ground	grass
+4542	4531		grass
+4543	4532		grass
+4544	4533		grass
+4545	4534		grass
+4546	4535		grass
+4547	4536		grass
+4548	4537		grass
+4549	4538		grass
+4550	4539		grass
+4551	4540		grass
+4552	4541		grass
+4553	4542		grass
+4554	4543		rocks
+4555	4544		rocks
+4556	4545		rocks
+4557	4546		rocks
+4558	4547		rocks
+4559	4548		rocks
+4560	4549		rocks
+4561	4550		rocks
+4562	4551		rocks
+4563	4552		rocks
+4564	4553		rocks
+4565	4554		rocks
+4566	4555	ground	rocks
+4567	4556	ground	grass
+4568	4557	ground	grass
+4569	4558	ground	grass
+4570	4559	ground	rocks
+4571	4560	ground	rocks
+4572	4561	ground	rocks
+4573	4562	ground	rocks
+4574	4563	ground	rocks
+4575	4564	ground	rocks
+4576	4565	ground	rocks
+4577	4566	ground	rocks
+4578	4567	ground	rocks
+4579	4568	ground	rocks
+4580	4569		grass
+4581	4570		grass
+4582	4571		grass
+4583	4572		grass
+4584	4573		grass
+4585	4574		grass
+4586	4575		grass
+4587	4576		grass
+4588	4577		grass
+4589	4578		grass
+4590	4579		grass
+4591	4580		grass
+4592	4581		grass
+4593	4582		grass
+4594	4583		grass
+4595	4584	ground	rocks
+4596	4585		rocks
+4597	4586		rocks
+4598	4587		rocks
+4599	4588		rocks
+4600	4589		rocks
+4601	4590		rocks
+4602	4591		rocks
+4603	4592		rocks
+4604	4593		rocks
+4605	4594		rocks
+4606	4595		rocks
+4607	4596		rocks
+4608	4597	ground	shallow water
+4609	4598	ground	shallow water
+4610	4599	ground	shallow water
+4611	4600	ground	shallow water
+4612	4601	ground	shallow water
+4613	4602	ground	shallow water
+4614	4603	ground	shallow water
+4615	4604	ground	shallow water
+4616	4605	ground	shallow water
+4617	4606	ground	shallow water
+4618	4607	ground	shallow water
+4619	4608	ground	shallow water
+4620	4609	ground	shallow water
+4621	4610	ground	shallow water
+4622	4611	ground	shallow water
+4623	4612	ground	shallow water
+4624	4613	ground	shallow water
+4625	4614	ground	shallow water
+4626	4615		
+4627	4616		
+4628	4617		
+4629	4618		
+4630	4619		
+4631	4620		
+4632	4621	ground	shallow water
+4633	4622	ground	shallow water
+4634	4623	ground	shallow water
+4635	4624	ground	shallow water
+4636	4625	ground	shallow water
+4637	4626	ground	shallow water
+4638	4627	ground	shallow water
+4639	4628	ground	shallow water
+4640	4629	ground	shallow water
+4641	4630	ground	shallow water
+4642	4631	ground	shallow water
+4643	4632	ground	shallow water
+4644	4633		shallow water
+4645	4634		shallow water
+4646	4635		shallow water
+4647	4636		shallow water
+4648	4637		shallow water
+4649	4638		shallow water
+4650	4639		shallow water
+4651	4640		shallow water
+4652	4641		shallow water
+4653	4642		shallow water
+4654	4643		shallow water
+4655	4644		shallow water
+4656	4645		shallow water
+4657	4646		shallow water
+4658	4647		shallow water
+4659	4648		shallow water
+4660	4649		shallow water
+4661	4650		shallow water
+4662	4651		shallow water
+4663	4652		shallow water
+4664	4653	ground	shallow water
+4665	4654	ground	shallow water
+4666	4655	ground	shallow water
+4667	4656		dirt
+4668	4657		dirt
+4669	4658		dirt
+4670	4659		dirt
+4671	4660		dirt
+4672	4661		dirt
+4673	4662		dirt
+4674	4663		dirt
+4675	4664		dirt
+4676	4665		dirt
+4677	4666		dirt
+4678	4667		dirt
+4679	4668		dirt
+4680	4669		dirt
+4681	4670		dirt
+4682	4671		dirt
+4683	4672		dirt
+4684	4673		dirt
+4685	4674		dirt
+4686	4675		dirt
+4687	4676		dirt
+4688	4677		dirt
+4689	4678		dirt
+4690	4679		dirt
+4691	4680	ground	swamp
+4692	4681	ground	swamp
+4693	4682	ground	swamp
+4694	4683	ground	swamp
+4695	4684	ground	swamp
+4696	4685	ground	swamp
+4697	4686	ground	swamp
+4698	4687	ground	swamp
+4699	4688	ground	swamp
+4700	4689	ground	swamp
+4701	4690	ground	swamp
+4702	4691	ground	swamp
+4703	4692	ground	swamp
+4704	4693	ground	swamp
+4705	4694	ground	swamp
+4706	4695	ground	swamp
+4707	4696	ground	swamp
+4708	4697	ground	swamp
+4709	4698	ground	swamp
+4710	4699	ground	swamp
+4711	4700	ground	swamp
+4712	4701	ground	swamp
+4713	4702		swamp
+4714	4703		swamp
+4715	4704		swamp
+4716	4705		swamp
+4717	4706		swamp
+4718	4707		swamp
+4719	4708		swamp
+4720	4709		swamp
+4721	4710		swamp
+4722	4711		swamp
+4723	4712		swamp
+4724	4713		swamp
+4725	4714		swamp
+4726	4715		swamp
+4727	4716		swamp
+4728	4717		swamp
+4729	4718		swamp
+4730	4719		swamp
+4731	4720		swamp
+4732	4721		swamp
+4733	4722		swamp
+4734	4723		swamp
+4735	4724		swamp
+4736	4725		swamp
+4737	4726		snow
+4738	4727		snow
+4739	4728		snow
+4740	4729		snow
+4741	4730		snow
+4742	4731		snow
+4743	4732		snow
+4744	4733		snow
+4745	4734		snow
+4746	4735		snow
+4747	4736		snow
+4748	4737		snow
+4749	4738	ground	swamp
+4750	4739	ground	swamp
+4751	4740	ground	swamp
+4752	4741	ground	swamp
+4753	4742	ground	swamp
+4754	4743	ground	swamp
+4755	4744	ground	swamp
+4756	4745	ground	grass
+4757	4746	ground	rocks
+4758	4747	ground	swamp
+4759	4748	ground	rocks
+4760	4749		sand
+4761	4750		sand
+4762	4751		sand
+4763	4752		sand
+4764	4753		sand
+4765	4754		sand
+4766	4755		sand
+4767	4756		sand
+4768	4757		sand
+4769	4758		sand
+4770	4759		sand
+4771	4760		sand
+4772	4761		sand
+4773	4762		sand
+4774	4763		sand
+4775	4764		sand
+4776	4765		sand
+4777	4766		sand
+4778	4767		sand
+4779	4768		sand
+4780	4769		sand
+4781	4770		sand
+4782	4771		sand
+4783	4772		sand
+4784	4773		grass
+4785	4774		grass
+4786	4775		grass
+4787	4776		grass
+4788	4777		grass
+4789	4778		grass
+4790	4779		grass
+4791	4780		grass
+4792	4781		grass
+4793	4782		grass
+4794	4783		grass
+4795	4784		grass
+4796	4785		dirt
+4797	4786		dirt
+4798	4787		dirt
+4799	4788		dirt
+4800	4789		dirt
+4801	4790		dirt
+4802	4791		dirt
+4803	4792		dirt
+4804	4793		dirt
+4805	4794		dirt
+4806	4795		dirt
+4807	4796		dirt
+4808	4797		dirt
+4809	4798		dirt
+4810	4799		dirt
+4811	4800		dirt
+4812	4801		dirt
+4813	4802		dirt
+4814	4803		dirt
+4815	4804		dirt
+4816	4805		dirt
+4817	4806		dirt
+4818	4807		dirt
+4819	4808		dirt
+4820	4809	ground	shallow water
+4821	4810	ground	shallow water
+4822	4811	ground	shallow water
+4823	4812	ground	shallow water
+4824	4813	ground	shallow water
+4825	4814	ground	shallow water
+4826	4815		mountain
+4827	4816		mountain
+4828	4817		shallow water
+4829	4818		shallow water
+4830	4819		shallow water
+4831	4820		shallow water
+4832	4821	ground	dirt
+4833	4822	ground	dirt
+4834	4823	ground	stair
+4835	4824	ground	stair
+4836	4825	ground	stair
+4837	4826	ground	stair
+4838	4827		stone herb
+4839	4828	fluid	bottle
+4840	4829		small mushroom
+4841	4830		
+4842	4831	writeable	parchment
+4843	4832		
+4844	4833		
+4845	4834		silver brooch
+4846	4835	weapon	iron hammer
+4847	4836	armor	simple dress
+4848	4837		ice stalagmite
+4849	4838		flour
+4850	4839		hydra egg
+4851	4840		life crystal
+4852	4841		black stone
+4853	4842	writeable	paper
+4854	4843	writeable	paper
+4855	4844	writeable	book
+4856	4845		pick
+4857	4846	writeable	parchment
+4858	4847	container	amphora
+4859	4848		cask
+4860	4849		wooden trash
+4861	4850		cobra statue
+4862	4851		metal trash
+4863	4852		ectoplasta container
+4864	4853		ectoplasta container
+4865	4863		butterfly conservation kit
+4866	4864		butterfly conservation kit
+4867	4865		butterfly conservation kit
+4868	4866		butterfly conservation kit
+4869	4867		botanist's container
+4870	4868		botanist's container
+4871	4869		botanist's container
+4872	4870		botanist's container
+4873	4871		brooch
+4874	4872		pick
+4875	4873	container	hydra eggs
+4876	4874		
+4877	4875		
+4878	4876		
+4879	4877		
+4880	4878		
+4881	4879		
+4882	4880		
+4883	4881		ship
+4884	4882		ship
+4885	4883		ship
+4886	4884		ship
+4887	4885		ship
+4888	4886		ship
+4889	4887		ship
+4890	4888		ship
+4891	4889		ship
+4892	4890		ship
+4893	4891		ship
+4894	4892		ship
+4895	4893		ship
+4896	4894		ship
+4897	4895		ship
+4898	4896		ship
+4899	4897		ship
+4900	4898		ship
+4901	4899		ship
+4902	4900		ship
+4903	4901		ship
+4904	4902		ship
+4905	4903		ship
+4906	4904		ship cabin wall
+4907	4905		ship cabin wall
+4908	4906		ship cabin wall
+4909	4907		ship cabin wall
+4910	4908		ship cabin wall
+4911	4909		ship cabin wall
+4912	4910		ship cabin wall
+4913	4913		closed door
+4914	5006		closed door
+4915	4914		open door
+4916	4912		closed door
+4917	5007		closed door
+4918	4911		open door
+4919	4917		ship railing
+4920	4918		ship cabin wall
+4921	4919		ship cabin wall
+4922	4920		ship railing
+4923	4921		ship railing
+4924	4922		ship railing
+4925	4923		ship railing
+4926	4924		ship railing
+4927	4925		ship railing
+4928	4926		ship railing
+4929	4927		ship railing
+4930	4928		ship railing
+4931	4929		ship railing
+4932	4930		ship railing
+4933	4931		ship railing
+4934	4932		ship railing
+4935	4933		ship railing
+4936	4934		ship railing
+4937	4935		ship railing
+4938	4936		ship railing
+4939	4937		ship railing
+4940	4938		ship railing
+4941	4939		ship railing
+4942	4940		mast
+4943	4941		mast
+4944	4942		mast
+4945	4943		mast
+4946	4944		mast
+4947	4946		mast
+4948	4947		mast
+4949	4948		mast
+4950	4949		mast
+4951	4950		mast
+4952	4951		mast
+4953	4952		mast
+4954	4953	ground	sail
+4955	4954	ground	sail
+4956	4955	ground	sail
+4957	4956	ground	sail
+4958	4957	ground	sail
+4959	4958	ground	sail
+4960	4959	ground	sail
+4961	4960	ground	sail
+4962	4961		steering wheel
+4963	4962		steering wheel
+4964	4963		steering wheel
+4965	4964		steering wheel
+4966	4965		rudder blade
+4967	4966		rudder blade
+4968	4967		rudder blade
+4969	4968		rudder blade
+4970	4969		rudder blade
+4971	4970		rudder blade
+4972	4971	ground	ventilation grille
+4973	4972		wooden
+4974	4973		ship
+4975	4974		mast
+4976	4975		mast
+4977	4976		ship
+4978	4977		hawser
+4979	4978		hawser
+4980	4979		hawser
+4981	4980		hawser
+4982	4981		hawser
+4983	4982		hawser
+4984	4983		hawser
+4985	4984		hawser
+4986	4985		hawser
+4987	4986		hawser
+4988	4987		cleat
+4989	4988		cleat
+4990	4989		flag
+4991	4990		pirate flag
+4992	4991		exotic butterfly
+4993	4992		exotic butterfly
+4994	4993		exotic butterfly
+4995	4994		ice stalagmite
+4996	4995		big anphora
+4997	4996		stone rubbish
+4998	4997		hawser
+4999	4998		hawser
+5000	4999		warlock_firebomb rune (hawser)
+5001	5000		warlock_burstarrow rune (hawser)
+5002	5001		dragonlord_firebomb rune (ship cabin wall)
+5003	5002		dragonlord_fireball rune (ship cabin wall)
+5004	5003		dragon_fireball rune (ship cabin wall)
+5005	5004		necro fireball rune (ship cabin wall)
+5006	5005		necro missile rune (ship cabin wall)
+5007	4915		demon fireball rune (ship cabin wall)
+5008	4916		lifedrain rune (ship cabin wall)
+5009	5008		arca sudden death rune (metal wall)
+5010	5009		gs poison rune (marble wall)
+5011	5010		mm explosion rune (marble wall)
+5012	5011		p missile rune (light wall)
+5013	5012		p sd rune (ligh wall)
+5014	5013		fe fireball rune (exotic butterfly)
+5015	5014		fe explosion rune (ginsen)
+5016	5015		fd explosion rune (skull)
+5017	5016		old widow pox rune (skull)
+5018	5017		orsha fireball rune (skulls)
+5019	5018		fd fireball rune (skulls)
+5020	5019		demondras_fireball rune (skull)
+5021	5020		rahemos magic missile rune (skull)
+5022	5021		omruc poisonarrow rune (white pearl)
+5023	5022	teleport	omruc burstarrow rune (magic forcefield)
+5024	5023	teleport	tower poisonmissile rune (magic forcefield)
+5025	5025		shaman missile rune (wooden lamp)
+5026	5026		bh missile rune (wooden lamp)
+5027	5027		arca missile rune (wooden lamp)
+5028	5028		beholder_manadrain rune (wooden lamp)
+5029	5029		warlock_manadrain rune (wooden lamp)
+5030	5030		dwarfgeo_manadrain rune (wooden lamp)
+5031	5031		priestess_manadrain rune (wooden lamp)
+5032	5032		firefield rune (wooden lamp)
+5033	5033		wooden lamp
+5034	5034		wooden lamp
+5035	5035		wooden lamp
+5036	5036		wooden lamp
+5037	5037		wooden lamp
+5038	5038		wooden lamp
+5039	5039		wooden lamp
+5040	5040		wooden lamp
+5041	5041		wooden lamp
+5042	5042		wooden lamp
+5043	5043		wooden lamp
+5044	5044		wooden lamp
+5045	5045		flat roof
+5046	5046		stone monk
+5047	5047		flat roof
+5048	5048		flat roof
+5049	5049		flat roof
+5050	5050		flat roof
+5051	5051		flat roof
+5052	5052		flat roof
+5053	5053		flat roof
+5054	5054		flat roof
+5055	5055		stone monkey
+5056	5056		stone monkey
+5057	5057		head stone cobra
+5058	5058		head stone cobra
+5059	5059		head stone cobra
+5060	5060		head stone cobra
+5061	5061		fire
+5062	5062		fire
+5063	5063		fire
+5064	5064		fire
+5065	5065		fire
+5066	5066		fire
+5067	5067		fire
+5068	5068		energy
+5069	5069		energy
+5070	5070		energy
+5071	5071		energy wall
+5072	5072		energy wall
+5073	5073		energy wall
+5074	5074		lava fontain
+5075	5075		lava fontain
+5076	5076		water well
+5077	5077		water well
+5078	5078		water well
+5079	5079		water well
+5080	5080		panda bear
+5081	5081	ground	flat roof
+5082	5082		closed door
+5083	5083		open door
+5084	5084		closed door
+5085	5085		open door
+5086	5086	container	furniture construction kit
+5087	5087	container	furniture construction kit
+5088	5088	container	furniture construction kit
+5089	5089		butterfly conservation kit
+20001	0		water
+20002	0		blood
+20003	0		beer
+20004	0		slime
+20005	0		lemonade
+20006	0		milk
+20007	0		manafluid
+20009	0		water
+20010	0		lifefluid
+20011	0		oil
+20012	0		smile
+20013	0		urine
+20015	0		wine
+20019	0		mud
+20026	0		lava
+20028	0		swamp

@@ -95,10 +95,11 @@ The `ots/perl/` scripts read `data/players/*.xml` and only work in XML mode.
 
 | Path | Content |
 | --- | --- |
-| `ots/` | The server: `config.lua`, `data/`, `docs/`, `perl/` scripts, `CMakeLists.txt`, `Dockerfile` |
+| `ots/` | The server: `config.lua`, `data/`, `perl/` scripts, `CMakeLists.txt`, `Dockerfile` |
+| `ots/docs/` | How-to, GM and player commands, item id list, history of the original releases |
 | `ots/source/` | C++ source (unpacked from the `source/otserv.rar` in the original release) |
 | `ots/sql/` | MySQL schema |
-| `ots/tools/` | Smoke test and the wait-for-server helper used by CI |
+| `ots/tools/` | Smoke test, the wait-for-server helper used by CI, and the item list generator |
 | `.github/workflows/` | CI and release pipelines |
 | `aac/source/` | Source of the Windows account maker (Borland C++ Builder), not built or maintained here |
 
@@ -107,6 +108,6 @@ tool, and the nested RAR archives (their sources are unpacked instead).
 
 ## Credits and license
 
-Credits for the original features are listed in `ots/docs/readme.txt` (YurOTS by Yurez, built on OTServ and
+Credits for the original features are listed in [`ots/docs/history.md`](ots/docs/history.md) (YurOTS by Yurez, built on OTServ and
 contributions from many members of the OT community).
-The server is licensed under the **GNU General Public License v2**, see `ots/docs/license.txt`.
+The server is licensed under the **GNU General Public License v2**, see [`LICENSE`](LICENSE).
