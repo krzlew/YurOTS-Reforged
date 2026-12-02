@@ -23,6 +23,7 @@
 #define __LUASCRIPT_H__
 
 #include <string>
+#include "definitions.h"
 extern "C"
 {
 #include <lua.h>
@@ -32,11 +33,6 @@ extern "C"
 
 extern "C" struct lua_State;
 
-#ifdef YUR_HIGH_LEVELS
-typedef __int64 exp_t;
-#else
-typedef unsigned long exp_t;
-#endif //YUR_HIGH_LEVELS
 
 class LuaScript
 {
@@ -163,7 +159,7 @@ public:
 
   int OpenFile(const char* file);
   int getField (const char *key);
-  void LuaScript::setField (const char *index, int value);
+  void setField (const char *index, int value);
   //static version
   static int getField (lua_State *L , const char *key);
   static void setField (lua_State *L, const char *index, int val);
@@ -174,6 +170,15 @@ public:
   // set a var to a val
   int setGlobalString(std::string var, std::string val);
   int setGlobalNumber(std::string var, int val);
+
+  // Lua 5.4 helpers
+  static lua_State* newState();
+  static bool runFile(lua_State* L, const std::string& file);
+  // log the error message on top of the stack (left by a failed lua_pcall) and pop it
+  static void reportError(lua_State* L, const char* callback);
+  // keep a C++ object pointer in the registry (Lua numbers can't hold 64-bit pointers)
+  void setRegistryPointer(const char* key, void* ptr);
+  static void* getRegistryPointer(lua_State* L, const char* key);
 
 protected:
 	std::string luaFile;   // the file we represent

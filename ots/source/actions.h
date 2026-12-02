@@ -227,7 +227,7 @@ protected:
 	static void internalAddPositionEx(lua_State *L, const PositionEx& pos);
 	static void internalGetPositionEx(lua_State *L, PositionEx& pos);
 	static unsigned long internalGetNumber(lua_State *L);
-	static const char* internalGetString(lua_State *L);
+	static std::string internalGetString(lua_State *L);
 	static void internalAddThing(lua_State *L, const Thing *thing, const unsigned int thingid);
 	
 	static Position internalGetRealPosition(ActionScript *action, Player *player, const Position &pos);

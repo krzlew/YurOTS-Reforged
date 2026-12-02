@@ -28,7 +28,9 @@
 
 extern LuaScript g_config;
 extern Game g_game;
-#define YUR_VERSION "0.9.4f"
+#ifndef YUR_VERSION
+#define YUR_VERSION "unknown"
+#endif
 
 Status* Status::_Status = NULL;
 

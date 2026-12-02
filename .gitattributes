@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.otb binary
+*.otbm binary
+*.ico binary
+*.res binary
+# Original Windows account maker (Borland C++ Builder): keep byte-for-byte
+aac/** -text

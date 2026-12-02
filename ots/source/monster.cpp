@@ -82,7 +82,7 @@ Creature()
 }
 
 unsigned long Monster::getRandom(){
-	return (unsigned long)((rand()<< 16 | rand()) % CHANCE_MAX);
+	return (unsigned long)(rand() % CHANCE_MAX);
 }
 
 
@@ -931,7 +931,7 @@ void Monster::reThink(bool updateOnlyState /* = true*/)
 	else {
 		//change target
 		if(state != STATE_IDLE) {
-			if(mType->changeTargetChance > rand()*10000/(RAND_MAX+1)){
+			if(mType->changeTargetChance > (int)(10000.0*rand()/(RAND_MAX+1.0))){
 				bool canReach;
 				Creature *newtarget = findTarget(3, canReach);
 				if(newtarget && (canReach || state == STATE_TARGETNOTREACHABLE) && newtarget->getID() != attackedCreature){
@@ -1027,12 +1027,12 @@ void Monster::startThink()
 	setUpdateMovePos();
 
 	if(!eventCheck){
-		eventCheck = game->addEvent(makeTask(500, std::bind2nd(std::mem_fun(&Game::checkCreature), getID())));
+		eventCheck = game->addEvent(makeTask(500, std::bind(&Game::checkCreature, std::placeholders::_1, getID())));
 	}
 
 	if(attackedCreature != 0 && !(isSummon() && hasLostMaster)) {
 		if(!eventCheckAttacking){
-			eventCheckAttacking = game->addEvent(makeTask(500, std::bind2nd(std::mem_fun(&Game::checkCreatureAttacking), getID())));
+			eventCheckAttacking = game->addEvent(makeTask(500, std::bind(&Game::checkCreatureAttacking, std::placeholders::_1, getID())));
 		}
 	}
 }
@@ -1223,7 +1223,7 @@ bool Monster::doAttacks(Creature* attackedCreature, monstermode_t mode /*= MODE_
 void Monster::onAttack()
 {
 	if (attackedCreature != 0 && !(isSummon() && hasLostMaster)) {
-		this->eventCheckAttacking = game->addEvent(makeTask(500, std::bind2nd(std::mem_fun(&Game::checkCreatureAttacking), getID())));
+		this->eventCheckAttacking = game->addEvent(makeTask(500, std::bind(&Game::checkCreatureAttacking, std::placeholders::_1, getID())));
 
 		exhaustedTicks -= 500;
 

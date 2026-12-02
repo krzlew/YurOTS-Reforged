@@ -22,8 +22,11 @@
 
 #include <string>
 #include <iostream>
+#include <cstdlib>
 #include <iomanip>
 #include <fstream>
+#include <atomic>
+#include <csignal>
 #include <sstream>
 #include <ctime>
 
@@ -37,6 +40,10 @@
 
 #include "ioaccount.h"
 #include "ioplayer.h"
+#ifdef __USE_MYSQL__
+#include "database.h"
+#include "ioplayersql.h"
+#endif
 
 #include "status.h"
 #include "spells.h"
@@ -59,9 +66,6 @@
 #include "allocator.h"
 #endif
 
-#ifdef WIN32
-	#define ERROR_EINTR WSAEINTR
-#else
 	#include <fcntl.h>
 	#include <arpa/inet.h>
 	#include <signal.h>
@@ -75,16 +79,10 @@
 	#define _HOMEDIR_CONF_
 	
 	extern int errno; 
-#endif
 
 #ifdef __DEBUG_CRITICALSECTION__
 OTSYS_THREAD_LOCK_CLASS::LogList OTSYS_THREAD_LOCK_CLASS::loglist;
 #endif
-
-#ifdef MSVC_EXCEPTION_TRACER
-#include "mdump.h"
-MiniDumper miniDumper("YurOTS");
-#endif //MSVC_EXCEPTION_TRACER
 
 std::vector< std::pair<unsigned long, unsigned long> > serverIPs;
 std::vector< std::pair<unsigned long, unsigned long> > bannedIPs;
@@ -156,7 +154,7 @@ bool isclientBanished(SOCKET s)
 
 	if (getpeername(s, (sockaddr*)&sain, &salen) == 0)
 	{
-		unsigned long clientip = *(unsigned long*)&sain.sin_addr;
+		unsigned long clientip = sain.sin_addr.s_addr;
 
 		for (size_t i = 0; i < bannedIPs.size(); ++i) {
       if ((bannedIPs[i].first & bannedIPs[i].second) == (clientip & bannedIPs[i].second))
@@ -188,6 +186,36 @@ std::string MakeRejectMessage(int place)
 #endif //YUR_LOGIN_QUEUE
 
 
+static std::atomic<bool> serverRunning(false);
+
+static int shutdownPipe[2] = {-1, -1};
+
+static void onShutdownSignal(int sig)
+{
+	unsigned char byte = (unsigned char)sig;
+	ssize_t ignored = write(shutdownPipe[1], &byte, 1);
+	(void)ignored;
+}
+
+OTSYS_THREAD_RETURN shutdownSignalThread(void *dat)
+{
+	unsigned char sig = 0;
+	while (read(shutdownPipe[0], &sig, 1) != 1)
+	{
+		if (errno != EINTR)
+			return NULL;
+	}
+	std::cout << ":: received signal " << (int)sig << ", saving and shutting down..." << std::endl;
+	if (!serverRunning)
+		exit(0);
+#ifdef TLM_SERVER_SAVE
+	g_game.saveAndExit(0);
+#else
+	exit(0);
+#endif
+	return NULL;
+}
+
 OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 {
 #if defined __EXCEPTION_TRACER__
@@ -198,6 +226,7 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 	srand((unsigned)time(NULL));
 
 	SOCKET s = *(SOCKET*)dat;
+	delete (SOCKET*)dat;
 
 	NetworkMessage msg;
 	if (msg.ReadFromSocket(s))
@@ -217,7 +246,7 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 			socklen_t salen = sizeof(sockaddr_in);
 			if (getpeername(s, (sockaddr*)&sain, &salen) == 0)
 			{
-				unsigned long clientip = *(unsigned long*)&sain.sin_addr;
+				unsigned long clientip = sain.sin_addr.s_addr;
 				for (unsigned int i = 0; i < serverIPs.size(); i++)
 					if ((serverIPs[i].first & serverIPs[i].second) == (clientip & serverIPs[i].second))
 					{
@@ -449,10 +478,7 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 #endif
 
 
-#if defined WIN32 || defined WINDOWS
-#else
   return 0;
-#endif
 }
 
 
@@ -484,7 +510,7 @@ int main(int argc, char *argv[])
 	}
 #endif
 
-	std::cout << ":: YurOTS 0.9.4f" << std::endl;
+	std::cout << ":: YurOTS " YUR_VERSION << std::endl;
 	std::cout << ":: ~~~~~~~~~~~~~" << std::endl;
 	//std::cout << ":: OTServ Development-Version 0.5.0 - CVS Preview" << std::endl;
 	//std::cout << ":: OTServ Version 0.4.1" << std::endl;
@@ -500,13 +526,22 @@ int main(int argc, char *argv[])
 #endif
 
 	// ignore sigpipe...
-#if defined __WINDOWS__ || defined WIN32
-		//nothing yet
-#else
 	struct sigaction sigh;
 	sigh.sa_handler = SIG_IGN;
 	sigaction(SIGPIPE, &sigh, NULL);
-#endif
+
+	// SIGTERM/SIGINT (docker stop, Ctrl+C): the handler only wakes a thread
+	// that saves and exits (threads already run before main, so no signal masks)
+	if (pipe(shutdownPipe) == 0)
+	{
+		struct sigaction shutdownAction;
+		memset(&shutdownAction, 0, sizeof(shutdownAction));
+		shutdownAction.sa_handler = onShutdownSignal;
+		sigemptyset(&shutdownAction.sa_mask);
+		sigaction(SIGTERM, &shutdownAction, NULL);
+		sigaction(SIGINT, &shutdownAction, NULL);
+		OTSYS_CREATE_THREAD(shutdownSignalThread, NULL);
+	}
 
 //	LOG_MESSAGE("main", EVENT, 1, "Starting server");
 
@@ -518,14 +553,12 @@ int main(int argc, char *argv[])
 
 	// read global config
 	std::cout << ":: Loading lua script config.lua... ";
+	std::string configpath = "config.lua";
 #ifdef _HOMEDIR_CONF_
-	std::string configpath;
-	configpath = getenv("HOME");
-	configpath += "/.otserv/config.lua";
-	if (!g_config.OpenFile(configpath.c_str()))
-#else
-	if (!g_config.OpenFile("config.lua"))
+	if (!std::ifstream(configpath).good() && getenv("HOME"))
+		configpath = std::string(getenv("HOME")) + "/.otserv/config.lua";
 #endif
+	if (!g_config.OpenFile(configpath.c_str()))
 	{
 		ErrorMessage("Unable to load config.lua!");
 		return -1;
@@ -575,6 +608,32 @@ int main(int argc, char *argv[])
 		return -1;
 	}
 	std::cout << "[done]" << std::endl;
+
+#ifdef __USE_MYSQL__
+	if (argc > 1 && std::string(argv[1]) == "--import-xml")
+	{
+		std::cout << ":: Importing XML accounts and players into the database..." << std::endl;
+		bool imported = importXmlToSql();
+		// the game's scheduler thread is already running: returning from main would run the
+		// static destructors (g_game included) under it and crash, so leave without them
+		std::cout.flush();
+		std::_Exit(imported ? 0 : 1);
+	}
+
+	if (g_config.getGlobalString("sourcedata") == "SQL")
+	{
+		std::cout << ":: Connecting to the database...    ";
+		if (!Database::instance().connect())
+		{
+			ErrorMessage("Could not connect to the database!");
+			return -1;
+		}
+		std::cout << "[done]" << std::endl;
+	}
+#endif
+	// create the account/player backends before any connection thread uses them
+	IOAccount::instance();
+	IOPlayer::instance();
 
 
 #ifdef YUR_GUILD_SYSTEM
@@ -655,13 +714,6 @@ int main(int argc, char *argv[])
 		SpawnManager::instance()->loadSpawnsXML(g_game.getSpawnFile());
 		SpawnManager::instance()->startup();
 		break;
-	#ifdef ENABLESQLMAPSUPPORT
-	case SPAWN_SQL:
-		SpawnManager::initialize(&g_game);
-		SpawnManager::instance()->loadSpawnsSQL(g_config.getGlobalString("map"));
-		SpawnManager::instance()->startup();
-		break;
-	#endif
 	}
 
 #ifdef YUR_CVS_MODS
@@ -712,31 +764,13 @@ int main(int argc, char *argv[])
 
 #ifdef TLM_SERVER_SAVE
 	if (g_config.getGlobalNumber("autosave") > 0)
-		g_game.addEvent(makeTask(g_config.getGlobalNumber("autosave")*60000, std::mem_fun(&Game::autoServerSave)));
+		g_game.addEvent(makeTask(g_config.getGlobalNumber("autosave")*60000, std::mem_fn(&Game::autoServerSave)));
 	else
 		std::cout << ":: Auto server save disabled!" << std::endl;
 #endif //TLM_SERVER_SAVE
 
 
   	// Call to WSA Startup on Windows Systems...
-#ifdef WIN32
-	WORD wVersionRequested;
-	WSADATA wsaData;
-	wVersionRequested = MAKEWORD( 1, 1 );
-
-	if (WSAStartup(wVersionRequested, &wsaData) != 0)
-	{
-		ErrorMessage("Winsock startup failed!!");
-		return -1;
-	}
-
-	if ((LOBYTE(wsaData.wVersion) != 1) || (HIBYTE(wsaData.wVersion) != 1))
-	{
-		WSACleanup( );
-		ErrorMessage("No Winsock 1.1 found!");
-		return -1;
-	}
-#endif
 
 #ifdef YUR_CVS_MODS
 	std::string localip = "127.0.0.1";
@@ -774,7 +808,9 @@ int main(int argc, char *argv[])
 				<< (unsigned int)(addr[0][2]) << "."
 				<< (unsigned int)(addr[0][3]) << "  ";
 
-			IpNetMask.first  = *(unsigned long*)(*addr);
+			uint32_t hostip;
+			memcpy(&hostip, *addr, sizeof(hostip));
+			IpNetMask.first  = hostip;
 			IpNetMask.second = 0x0000FFFF;
 			serverIPs.push_back(IpNetMask);
 
@@ -805,10 +841,16 @@ int main(int argc, char *argv[])
 		std::cout << "WARNING: Change your IP in config.lua!\n" << std::endl;
 #endif //YUR_CVS_MODS
 
+	// localips = "no": always hand out the global IP (needed behind NAT/Docker,
+	// where clients appear to come from the local network)
+	if (g_config.getGlobalString("localips", "yes") == "no")
+		serverIPs.clear();
+
 	IpNetMask.first  = inet_addr(ip.c_str());
 	IpNetMask.second = 0;
 	serverIPs.push_back(IpNetMask);
 	std::cout << ":: Starting Server... ";
+	serverRunning = true;
 
 	Status* status = Status::instance();
 	status->playersmax = g_config.getGlobalNumber("maxplayers");
@@ -829,36 +871,25 @@ int main(int argc, char *argv[])
 		SOCKET listen_socket = socket(AF_INET, SOCK_STREAM, 0);
 
 		if(listen_socket <= 0){
-#ifdef WIN32
-	    		WSACleanup();
-#endif
 			ErrorMessage("Unable to create server socket (1)!");
 			return -1;
   		} // if (listen_socket <= 0)
 
-#ifndef WIN32
 		int yes = 1;
 		// lose the pesky "Address already in use" error message
 		if(setsockopt(listen_socket, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof (int)) == -1){
 			ErrorMessage("Unable to set socket options!");
 			return -1;
 		}
-#endif
 
 		// bind socket on port
 		if(bind(listen_socket, (struct sockaddr*)&local_adress, sizeof(struct sockaddr_in)) < 0){
-#ifdef WIN32
-	    		WSACleanup();
-#endif
 			ErrorMessage("Unable to create server socket (2)!");
 			return -1;
   		} // if (bind(...))
 
 		// now we start listen on the new socket
 		if(listen(listen_socket, 10) == SOCKET_ERROR){
-#ifdef WIN32
-    			WSACleanup();
-#endif
     			ErrorMessage("Listen on server socket not possible!");
 			return -1;
 		} // if (listen(*listen_socket, 10) == -1)
@@ -876,11 +907,7 @@ int main(int argc, char *argv[])
 
 			int reads = select(1, &listen_set, NULL, NULL, &tv);
 			int errnum;
-#ifdef WIN32
-			errnum = WSAGetLastError();
-#else
 			errnum = errno;
-#endif
 			if(reads == SOCKET_ERROR){
 				break;
 			}
@@ -891,7 +918,7 @@ int main(int argc, char *argv[])
 
 			SOCKET s = accept(listen_socket, NULL, NULL); // accept a new connection
 			if(s > 0){
-				OTSYS_CREATE_THREAD(ConnectionHandler, (void*)&s);
+				OTSYS_CREATE_THREAD(ConnectionHandler, new SOCKET(s));
 			}
 			else{
 					accept_errors++;
@@ -900,9 +927,6 @@ int main(int argc, char *argv[])
 		closesocket(listen_socket);
 		listen_errors++;
   	}
-#ifdef WIN32
-  	WSACleanup();
-#endif
 
 #if defined __EXCEPTION_TRACER__
   	mainExceptionHandler.RemoveHandler();

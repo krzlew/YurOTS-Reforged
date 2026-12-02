@@ -32,8 +32,7 @@
 #include <fstream>
 #endif
 
-#include <boost/config.hpp>
-#include <boost/bind.hpp>
+#include <functional>
 
 using namespace std;
 
@@ -675,7 +674,7 @@ Game::Game()
 	OTSYS_CREATE_THREAD(monitorThread, this);
 #endif
 
-	addEvent(makeTask(DECAY_INTERVAL, boost::bind(&Game::checkDecay,this,DECAY_INTERVAL)));
+	addEvent(makeTask(DECAY_INTERVAL, std::bind(&Game::checkDecay,this,DECAY_INTERVAL)));
 
 #ifdef CVS_DAY_CYCLE
 	int daycycle = 3600;
@@ -683,7 +682,7 @@ Game::Game()
 	light_hour = 0;
 	lightlevel = LIGHT_LEVEL_NIGHT;
 	light_state = LIGHT_STATE_NIGHT;
-	addEvent(makeTask(10000, boost::bind(&Game::checkLight, this, 10000)));
+	addEvent(makeTask(10000, std::bind(&Game::checkLight, this, 10000)));
 #endif //CVS_DAY_CYCLE
 }
 
@@ -1023,13 +1022,13 @@ bool Game::placeCreature(Position &pos, Creature* c
 			}
 
 			if(p){
-				c->eventCheck = addEvent(makeTask(1000, std::bind2nd(std::mem_fun(&Game::checkCreature), c->getID())));
+				c->eventCheck = addEvent(makeTask(1000, std::bind(&Game::checkCreature, std::placeholders::_1, c->getID())));
 			}
 			else{
-				c->eventCheck = addEvent(makeTask(500, std::bind2nd(std::mem_fun(&Game::checkCreature), c->getID())));
+				c->eventCheck = addEvent(makeTask(500, std::bind(&Game::checkCreature, std::placeholders::_1, c->getID())));
 			}
 
-			//c->eventCheckAttacking = addEvent(makeTask(2000, std::bind2nd(std::mem_fun(&Game::checkCreatureAttacking), c->getID())));
+			//c->eventCheckAttacking = addEvent(makeTask(2000, std::bind(&Game::checkCreatureAttacking, std::placeholders::_1, c->getID())));
 		}
 	}
 	else {
@@ -3773,7 +3772,7 @@ void Game::checkPlayerWalk(unsigned long id)
 		std::cout << "checkPlayerWalk - " << ticks << std::endl;
 #endif
 */
-		player->eventAutoWalk = addEvent(makeTask(ticks, std::bind2nd(std::mem_fun(&Game::checkPlayerWalk), id)));
+		player->eventAutoWalk = addEvent(makeTask(ticks, std::bind(&Game::checkPlayerWalk, std::placeholders::_1, id)));
 	}
 	else
 		player->eventAutoWalk = 0;
@@ -3791,7 +3790,7 @@ void Game::checkCreature(unsigned long id)
 		int oldThinkTicks = creature->onThink(thinkTicks);
 
 		if(thinkTicks > 0) {
-			creature->eventCheck = addEvent(makeTask(thinkTicks, std::bind2nd(std::mem_fun(&Game::checkCreature), id)));
+			creature->eventCheck = addEvent(makeTask(thinkTicks, std::bind(&Game::checkCreature, std::placeholders::_1, id)));
 		}
 		else
 			creature->eventCheck = 0;
@@ -3940,7 +3939,7 @@ void Game::changeOutfit(unsigned long id, int looktype){
 
 void Game::changeOutfitAfter(unsigned long id, int looktype, long time)
 {
-	addEvent(makeTask(time, boost::bind(&Game::changeOutfit, this,id, looktype)));
+	addEvent(makeTask(time, std::bind(&Game::changeOutfit, this,id, looktype)));
 }
 
 void Game::changeSpeed(unsigned long id, unsigned short speed)
@@ -4040,7 +4039,7 @@ void Game::checkCreatureAttacking(unsigned long id)
 						}
 					}
 
-					creature->eventCheckAttacking = addEvent(makeTask(2000, std::bind2nd(std::mem_fun(&Game::checkCreatureAttacking), id)));
+					creature->eventCheckAttacking = addEvent(makeTask(2000, std::bind(&Game::checkCreatureAttacking, std::placeholders::_1, id)));
 				}
 			}
 		}
@@ -4054,7 +4053,7 @@ void Game::checkDecay(int t)
 {
 	OTSYS_THREAD_LOCK_CLASS lockClass(gameLock, "Game::checkDecay()");
 
-	addEvent(makeTask(DECAY_INTERVAL, boost::bind(&Game::checkDecay,this,DECAY_INTERVAL)));
+	addEvent(makeTask(DECAY_INTERVAL, std::bind(&Game::checkDecay,this,DECAY_INTERVAL)));
 
 	list<decayBlock*>::iterator it;
 	for(it = decayVector.begin();it != decayVector.end();){
@@ -4156,7 +4155,7 @@ void Game::checkSpawns(int t)
 	OTSYS_THREAD_LOCK_CLASS lockClass(gameLock, "Game::checkSpawns()");
 
 	SpawnManager::instance()->checkSpawns(t);
-	this->addEvent(makeTask(t, std::bind2nd(std::mem_fun(&Game::checkSpawns), t)));
+	this->addEvent(makeTask(t, std::bind(&Game::checkSpawns, std::placeholders::_1, t)));
 }
 
 void Game::CreateDamageUpdate(Creature* creature, Creature* attackCreature, int damage)
@@ -4282,7 +4281,7 @@ void Game::playerAutoWalk(Player* player, std::list<Direction>& path)
 #endif
 */
 
-	player->eventAutoWalk = addEvent(makeTask(ticks, std::bind2nd(std::mem_fun(&Game::checkPlayerWalk), player->getID())));
+	player->eventAutoWalk = addEvent(makeTask(ticks, std::bind(&Game::checkPlayerWalk, std::placeholders::_1, player->getID())));
 
 	// then we schedule the movement...
   // the interval seems to depend on the speed of the char?
@@ -4317,7 +4316,8 @@ bool Game::playerUseItemEx(Player *player, const Position& posFrom,const unsigne
 				{
 					bool success = sit->second->getSpellScript()->castSpell(player, posTo, var);
 					ret = success;
-					if(success) {
+					// a Desintegrate rune can remove itself from the tile it was used on
+					if(success && !item->isRemoved) {
 						autoCloseTrade(item);
 						item->setItemCharge(std::max((int)item->getItemCharge() - 1, 0) );
 						if(item->getItemCharge() == 0) {
@@ -4325,6 +4325,8 @@ bool Game::playerUseItemEx(Player *player, const Position& posFrom,const unsigne
 								FreeThing(item);
 							}
 						}
+						else // the 7.6 client shows rune charges, keep them current
+							sendUpdateThing(player, posFrom, item, stack_from);
 					}
 				}
 				else
@@ -4385,7 +4387,7 @@ bool Game::playerUseBattleWindow(Player *player, Position &posFrom, unsigned cha
 				{
 					bool success = sit->second->getSpellScript()->castSpell(player, creature->pos, var);
 					ret = success;
-					if(success){
+					if(success && !item->isRemoved){
 						autoCloseTrade(item);
 						item->setItemCharge(std::max((int)item->getItemCharge() - 1, 0) );
 						if(item->getItemCharge() == 0){
@@ -4393,6 +4395,8 @@ bool Game::playerUseBattleWindow(Player *player, Position &posFrom, unsigned cha
 								FreeThing(item);
 							}
 						}
+						else // the 7.6 client shows rune charges, keep them current
+							sendUpdateThing(player, posFrom, item, stackpos);
 					}
 				}
 				else
@@ -4730,7 +4734,7 @@ void Game::playerSetAttackedCreature(Player* player, unsigned long creatureid)
 	else if(attackedCreature) {
 		player->setAttackedCreature(attackedCreature);
 		stopEvent(player->eventCheckAttacking);
-		player->eventCheckAttacking = addEvent(makeTask(2000, std::bind2nd(std::mem_fun(&Game::checkCreatureAttacking), player->getID())));
+		player->eventCheckAttacking = addEvent(makeTask(2000, std::bind(&Game::checkCreatureAttacking, std::placeholders::_1, player->getID())));
 	}
 
 }
@@ -5335,11 +5339,25 @@ void Game::serverSave()
 	std::cout << "ok (" << timer() << "s)" << std::endl;
 }
 
+void Game::saveAndExit(int exitCode)
+{
+	OTSYS_THREAD_LOCK_CLASS lockClass(gameLock, "Game::saveAndExit()");
+	setGameState(GAME_STATE_CLOSED);
+	while (!Player::listPlayer.list.empty())
+		Player::listPlayer.list.begin()->second->kickPlayer();
+
+	serverSave();
+	std::cout << ":: shutdown..." << std::endl;
+	//setGameState(GAME_STATE_SHUTDOWN);
+	OTSYS_SLEEP(1000);
+	exit(exitCode);
+}
+
 void Game::autoServerSave()
 {
 	OTSYS_THREAD_LOCK_CLASS lockClass(gameLock, "Game::autoServerSave()");
 	serverSave();
-	addEvent(makeTask(g_config.getGlobalNumber("autosave", 1)*60000, std::mem_fun(&Game::autoServerSave)));
+	addEvent(makeTask(g_config.getGlobalNumber("autosave", 1)*60000, std::mem_fn(&Game::autoServerSave)));
 }
 #endif //TLM_SERVER_SAVE
 
@@ -5373,28 +5391,7 @@ void Game::vipLogout(std::string vipname)
 bool Game::isPlayer(std::string name)
 {
 	OTSYS_THREAD_LOCK_CLASS lockClass(gameLock, "Game::isPlayer()");
-	extern xmlMutexPtr xmlmutex;
-
-	std::string datadir = g_config.getGlobalString("datadir");
-	std::string filenamecheck = datadir + "players/" + name + ".xml";
-	std::transform(filenamecheck.begin(),filenamecheck.end(), filenamecheck.begin(), (int(*)(int))tolower);
-
-	xmlDocPtr doc;
-	xmlMutexLock(xmlmutex);
-	doc = xmlParseFile(filenamecheck.c_str());
-
-	if (doc)
-	{
-		xmlMutexUnlock(xmlmutex);
-		xmlFreeDoc(doc);
-		return true;
-	}
-	else
-	{
-		xmlMutexUnlock(xmlmutex);
-		xmlFreeDoc(doc);
-		return false;
-	}
+	return IOPlayer::instance()->playerExists(name);
 }
 #endif //ELEM_VIP_LIST
 
@@ -5996,15 +5993,7 @@ void Game::checkShutdown(int minutes)
 	OTSYS_THREAD_LOCK_CLASS lockClass(gameLock, "Game::checkShutdown()");
 	if (minutes == 0)
 	{
-		setGameState(GAME_STATE_CLOSED);
-		while (!Player::listPlayer.list.empty())
-			Player::listPlayer.list.begin()->second->kickPlayer();
-
-		serverSave();
-		std::cout << ":: shutdown..." << std::endl;
-		//setGameState(GAME_STATE_SHUTDOWN);
-		OTSYS_SLEEP(1000);
-		exit(1);
+		saveAndExit(1);
 	}
 	else
 	{
@@ -6018,7 +6007,7 @@ void Game::checkShutdown(int minutes)
 			++it;
 		}
 
-		addEvent(makeTask(60000, boost::bind(&Game::checkShutdown, this, minutes - 1)));
+		addEvent(makeTask(60000, std::bind(&Game::checkShutdown, this, minutes - 1)));
 	}
 }
 #endif //YUR_SHUTDOWN
@@ -6063,7 +6052,7 @@ void Game::creatureChangeLight(Player* player, int time, unsigned char lightleve
 void Game::checkLight(int t)
 {
 	OTSYS_THREAD_LOCK_CLASS lockClass(gameLock, "Game::checkLight()");
-	addEvent(makeTask(10000, boost::bind(&Game::checkLight, this, 10000)));
+	addEvent(makeTask(10000, std::bind(&Game::checkLight, this, 10000)));
 
 	light_hour = light_hour + light_hour_delta;
 	if(light_hour > 1440)
@@ -6326,3 +6315,263 @@ void Game::useWand(Creature *creature, Creature *attackedCreature, int wandid)
 	}
 }
 #endif //JD_WANDS
+
+//////////////////////////////////////////////////////////////////////
+// Rune spell helpers (Antidote, Paralyze, Chameleon, Destroy Field,
+// Desintegrate, Animate Dead, Convince Creature)
+
+// tile-targeted runes (no creature needed): same checks creatureThrowRune does, plus screen range
+bool Game::checkRuneTarget(Creature* caster, const Position& pos)
+{
+	if(caster->pos.z != pos.z) {
+		caster->sendCancel("You need to be on the same floor.");
+		return false;
+	}
+	if(std::abs(caster->pos.x - pos.x) > 7 || std::abs(caster->pos.y - pos.y) > 5) {
+		caster->sendCancel("Too far away.");
+		return false;
+	}
+	if(map->canThrowObjectTo(caster->pos, pos, BLOCK_PROJECTILE) != RET_NOERROR) {
+		caster->sendCancel("You cannot throw there.");
+		return false;
+	}
+	return true;
+}
+
+void Game::broadcastMagicEffect(const Position& pos, unsigned char type)
+{
+	SpectatorVec list;
+	getSpectators(Range(pos, true), list);
+	for(SpectatorVec::iterator it = list.begin(); it != list.end(); ++it) {
+		if(Player* spectator = dynamic_cast<Player*>(*it))
+			spectator->sendMagicEffect(pos, type);
+	}
+}
+
+Creature* Game::getTopCreatureAt(const Position& pos)
+{
+	Tile* tile = getTile(pos);
+	return tile ? tile->getTopCreature() : NULL;
+}
+
+Item* Game::getTopItemAt(const Position& pos)
+{
+	Tile* tile = getTile(pos);
+	if(!tile)
+		return NULL;
+	if(Item* item = tile->getTopDownItem())
+		return item;
+	return tile->getTopTopItem();
+}
+
+bool Game::curePoison(Creature* creature)
+{
+	if(!creature)
+		return false;
+
+	Conditions& conditions = creature->getConditions();
+	Conditions::iterator it = conditions.find(ATTACK_POISON);
+	if(it != conditions.end())
+		it->second.clear();
+
+	if(Player* player = dynamic_cast<Player*>(creature))
+		player->sendIcons();
+	return true;
+}
+
+bool Game::paralyze(Creature* creature, long ms)
+{
+	if(!creature || (creature->getImmunities() & ATTACK_PARALYZE))
+		return false;
+
+	int slowSpeed = std::max(20, creature->getNormalSpeed() / 5);
+	// hasteTicks blocks other speed changes until the paralysis ends
+	creature->hasteTicks = 0;
+	changeSpeed(creature->getID(), slowSpeed);
+	creature->hasteTicks = ms;
+	addEvent(makeTask(ms, std::bind(&Game::endParalyze, this, creature->getID())));
+
+	if(Player* player = dynamic_cast<Player*>(creature))
+		player->sendIcons();
+	return true;
+}
+
+void Game::endParalyze(unsigned long id)
+{
+	OTSYS_THREAD_LOCK_CLASS lockClass(gameLock, "Game::endParalyze()");
+
+	Creature* creature = getCreatureByID(id);
+	if(!creature)
+		return;
+
+	creature->hasteTicks = 0;
+	changeSpeed(id, creature->getNormalSpeed());
+	if(Player* player = dynamic_cast<Player*>(creature))
+		player->sendIcons();
+}
+
+// removes the items on a tile that match the filter; returns how many were removed
+static int removeTileItems(Game* game, Tile* tile, const Position& pos, bool (*match)(const Item*))
+{
+	std::vector<Item*> items;
+	for(ItemVector::iterator it = tile->topItems.begin(); it != tile->topItems.end(); ++it)
+		if(match(*it))
+			items.push_back(*it);
+	for(ItemVector::iterator it = tile->downItems.begin(); it != tile->downItems.end(); ++it)
+		if(match(*it))
+			items.push_back(*it);
+
+	int removed = 0;
+	for(size_t i = 0; i < items.size(); ++i) {
+		game->autoCloseTrade(items[i]);
+		if(game->removeThing(NULL, pos, items[i])) {
+			game->FreeThing(items[i]);
+			++removed;
+		}
+	}
+	return removed;
+}
+
+// fields made by runes (fire, poison, energy, magic wall) are MagicEffectItems;
+// items.otb has no item in the magic field group
+static bool isField(const Item* item)
+{
+	return dynamic_cast<const MagicEffectItem*>(item) != NULL;
+}
+
+static bool isLooseItem(const Item* item)
+{
+	return !item->isNotMoveable() && !isField(item);
+}
+
+bool Game::destroyFields(Player* player, const Position& pos)
+{
+	if(!player || !checkRuneTarget(player, pos))
+		return false;
+
+	Tile* tile = getTile(pos);
+	if(!tile || removeTileItems(this, tile, pos, isField) == 0) {
+		player->sendCancel("There is no field.");
+		return false;
+	}
+	broadcastMagicEffect(pos, NM_ME_PUFF);
+	return true;
+}
+
+bool Game::desintegrate(Player* player, const Position& pos)
+{
+	if(!player || !checkRuneTarget(player, pos))
+		return false;
+
+	Tile* tile = getTile(pos);
+	if(!tile || tile->isPz() || tile->isHouse()) {
+		player->sendCancel("You cannot use this rune here.");
+		return false;
+	}
+	if(removeTileItems(this, tile, pos, isLooseItem) == 0) {
+		player->sendCancel("There is nothing to desintegrate.");
+		return false;
+	}
+	broadcastMagicEffect(pos, NM_ME_PUFF);
+	return true;
+}
+
+#ifdef TR_SUMMONS
+// a corpse is a container that decays; bags and backpacks don't
+static bool isCorpse(const Item* item)
+{
+	const ItemType& it = Item::items[item->getID()];
+	return it.isContainer() && it.decayTo != 0;
+}
+
+bool Game::animateDead(Player* player, const Position& pos)
+{
+	if(!checkRuneTarget(player, pos))
+		return false;
+
+	Tile* tile = getTile(pos);
+	Item* corpse = NULL;
+	if(tile) {
+		for(ItemVector::iterator it = tile->downItems.begin(); it != tile->downItems.end(); ++it) {
+			if(isCorpse(*it)) {
+				corpse = *it;
+				break;
+			}
+		}
+	}
+
+	if(!corpse) {
+		player->sendCancel("You can only use this rune on a corpse.");
+		return false;
+	}
+	if(tile->isPz()
+#ifdef YUR_PVP_ARENA
+		|| tile->isPvpArena()
+#endif //YUR_PVP_ARENA
+		) {
+		player->sendCancel("You cannot animate the dead here.");
+		return false;
+	}
+	if(player->getSummonCount() >= g_config.MAX_SUMMONS) {
+		player->sendCancel("You cannot have more summons.");
+		return false;
+	}
+
+	Monster* skeleton = Monster::createMonster("Skeleton", this);
+	if(!skeleton)
+		return false;
+
+	autoCloseTrade(corpse);
+	// keep the loot: move it out of the corpse onto the tile
+	if(Container* container = dynamic_cast<Container*>(corpse)) {
+		std::vector<Item*> loot(container->getItems(), container->getEnd());
+		for(size_t i = 0; i < loot.size(); ++i) {
+			if(container->removeItem(loot[i]))
+				addThing(NULL, pos, loot[i]);
+		}
+	}
+	if(removeThing(NULL, pos, corpse))
+		FreeThing(corpse);
+
+	Position summonPos = pos;
+	if(!placeCreature(summonPos, skeleton)) {
+		delete skeleton;
+		player->sendCancel("Not enough room.");
+		return false;
+	}
+	player->addSummon(skeleton);
+	broadcastMagicEffect(pos, NM_ME_MORT_AREA);
+	return true;
+}
+
+bool Game::convinceCreature(Player* player, Creature* creature)
+{
+	Monster* monster = dynamic_cast<Monster*>(creature);
+	if(!monster || monster->getMaster()) {
+		player->sendCancel("You cannot convince this creature.");
+		return false;
+	}
+
+	int reqMana = Summons::getRequiredMana(monster->getName());
+	if(reqMana < 0) {
+		player->sendCancel("You cannot convince this creature.");
+		return false;
+	}
+	if(player->getSummonCount() >= g_config.MAX_SUMMONS) {
+		player->sendCancel("You cannot have more summons.");
+		return false;
+	}
+	if(player->access < g_config.ACCESS_PROTECT && player->getMana() < reqMana) {
+		player->sendCancel("Not enough mana.");
+		return false;
+	}
+
+	if(player->access < g_config.ACCESS_PROTECT) {
+		player->mana -= reqMana;
+		player->addManaSpent(reqMana);
+		player->sendStats();
+	}
+	player->addSummon(monster);
+	return true;
+}
+#endif //TR_SUMMONS

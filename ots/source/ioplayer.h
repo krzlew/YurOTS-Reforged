@@ -32,7 +32,7 @@ class IOPlayer {
 	static IOPlayer* instance();
 	/** Get a textual description of what source is used
 	  * \returns Name of the source*/
-	virtual char* getSourceDescription(){return "Player source: NULL";};
+	virtual const char* getSourceDescription(){return "Player source: NULL";};
 	/** Load a player
 	  * \returns Wheter the player was successfully loaded
 	  * \param player Player structure to load to
@@ -47,6 +47,7 @@ class IOPlayer {
 	
 	virtual bool getGuidByName(unsigned long &guid, unsigned long &alvl, std::string &name);
 	virtual bool getNameByGuid(unsigned long guid, std::string &name);
+	virtual bool playerExists(const std::string& name);
 	
   protected:
 	IOPlayer(){};

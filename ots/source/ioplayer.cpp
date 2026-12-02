@@ -65,3 +65,8 @@ bool IOPlayer::getNameByGuid(unsigned long guid, std::string &name)
 {
 	return false;
 }
+
+bool IOPlayer::playerExists(const std::string& name)
+{
+	return false;
+}

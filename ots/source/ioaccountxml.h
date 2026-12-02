@@ -35,7 +35,7 @@ class IOAccountXML : protected IOAccount {
   public:
 	/** Get a textual description of what source is used
 	  * \returns Name of the source*/
-	virtual char* getSourceDescription(){return "XML";};
+	virtual const char* getSourceDescription(){return "XML";};
 	virtual Account loadAccount(unsigned long accno);
 
 #ifdef YUR_BUILTIN_AAC
@@ -43,6 +43,7 @@ class IOAccountXML : protected IOAccount {
 #endif //YUR_BUILTIN_AAC
 
 	virtual bool getPassword(unsigned long accno, const std::string &name, std::string &password);
+	virtual bool accountExists(unsigned long accno);
 	IOAccountXML();
 	virtual ~IOAccountXML(){};
 };

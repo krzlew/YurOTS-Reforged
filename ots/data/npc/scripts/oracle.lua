@@ -29,7 +29,7 @@ end
 
 function onCreatureTurn(creature)
 
-end
+end
 function msgcontains(txt, str)
   	return (string.find(txt, str) and not string.find(txt, '(%w+)' .. str) and not string.find(txt, str .. '(%w+)'))
 end
@@ -49,8 +49,8 @@ function onCreatureSay(cid, type, msg)
  		selfSay('Good bye, ' .. cname .. '!')
  		talk_state = 0
  		focus = 0
- 		talk_start = 0
-  	elseif focus == cid then		talk_start = os.clock()
+ 		talk_start = 0
+  	elseif focus == cid then		talk_start = os.clock()
   		if talk_state == 0 then			if msgcontains(msg, 'yes') then		-- wanna go to mainland
   				level = getPlayerLevel(cname)
 

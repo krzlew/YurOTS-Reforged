@@ -25,7 +25,7 @@ end
 
 function onCreatureTurn(creature)
 
-end
+end
 
 function msgcontains(txt, str)
   	return (string.find(txt, str) and not string.find(txt, '(%w+)' .. str) and not string.find(txt, str .. '(%w+)'))
@@ -44,7 +44,7 @@ function onCreatureSay(cid, type, msg)
  			selfSay('Sorry, I sell spells for sorcerers.')
  		end
 	elseif string.find(msg, '(%a*)hi(%a*)') and (focus ~= cid) and getDistanceToCreature(cid) < 4 then
-  		selfSay('Sorry, ' .. creatureGetName(cid) .. '! I talk to you in a minute.')
+  		selfSay('Sorry, ' .. creatureGetName(cid) .. '! I talk to you in a minute.')
   	elseif focus == cid then		talk_start = os.clock()		if msgcontains(msg, 'light healing') then
   			learnSpell(cid,'exura',170)		elseif msgcontains(msg, 'force strike') then
   			learnSpell(cid,'exori mort',600)

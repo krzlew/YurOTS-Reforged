@@ -1,0 +1,54 @@
+# YurOTS Reforged: game server + MariaDB
+#   cp .env.example .env   (set OTS_IP and the passwords)
+#   docker compose up -d --build
+#   docker compose run --rm ots --import-xml   (once: copy data/ accounts and players into the database)
+
+name: yurots
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${OTS_SQL_DB:-yurots}
+      MARIADB_USER: ${OTS_SQL_USER:-yurots}
+      MARIADB_PASSWORD: ${OTS_SQL_PASS:?set OTS_SQL_PASS in .env}
+      MARIADB_ROOT_PASSWORD: ${OTS_SQL_ROOT_PASS:?set OTS_SQL_ROOT_PASS in .env}
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./ots/sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  ots:
+    build: ./ots
+    image: ${OTS_IMAGE:-yurots:latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # the character list hands out port 7171, so keep the host port the same
+      - "7171:7171"
+    environment:
+      OTS_IP: ${OTS_IP:?set OTS_IP in .env to the address players connect to}
+      OTS_LOCAL_IPS: "no"
+      OTS_WORLDNAME: ${OTS_WORLDNAME:-YurOTS}
+      OTS_SOURCEDATA: ${OTS_SOURCEDATA:-SQL}
+      OTS_SQL_HOST: db
+      OTS_SQL_PORT: "3306"
+      OTS_SQL_DB: ${OTS_SQL_DB:-yurots}
+      OTS_SQL_USER: ${OTS_SQL_USER:-yurots}
+      OTS_SQL_PASS: ${OTS_SQL_PASS}
+    volumes:
+      # houses, guilds and (in XML mode) accounts/players; game data stays in the image
+      - ots-state:/srv/ots/state
+    # on stop the server logs everyone out and saves before exiting
+    stop_grace_period: 30s
+
+volumes:
+  db-data:
+  ots-state:

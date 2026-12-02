@@ -576,7 +576,8 @@ bool Commands::getInfo(Creature* c, const std::string &cmd, const std::string &p
 			player->sendTextMessage(MSG_BLUE_TEXT,"You can not get info about this player.");
 			return true;
 		}
-		*(unsigned long*)&ip = paramPlayer->lastip;
+		uint32_t lastip = (uint32_t)paramPlayer->lastip;
+		memcpy(ip, &lastip, sizeof(ip));
 		info << "name:   " << paramPlayer->getName() << std::endl <<
 		        "access: " << paramPlayer->access << std::endl <<
 		        "level:  " << paramPlayer->getPlayerInfo(PLAYERINFO_LEVEL) << std::endl <<
@@ -758,13 +759,7 @@ bool Commands::report(Creature* c, const std::string &cmd, const std::string &pa
 		char buf[64];
 		time_t ticks = time(0);
 
-#ifdef USING_VISUAL_2005
-		tm now;
-		localtime_s(&now, &ticks);
-		strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M", &now);
-#else
 		strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M", localtime(&ticks));
-#endif //USING_VISUAL_2005
 		
 		std::ofstream out("report.log", std::ios::app);
 		out << '[' << buf << "] " << player->getName() << ": " << param << std::endl;

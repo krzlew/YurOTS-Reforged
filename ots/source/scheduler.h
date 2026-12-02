@@ -22,8 +22,6 @@
 #ifndef __OTSERV_SCHEDULER_H
 #define __OTSERV_SCHEDULER_H
 
-#include <boost/function.hpp>
-#include <boost/bind.hpp>
 #include <functional>
 #include "otsystem.h"
 
@@ -69,7 +67,7 @@ protected:
 
 class TSchedulerTask : public SchedulerTask {
 public:
-	TSchedulerTask(boost::function1<void, Game*> f) : _f(f) {
+	TSchedulerTask(std::function<void(Game*)> f) : _f(f) {
 	}
 
 	virtual void operator()(Game* arg) {
@@ -79,14 +77,14 @@ public:
 	virtual ~TSchedulerTask() { }
 
 protected:
-	boost::function1<void, Game*> _f;
+	std::function<void(Game*)> _f;
 };
 
-SchedulerTask* makeTask(boost::function1<void, Game*> f);
-SchedulerTask* makeTask(__int64 ticks, boost::function1<void, Game*> f);
+SchedulerTask* makeTask(std::function<void(Game*)> f);
+SchedulerTask* makeTask(__int64 ticks, std::function<void(Game*)> f);
 
 
-class lessSchedTask : public std::binary_function<SchedulerTask*, SchedulerTask*, bool> {
+class lessSchedTask {
 public:
 	bool operator()(SchedulerTask*& t1, SchedulerTask*& t2) {
 		return *t1 < *t2;

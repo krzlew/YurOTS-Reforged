@@ -22,9 +22,11 @@
 #define __OTSERV_FILELOADER_H__
 
 #include <string>
-#include "stdio.h"
+#include <cstdio>
+#include <cstring>
+#include <cstdint>
 
-typedef unsigned long NODE;
+typedef uint32_t NODE;
 
 #define NO_NODE 0
 
@@ -51,10 +53,10 @@ public:
 	virtual ~FileLoader();
 
 	bool openFile(const char* filename, bool write, bool caching = false);
-	const unsigned char* getProps(const NODE, unsigned long &size);
+	const unsigned char* getProps(const NODE, uint32_t &size);
 	bool getProps(const NODE, PropStream& props);
-	const NODE getChildNode(const NODE parent, unsigned long &type);
-	const NODE getNextNode(const NODE prev, unsigned long &type);
+	const NODE getChildNode(const NODE parent, uint32_t &type);
+	const NODE getNextNode(const NODE prev, uint32_t &type);
 
 	void startNode(unsigned char type);
 	void endNode();
@@ -72,11 +74,11 @@ protected:
 
 	inline bool readByte(int &value);
 	inline bool checks(const NODE node);
-	inline bool safeSeek(unsigned long pos);
-	inline bool safeTell(long &pos);
+	inline bool safeSeek(uint32_t pos);
+	inline bool safeTell(int32_t &pos);
 	//inline bool writeData(void* data, int size, bool unescape);
 public:
-	inline bool FileLoader::writeData(const void* data, int size, bool unescape){
+	inline bool writeData(const void* data, int size, bool unescape){
 		for(int i = 0; i < size; ++i) {
 			unsigned char c = *(((unsigned char*)data) + i);
 			if(unescape && (c == NODE_START || c == NODE_END || c == ESCAPE_CHAR)) {
@@ -99,23 +101,23 @@ public:
 protected:
 	FILE* m_file;
 	FILELOADER_ERRORS m_lastError;
-	unsigned long m_buffer_size;
+	uint32_t m_buffer_size;
 	unsigned char* m_buffer;
 
 	bool m_use_cache;
 	struct _cache{
-		unsigned long loaded;
-		unsigned long base;
-		unsigned long size;
+		uint32_t loaded;
+		uint32_t base;
+		uint32_t size;
 		unsigned char* data;
 	};
 	#define CACHE_BLOCKS 3
-	unsigned long m_cache_size;
+	uint32_t m_cache_size;
 	_cache m_cached_data[CACHE_BLOCKS];
-	long m_cache_index;
-	long m_cache_offset;
-	inline long getCacheBlock(unsigned long pos);
-	long loadCacheBlock(unsigned long pos);
+	int32_t m_cache_index;
+	int32_t m_cache_offset;
+	inline int32_t getCacheBlock(uint32_t pos);
+	int32_t loadCacheBlock(uint32_t pos);
 };
 
 
@@ -124,7 +126,7 @@ public:
 	PropStream(){end = NULL; p = NULL;}
 	~PropStream(){};
 
-	void init(char* a, unsigned long size){
+	void init(char* a, uint32_t size){
 		p = a;
 		end = a + size;
 	}
@@ -145,12 +147,12 @@ public:
 		if(size() < sizeof(T)){
 			return false;
 		}
-		ret = *((T*)p);
+		memcpy(&ret, p, sizeof(T));
 		p = p + sizeof(T);
 		return true;
 	}
 	
-	inline bool GET_ULONG(unsigned long &ret){
+	inline bool GET_ULONG(uint32_t &ret){
 		return GET_VALUE(ret);
 	}
 	
@@ -163,7 +165,6 @@ public:
 	}
 	
 	inline bool GET_STRING(std::string &ret){
-		char* str;
 		unsigned short str_len;
 		
 		if(!GET_USHORT(str_len)){
@@ -172,18 +173,14 @@ public:
 		if(size() < str_len){
 			return false;
 		}
-		str = new char[str_len+1];
-		memcpy(str, p, str_len);
-		str[str_len] = 0;
-		ret = str;
-		delete str;
+		ret.assign(p, str_len);
 		p = p + str_len;
 		return true;
 	}
 	
 	
 protected:
-	long size(){return long(end - p);};
+	int32_t size(){return int32_t(end - p);};
 	char* p;
 	char* end;
 };

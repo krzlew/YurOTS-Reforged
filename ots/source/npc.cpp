@@ -340,81 +340,48 @@ NpcScript::NpcScript(std::string scriptname, Npc* npc){
 	this->loaded = false;
 	if(scriptname == "")
 		return;
-	luaState = lua_open();
-	luaopen_loadlib(luaState);
-	luaopen_base(luaState);
-	luaopen_math(luaState);
-	luaopen_string(luaState);
-	luaopen_io(luaState);
+	luaState = newState();
 	
 	std::string datadir = g_config.getGlobalString("datadir");
-    lua_dofile(luaState, std::string(datadir + "npc/scripts/lib/npc.lua").c_str());
+    runFile(luaState, std::string(datadir + "npc/scripts/lib/npc.lua"));
 
-#ifdef USING_VISUAL_2005
-	FILE* in = NULL;
-	fopen_s(&in, scriptname.c_str(), "r");
-#else
 	FILE* in=fopen(scriptname.c_str(), "r");
-#endif //USING_VISUAL_2005
 
 	if(!in)
 		return;
 	else
 		fclose(in);
-	lua_dofile(luaState, scriptname.c_str());
+	if(!runFile(luaState, scriptname))
+		return;
 	this->loaded=true;
 	this->npc=npc;
-	this->setGlobalNumber("addressOfNpc", (int)npc);
+	this->setRegistryPointer("addressOfNpc", npc);
 	this->registerFunctions();
 }
 
 void NpcScript::onThink(){
-	lua_pushstring(luaState, "onThink");
-	lua_gettable(luaState, LUA_GLOBALSINDEX);
+	lua_getglobal(luaState, "onThink");
 	if(lua_pcall(luaState, 0, 0, 0)){
-		std::cerr << "NpcScript: onThink: lua error: " << lua_tostring(luaState, -1) << std::endl;
-		lua_pop(luaState,1);
-		std::cerr << "Backtrace: " << std::endl;
-		lua_Debug* d = NULL;
-		int i = 0;
-		while(lua_getstack(luaState, i++, d)){
-			std::cerr << "    " << d->name << " @ " << d->currentline << std::endl;
-		}
+		reportError(luaState, "npc onThink");
 	}
 }
 
 
 void NpcScript::onCreatureAppear(unsigned long cid){
 	if(npc->getID() != cid){
-		lua_pushstring(luaState, "onCreatureAppear");
-		lua_gettable(luaState, LUA_GLOBALSINDEX);
-		lua_pushnumber(luaState, cid);
+		lua_getglobal(luaState, "onCreatureAppear");
+		lua_pushinteger(luaState, cid);
 		if(lua_pcall(luaState, 1, 0, 0)){
-			std::cerr << "NpcScript: onCreatureAppear: lua error: " << lua_tostring(luaState, -1) << std::endl;
-			lua_pop(luaState,1);
-			std::cerr << "Backtrace: " << std::endl;
-			lua_Debug* d = NULL;
-			int i = 0;
-			while(lua_getstack(luaState, i++, d)){
-				std::cerr << "    " << d->name << " @ " << d->currentline << std::endl;
-			}
+			reportError(luaState, "npc onCreatureAppear");
 		}
 	}
 }
 
 void NpcScript::onCreatureDisappear(int cid){
-	lua_pushstring(luaState, "onCreatureDisappear");
-	lua_gettable(luaState, LUA_GLOBALSINDEX);
-	lua_pushnumber(luaState, cid);
+	lua_getglobal(luaState, "onCreatureDisappear");
+	lua_pushinteger(luaState, cid);
 	if(lua_pcall(luaState, 1, 0, 0)){
-		std::cerr << "NpcScript: onCreatureDisappear: lua error: " << lua_tostring(luaState, -1) << std::endl;
-		lua_pop(luaState,1);
-		std::cerr << "Backtrace: " << std::endl;
-		lua_Debug* d = NULL;
-		int i = 0;
-		while(lua_getstack(luaState, i++, d)){
-			std::cerr << "    " << d->name << " @ " << d->currentline << std::endl;
-		}
+		reportError(luaState, "npc onCreatureDisappear");
 	}
 }
 
@@ -424,20 +391,12 @@ void NpcScript::onCreatureSay(int cid, SpeakClasses type, const std::string &tex
 		return;
 
 	//now we need to call the function
-	lua_pushstring(luaState, "onCreatureSay");
-	lua_gettable(luaState, LUA_GLOBALSINDEX);
-	lua_pushnumber(luaState, cid);
-	lua_pushnumber(luaState, type);
+	lua_getglobal(luaState, "onCreatureSay");
+	lua_pushinteger(luaState, cid);
+	lua_pushinteger(luaState, type);
 	lua_pushstring(luaState, text.c_str());
 	if(lua_pcall(luaState, 3, 0, 0)){
-		std::cerr << "NpcScript: onCreatureSay: lua error: " << lua_tostring(luaState, -1) << std::endl;
-		lua_pop(luaState,1);
-		std::cerr << "Backtrace: " << std::endl;
-		lua_Debug* d = NULL;
-		int i = 0;
-		while(lua_getstack(luaState, i++, d)){
-			std::cerr << "    " << d->name << " @ " << d->currentline << std::endl;
-		}
+		reportError(luaState, "npc onCreatureSay");
 	}
 }
 
@@ -496,10 +455,7 @@ int NpcScript::registerFunctions()
 }
 
 Npc* NpcScript::getNpc(lua_State *L){
-	lua_getglobal(L, "addressOfNpc");
-	int val = (int)lua_tonumber(L, -1);
-	lua_pop(L,1);
-	Npc* mynpc = (Npc*)val;
+	Npc* mynpc = (Npc*)getRegistryPointer(L, "addressOfNpc");
 
 	if(!mynpc){
 		return 0;
@@ -514,10 +470,10 @@ int NpcScript::luaCreatureGetName2(lua_State *L){
 	Creature *c = mynpc->game->getCreatureByName(std::string(s));
 
 	if(c && c->access < g_config.ACCESS_PROTECT) {
-		lua_pushnumber(L, c->getID());
+		lua_pushinteger(L, c->getID());
 	}
 	else
-		lua_pushnumber(L, 0);
+		lua_pushinteger(L, 0);
 
 	return 1;
 }
@@ -542,9 +498,9 @@ int NpcScript::luaCreatureGetPos(lua_State *L){
 		lua_pushnil(L);
 	}
 	else{
-		lua_pushnumber(L, c->pos.x);
-		lua_pushnumber(L, c->pos.y);
-		lua_pushnumber(L, c->pos.z);
+		lua_pushinteger(L, c->pos.x);
+		lua_pushinteger(L, c->pos.y);
+		lua_pushinteger(L, c->pos.z);
 	}
 	return 3;
 }
@@ -552,14 +508,14 @@ int NpcScript::luaCreatureGetPos(lua_State *L){
 int NpcScript::luaSelfGetPos(lua_State *L){
 	lua_pop(L,1);
 	Npc* mynpc = getNpc(L);
-	lua_pushnumber(L, mynpc->pos.x);
-	lua_pushnumber(L, mynpc->pos.y);
-	lua_pushnumber(L, mynpc->pos.z);
+	lua_pushinteger(L, mynpc->pos.x);
+	lua_pushinteger(L, mynpc->pos.y);
+	lua_pushinteger(L, mynpc->pos.z);
 	return 3;
 }
 
 int NpcScript::luaActionSay(lua_State* L){
-	int len = (uint32_t)lua_strlen(L, -1);
+	int len = (int)lua_rawlen(L, -1);
 	std::string msg(lua_tostring(L, -1), len);
 	lua_pop(L,1);
 	//now, we got the message, we now have to find out
@@ -703,7 +659,7 @@ int NpcScript::luaPayMoney(lua_State *L)
 int NpcScript::luaGetPlayerStorageValue(lua_State* L)
 {
 	int id = (int)lua_tonumber(L, -2);
-	unsigned long key = (unsigned long)lua_tonumber(L, -1);
+	unsigned long key = (unsigned long)(long long)lua_tonumber(L, -1);
 	lua_pop(L, 2);
 
 	Npc* mynpc = getNpc(L);
@@ -712,9 +668,9 @@ int NpcScript::luaGetPlayerStorageValue(lua_State* L)
 
 	long value;
 	if (player && player->getStorageValue(key, value))
-		lua_pushnumber(L, value);
+		lua_pushinteger(L, value);
 	else
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 
 	return 1;
 }
@@ -722,7 +678,7 @@ int NpcScript::luaGetPlayerStorageValue(lua_State* L)
 int NpcScript::luaSetPlayerStorageValue(lua_State* L)
 {
 	int id = (int)lua_tonumber(L, -3);
-	unsigned long key = (unsigned long)lua_tonumber(L, -2);
+	unsigned long key = (unsigned long)(long long)lua_tonumber(L, -2);
 	long value = (long)lua_tonumber(L, -1);
 	lua_pop(L, 3);
 
@@ -739,7 +695,7 @@ int NpcScript::luaSetPlayerStorageValue(lua_State* L)
 int NpcScript::luaPlayerRemoveItem(lua_State* L)
 {
 	int id = (int)lua_tonumber(L, -2);
-	unsigned long item_id = (unsigned long)lua_tonumber(L, -1);
+	unsigned long item_id = (unsigned long)(long long)lua_tonumber(L, -1);
 	lua_pop(L, 2);
 
 	Npc* mynpc = getNpc(L);
@@ -747,9 +703,9 @@ int NpcScript::luaPlayerRemoveItem(lua_State* L)
 	Player* player = creature? dynamic_cast<Player*>(creature) : NULL;
 
 	if (player && player->removeItem(item_id, 1))
-		lua_pushnumber(L, 0);
+		lua_pushinteger(L, 0);
 	else
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 
 	return 1;
 }
@@ -764,9 +720,9 @@ int NpcScript::luaGetPlayerLevel(lua_State* L)
 	Player* player = creature? dynamic_cast<Player*>(creature) : NULL;
 
 	if (player)
-		lua_pushnumber(L, player->getLevel());
+		lua_pushinteger(L, player->getLevel());
 	else
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 
 	return 1;
 }
@@ -806,9 +762,9 @@ int NpcScript::luaFoundNewGuild(lua_State* L)
 	lua_pop(L, 1);
 
 	if (gname)
-		lua_pushnumber(L, Guilds::AddNewGuild(gname));
+		lua_pushinteger(L, Guilds::AddNewGuild(gname));
 	else
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 
 	return 1;
 }
@@ -817,7 +773,7 @@ int NpcScript::luaGetPlayerGuildStatus(lua_State* L)
 {
 	const char* name = lua_tostring(L, -1);
 	lua_pop(L, 1);
-	lua_pushnumber(L, Guilds::GetGuildStatus(name));
+	lua_pushinteger(L, Guilds::GetGuildStatus(name));
 	return 1;
 }
 
@@ -934,9 +890,9 @@ int NpcScript::luaGetPlayerVocation(lua_State* L)
 	Player* player = creature? dynamic_cast<Player*>(creature) : NULL;
 
 	if (player)
-		lua_pushnumber(L, player->getVocation());
+		lua_pushinteger(L, player->getVocation());
 	else
-		lua_pushnumber(L, -1);
+		lua_pushinteger(L, -1);
 
 	return 1;
 }

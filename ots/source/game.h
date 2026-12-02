@@ -313,6 +313,8 @@ public:
 #ifdef TLM_SERVER_SAVE
 	void serverSave();
 	void autoServerSave();
+	// close the game, log everyone out (saving them), save the world and exit
+	void saveAndExit(int exitCode);
 #endif //TLM_SERVER_SAVE
 
 #ifdef ELEM_VIP_LIST
@@ -327,6 +329,21 @@ public:
 
 #ifdef TR_SUMMONS
 	bool placeSummon(Player* p, const std::string& name);
+#endif //TR_SUMMONS
+
+	// rune spell helpers, called from spell scripts after doTargetMagic passed its checks
+	bool checkRuneTarget(Creature* caster, const Position& pos);
+	void broadcastMagicEffect(const Position& pos, unsigned char type);
+	Creature* getTopCreatureAt(const Position& pos);
+	Item* getTopItemAt(const Position& pos);
+	bool curePoison(Creature* creature);
+	bool paralyze(Creature* creature, long ms);
+	void endParalyze(unsigned long id);
+	bool destroyFields(Player* player, const Position& pos);
+	bool desintegrate(Player* player, const Position& pos);
+#ifdef TR_SUMMONS
+	bool animateDead(Player* player, const Position& pos);
+	bool convinceCreature(Player* player, Creature* creature);
 #endif //TR_SUMMONS
 
 #ifdef TRS_GM_INVISIBLE
@@ -520,7 +537,7 @@ protected:
 template<class ArgType>
 class TCallList : public SchedulerTask {
 public:
-	TCallList(boost::function<int(Game*, ArgType)> f1, boost::function<bool(Game*)> f2, std::list<ArgType>& call_list, __int64 interval) :
+	TCallList(std::function<int(Game*, ArgType)> f1, std::function<bool(Game*)> f2, std::list<ArgType>& call_list, __int64 interval) :
 	_f1(f1), _f2(f2), _list(call_list), _interval(interval) {
 	}
 	
@@ -540,14 +557,14 @@ public:
 	}
 
 private:
-	boost::function<int(Game*, ArgType)> _f1;
-	boost::function<bool(Game*)>_f2;
+	std::function<int(Game*, ArgType)> _f1;
+	std::function<bool(Game*)>_f2;
 	std::list<ArgType> _list;
 	__int64 _interval;
 };
 
 template<class ArgType>
-SchedulerTask* makeTask(__int64 ticks, boost::function<int(Game*, ArgType)> f1, std::list<ArgType>& call_list, __int64 interval, boost::function<bool(Game*)> f2) {
+SchedulerTask* makeTask(__int64 ticks, std::function<int(Game*, ArgType)> f1, std::list<ArgType>& call_list, __int64 interval, std::function<bool(Game*)> f2) {
 	TCallList<ArgType> *t = new TCallList<ArgType>(f1, f2, call_list, interval);
 	t->setTicks(ticks);
 	return t;

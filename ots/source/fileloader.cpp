@@ -53,7 +53,7 @@ FileLoader::~FileLoader()
 
 	for(int i = 0; i < CACHE_BLOCKS; i++){
 		if(m_cached_data[i].data)
-			delete m_cached_data[i].data;
+			delete[] m_cached_data[i].data;
 	}
 }
 
@@ -61,14 +61,9 @@ FileLoader::~FileLoader()
 bool FileLoader::openFile(const char* filename, bool write, bool caching /*= false*/)
 {
 	if(write) {
-#ifdef USING_VISUAL_2005
-		m_file = NULL;
-		fopen_s(&m_file, filename, "wb");
-#else
 		m_file = fopen(filename, "wb");
-#endif //USING_VISUAL_2005
 		if(m_file) {
-				unsigned long version = 0;
+				uint32_t version = 0;
 				writeData(&version, sizeof(version), false);
 				return true;
 		}
@@ -78,15 +73,10 @@ bool FileLoader::openFile(const char* filename, bool write, bool caching /*= fal
 		}
 	}
 	else {
-		unsigned long version;
-#ifdef USING_VISUAL_2005
-		m_file = NULL;
-		fopen_s(&m_file, filename, "rb");
-#else
+		uint32_t version;
 		m_file = fopen(filename, "rb");
-#endif //USING_VISUAL_2005
 		if(m_file){
-			fread(&version, sizeof(unsigned long), 1, m_file);
+			fread(&version, sizeof(uint32_t), 1, m_file);
 			if(version > 0){
 				fclose(m_file);
 				m_lastError = ERROR_INVALID_FILE_VERSION;
@@ -109,7 +99,7 @@ bool FileLoader::openFile(const char* filename, bool write, bool caching /*= fal
 	}
 }
 
-const unsigned char* FileLoader::getProps(const NODE node, unsigned long &size)
+const unsigned char* FileLoader::getProps(const NODE node, uint32_t &size)
 {
 	if(!checks(node))
 		return NULL;
@@ -145,7 +135,7 @@ const unsigned char* FileLoader::getProps(const NODE node, unsigned long &size)
 			unsigned char *tmp = new unsigned char[m_buffer_size+1024];
 			memcpy(tmp, m_buffer, m_buffer_size);
 			m_buffer_size = m_buffer_size + 1024;
-			delete m_buffer;
+			delete[] m_buffer;
 			m_buffer = tmp;
 		}
 		m_buffer[position] = byte;
@@ -158,7 +148,7 @@ const unsigned char* FileLoader::getProps(const NODE node, unsigned long &size)
 
 bool FileLoader::getProps(const NODE node, PropStream &props)
 {
-	unsigned long size;
+	uint32_t size;
 	const unsigned char* a = getProps(node, size);
 	if(!a){
 		props.init(NULL, 0);
@@ -192,13 +182,13 @@ void FileLoader::endNode()
 	writeData(&nodeEnd, sizeof(nodeEnd), false);
 }
 
-const NODE FileLoader::getChildNode(const NODE parent, unsigned long &type)
+const NODE FileLoader::getChildNode(const NODE parent, uint32_t &type)
 {
 	if(!checks(1))
 		return NO_NODE;
 
 	int seek_pos, byte;
-	long tmp;
+	int32_t tmp;
 	if(!parent){
 		seek_pos = 4;
 	}
@@ -263,7 +253,7 @@ const NODE FileLoader::getChildNode(const NODE parent, unsigned long &type)
 
 }
 
-const NODE FileLoader::getNextNode(const NODE prev, unsigned long &type)
+const NODE FileLoader::getNextNode(const NODE prev, uint32_t &type)
 {
 	if(!checks(prev))
 		return NO_NODE;
@@ -273,7 +263,7 @@ const NODE FileLoader::getNextNode(const NODE prev, unsigned long &type)
 	}
 
 	int byte;
-	long tmp;
+	int32_t tmp;
 	if(!readByte(byte))
 		return NO_NODE;
 
@@ -336,9 +326,9 @@ inline bool FileLoader::readByte(int &value)
 			m_lastError = ERROR_CACHE_ERROR;
 			return false;
 		}
-		if((unsigned long)m_cache_offset >= m_cached_data[m_cache_index].size){
-			long pos = m_cache_offset + m_cached_data[m_cache_index].base;
-			long tmp = getCacheBlock(pos);
+		if((uint32_t)m_cache_offset >= m_cached_data[m_cache_index].size){
+			int32_t pos = m_cache_offset + m_cached_data[m_cache_index].base;
+			int32_t tmp = getCacheBlock(pos);
 			if(tmp < 0)
 				return false;
 
@@ -398,10 +388,10 @@ inline bool FileLoader::checks(const NODE node)
 	return true;
 }
 
-inline bool FileLoader::safeSeek(unsigned long pos)
+inline bool FileLoader::safeSeek(uint32_t pos)
 {
 	if(m_use_cache){
-		long i = getCacheBlock(pos);
+		int32_t i = getCacheBlock(pos);
 		if(i < 0)
 			return false;
 
@@ -419,7 +409,7 @@ inline bool FileLoader::safeSeek(unsigned long pos)
 
 
 
-inline bool FileLoader::safeTell(long &pos)
+inline bool FileLoader::safeTell(int32_t &pos)
 {
 	if(m_use_cache){
 		if(m_cache_index < 0){
@@ -443,11 +433,11 @@ inline bool FileLoader::safeTell(long &pos)
 	}
 }
 
-inline long FileLoader::getCacheBlock(unsigned long pos)
+inline int32_t FileLoader::getCacheBlock(uint32_t pos)
 {
 	bool found = false;
-	long i;
-	long base_pos = pos & ~(m_cache_size - 1);
+	int32_t i;
+	int32_t base_pos = pos & ~(m_cache_size - 1);
 	for(i = 0; i < CACHE_BLOCKS; i++){
 		if(m_cached_data[i].loaded){
 			if(m_cached_data[i].base == base_pos){
@@ -462,11 +452,11 @@ inline long FileLoader::getCacheBlock(unsigned long pos)
 	return i;
 }
 
-long FileLoader::loadCacheBlock(unsigned long pos)
+int32_t FileLoader::loadCacheBlock(uint32_t pos)
 {
-	long i;
-	long loading_cache = -1;
-	long base_pos = pos & ~(m_cache_size - 1);
+	int32_t i;
+	int32_t loading_cache = -1;
+	int32_t base_pos = pos & ~(m_cache_size - 1);
 	for(i = 0; i < CACHE_BLOCKS; i++){
 		if(!m_cached_data[i].loaded){
 			loading_cache = i;
@@ -475,7 +465,7 @@ long FileLoader::loadCacheBlock(unsigned long pos)
 	}
 	if(loading_cache == -1){
 		for(i = 0; i < CACHE_BLOCKS; i++){
-			if((unsigned long)abs(m_cached_data[i].base - base_pos) > 2*m_cache_size){
+			if((uint32_t)abs(m_cached_data[i].base - base_pos) > 2*m_cache_size){
 				loading_cache = i;
 				break;
 			}
@@ -496,10 +486,10 @@ long FileLoader::loadCacheBlock(unsigned long pos)
 		return -1;
 	}
 
-	long size = (long)fread(m_cached_data[loading_cache].data, 1, m_cache_size, m_file);
+	int32_t size = (int32_t)fread(m_cached_data[loading_cache].data, 1, m_cache_size, m_file);
 	m_cached_data[loading_cache].size = size;
 
-	if(size < long(pos - m_cached_data[loading_cache].base)){
+	if(size < int32_t(pos - m_cached_data[loading_cache].base)){
 		m_lastError = ERROR_SEEK_ERROR;
 		return -1;
 	}

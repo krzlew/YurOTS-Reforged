@@ -33,9 +33,9 @@ extern LuaScript g_config;
 
 extern Spells spells;
 
-long Items::dwMajorVersion = 0;
-long Items::dwMinorVersion = 0;
-long Items::dwBuildNumber = 0;
+int32_t Items::dwMajorVersion = 0;
+int32_t Items::dwMinorVersion = 0;
+int32_t Items::dwBuildNumber = 0;
 
 ItemType::ItemType()
 {
@@ -76,6 +76,7 @@ ItemType::ItemType()
 	blockSolid = false;
 	blockProjectile = false;
 	blockPathFind = false;
+	blockPickupable = false;
 
 	runeMagLevel    = -1;
 	magicfieldtype = -1;
@@ -231,7 +232,7 @@ int Items::loadFromOtb(std::string file)
 		return f.getError();
 	}
 
-	unsigned long type,len;
+	uint32_t type,len;
 	const unsigned char* data;
 	NODE node = f.getChildNode(NO_NODE, type);
 
@@ -240,7 +241,7 @@ int Items::loadFromOtb(std::string file)
 		//4 byte flags
 		//attributes
 		//0x01 = version data
-		unsigned long flags;
+		uint32_t flags;
 		if(!props.GET_ULONG(flags)){
 			return ERROR_INVALID_FORMAT;
 		}
@@ -358,7 +359,7 @@ int Items::loadFromOtb(std::string file)
 								if(datalen != sizeof(unsigned short))
 									return ERROR_INVALID_FORMAT;
 
-								unsigned short serverid = *(unsigned short*)p;
+								unsigned short serverid; memcpy(&serverid, p, sizeof(serverid));
 								if(serverid > 20000 && serverid < 20100)
 									serverid = serverid - 20000;
 
@@ -409,7 +410,7 @@ int Items::loadFromOtb(std::string file)
 								if(datalen != sizeof(unsigned short))
 									return ERROR_INVALID_FORMAT;
 
-								unsigned short otb_slot = *(unsigned short*)p;
+								unsigned short otb_slot; memcpy(&otb_slot, p, sizeof(otb_slot));
 
 								switch(otb_slot){
 								case OTB_SLOT_DEFAULT:
@@ -543,7 +544,7 @@ int Items::loadFromOtb(std::string file)
 								if(datalen != sizeof(unsigned short))
 									return ERROR_INVALID_FORMAT;
 
-								iType->rotateTo = *(unsigned short*)p;
+								{ unsigned short rotateTo; memcpy(&rotateTo, p, sizeof(rotateTo)); iType->rotateTo = rotateTo; }
 
 								break;
 							}

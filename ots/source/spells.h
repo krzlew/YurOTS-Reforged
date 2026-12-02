@@ -135,7 +135,7 @@ public:
 	virtual ~SpellScript(){}
   bool castSpell(Creature* creature, const Position& pos, std::string var);
   bool isLoaded(){return loaded;}
-  static Spell* SpellScript::getSpell(lua_State *L);
+  static Spell* getSpell(lua_State *L);
 
 	static int luaActionDoTargetSpell(lua_State *L);
 	static int luaActionDoTargetExSpell(lua_State *L);
@@ -152,6 +152,16 @@ public:
   static int luaActionChangeSpeedMonster(lua_State *L);
   static int luaActionGetSpeed(lua_State *L);
   static int luaActionMakeRune(lua_State *L);
+  static int luaCanCastAt(lua_State *L);
+  static int luaSendMagicEffect(lua_State *L);
+  static int luaGetCreatureId(lua_State *L);
+  static int luaGetTopItemId(lua_State *L);
+  static int luaCurePoison(lua_State *L);
+  static int luaParalyze(lua_State *L);
+  static int luaDestroyFields(lua_State *L);
+  static int luaDesintegrate(lua_State *L);
+  static int luaAnimateDead(lua_State *L);
+  static int luaConvinceCreature(lua_State *L);
   static int luaActionMakeArrows(lua_State *L);
   static int luaActionMakeFood(lua_State *L);
 

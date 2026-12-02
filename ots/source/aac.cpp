@@ -25,16 +25,16 @@
 #include "player.h"
 #include <fstream>
 #include <sstream>
-#include <boost/regex.hpp>
+#include <regex>
 
 std::string AccountCreator::process(std::string request)
 {
 	if (!g_config.ACCMAKER)
 		return "Sorry, account creator disabled";
 
-	boost::regex pattern("^([a-zA-Z ]{3,20}),([a-zA-Z0-9]{3,20}),([01]),([1-4])$");
-	boost::smatch part;
-	if (!boost::regex_match(request, part, pattern))
+	std::regex pattern("^([a-zA-Z ]{3,20}),([a-zA-Z0-9]{3,20}),([01]),([1-4])$");
+	std::smatch part;
+	if (!std::regex_match(request, part, pattern))
 		return "Sorry, invalid request format";
 
 		// gm check
@@ -52,18 +52,18 @@ std::string AccountCreator::process(std::string request)
 		voc = 0;
 
 		// check if name exists
-	std::ifstream file((g_config.DATA_DIR + "players/" + name + ".xml").c_str());
-	if (file)
+	if (IOPlayer::instance()->playerExists(name))
 		return "Sorry, name already in use";
 
 		// create account
+	long accnumber = uniqueAccountNumber();
+	if (accnumber < 0)
+		return "Sorry, not enough free account numbers";
+
 	Account account;
-	account.accnumber = uniqueAccountNumber();
+	account.accnumber = accnumber;
 	account.password = pass;
 	account.charList.push_back(name);
-
-	if (account.accnumber < 0)
-		return "Sorry, not enough free account numbers";
 
 		// load player template
 	Player* player = new Player(name, NULL);
@@ -93,7 +93,6 @@ std::string AccountCreator::process(std::string request)
 
 long AccountCreator::uniqueAccountNumber()
 {
-	std::ostringstream filename;
 	static const long ACCNUM_MIN = 100000L, ACCNUM_MAX = 999999L, ACCNUM_RANGE = ACCNUM_MAX-ACCNUM_MIN+1;
 	int maxAttempts = 10000;
 
@@ -102,13 +101,7 @@ long AccountCreator::uniqueAccountNumber()
 		long a = rand(), b = rand();
 		long num = (a + b*RAND_MAX) % ACCNUM_RANGE + ACCNUM_MIN;
 
-		filename.str("");
-		filename << g_config.DATA_DIR << "accounts/" << num << ".xml" << std::ends;
-		std::ifstream file(filename.str().c_str());
-
-		if (file)	// account already exists
-			file.close();
-		else
+		if (!IOAccount::instance()->accountExists(num))
 			return num;
 	}
 

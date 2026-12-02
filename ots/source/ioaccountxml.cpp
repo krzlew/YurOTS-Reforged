@@ -23,6 +23,7 @@
 #include <functional>
 #include <iostream>
 #include <sstream>
+#include <fstream>
 #include <string.h>
 #include "luascript.h"
 #include "tools.h"
@@ -177,6 +178,13 @@ bool IOAccountXML::getPassword(unsigned long accno, const std::string &name, std
 	}	
 	xmlMutexUnlock(xmlmutex);
 	return false;
+}
+
+bool IOAccountXML::accountExists(unsigned long accno)
+{
+	std::ostringstream filename;
+	filename << g_config.getGlobalString("datadir") << "accounts/" << accno << ".xml";
+	return std::ifstream(filename.str()).good();
 }
 
 #ifdef YUR_BUILTIN_AAC

@@ -29,8 +29,7 @@
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h> 
 
-#include <boost/config.hpp>
-#include <boost/bind.hpp>
+#include <functional>
 
 #include "spells.h"
 
@@ -251,29 +250,20 @@ SpellScript::SpellScript(const std::string &datadir, std::string scriptname, Spe
 	this->loaded = false;
 	if(scriptname == "")
 		return;
-	luaState = lua_open();
-	luaopen_loadlib(luaState);
-	luaopen_base(luaState);
-	luaopen_math(luaState);
-	luaopen_string(luaState);
-	luaopen_io(luaState);
-    lua_dofile(luaState, std::string(datadir + "spells/lib/spells.lua").c_str());
+	luaState = newState();
+    runFile(luaState, std::string(datadir + "spells/lib/spells.lua"));
 	
-#ifdef USING_VISUAL_2005
-	FILE* in = NULL;
-	fopen_s(&in, scriptname.c_str(), "r");
-#else
 	FILE* in=fopen(scriptname.c_str(), "r");
-#endif //USING_VISUAL_2005
 
 	if(!in)
 		return;
 	else
 		fclose(in);
-	lua_dofile(luaState, scriptname.c_str());
+	if(!runFile(luaState, scriptname))
+		return;
 	this->loaded=true;
 	this->spell=spell;
-	this->setGlobalNumber("addressOfSpell", (int)spell);
+	this->setRegistryPointer("addressOfSpell", spell);
 	this->registerFunctions();
 }
 
@@ -295,6 +285,16 @@ int SpellScript::registerFunctions(){
 	lua_register(luaState, "makeRune", SpellScript::luaActionMakeRune);
 	lua_register(luaState, "makeArrows", SpellScript::luaActionMakeArrows);
 	lua_register(luaState, "makeFood", SpellScript::luaActionMakeFood);
+	lua_register(luaState, "canCastAt", SpellScript::luaCanCastAt);
+	lua_register(luaState, "sendMagicEffect", SpellScript::luaSendMagicEffect);
+	lua_register(luaState, "getCreatureId", SpellScript::luaGetCreatureId);
+	lua_register(luaState, "getTopItemId", SpellScript::luaGetTopItemId);
+	lua_register(luaState, "curePoison", SpellScript::luaCurePoison);
+	lua_register(luaState, "paralyze", SpellScript::luaParalyze);
+	lua_register(luaState, "destroyFields", SpellScript::luaDestroyFields);
+	lua_register(luaState, "desintegrate", SpellScript::luaDesintegrate);
+	lua_register(luaState, "animateDead", SpellScript::luaAnimateDead);
+	lua_register(luaState, "convinceCreature", SpellScript::luaConvinceCreature);
 
 #ifdef BDB_UTEVO_LUX
 	lua_register(luaState, "setPlayerLightLevel", SpellScript::luaSetPlayerLightLevel);
@@ -307,20 +307,22 @@ int SpellScript::registerFunctions(){
 }
 
 bool SpellScript::castSpell(Creature* creature, const Position& pos, std::string var){
-	lua_pushstring(luaState, "onCast");
-	lua_gettable(luaState, LUA_GLOBALSINDEX);
-	lua_pushnumber(luaState, creature->getID());
+	lua_getglobal(luaState, "onCast");
+	lua_pushinteger(luaState, creature->getID());
 
 	lua_newtable(luaState);
 	setField("z", pos.z);
 	setField("y", pos.y);
 	setField("x", pos.x);
 
-	lua_pushnumber(luaState, creature->level);
-	lua_pushnumber(luaState, creature->maglevel);
+	lua_pushinteger(luaState, creature->level);
+	lua_pushinteger(luaState, creature->maglevel);
 	lua_pushstring(luaState, var.c_str());
 
-	lua_pcall(luaState, 5, 1, 0);
+	if(lua_pcall(luaState, 5, 1, 0) != LUA_OK){
+		LuaScript::reportError(luaState, "spell onCast");
+		return false;
+	}
 
 	bool ret = (bool)(lua_toboolean(luaState, -1) > 0);
 	lua_pop(luaState, 1);
@@ -329,10 +331,7 @@ bool SpellScript::castSpell(Creature* creature, const Position& pos, std::string
 }
 
 Spell* SpellScript::getSpell(lua_State *L) {
-	lua_getglobal(L, "addressOfSpell");
-	int val = (int)lua_tonumber(L, -1);
-	lua_pop(L,1);
-	Spell* myspell = (Spell*)val;
+	Spell* myspell = (Spell*)getRegistryPointer(L, "addressOfSpell");
 
 	if(!myspell){
 		return 0;
@@ -352,7 +351,7 @@ void SpellScript::internalGetArea(lua_State *L, MagicEffectAreaClass &magicArea)
 		lua_pushnil(L);
 		col.clear();
     while (lua_next(L, -2) != 0) {
-			col.push_back((unsigned char)lua_tonumber(L, -1));
+			col.push_back((unsigned char)(long long)lua_tonumber(L, -1));
 			
 			lua_pop(L, 1);  /* removes `value'; keeps `key' for next iteration */
 			j++;
@@ -469,7 +468,7 @@ int SpellScript::luaActionDoTargetSpell(lua_State *L)
 	Spell* spell = getSpell(L);
 	magicTarget.manaCost = spell->getMana();
 
-	Creature* creature = spell->game->getCreatureByID((unsigned long)lua_tonumber(L, -1));
+	Creature* creature = spell->game->getCreatureByID((unsigned long)(long long)lua_tonumber(L, -1));
   	lua_pop(L,1);
 	if(!creature){
 		lua_pushboolean(L, false);
@@ -495,7 +494,7 @@ int SpellScript::luaActionDoTargetExSpell(lua_State *L)
 	Spell* spell = getSpell(L);
   magicTargetEx.manaCost = spell->getMana();
 
-	Creature* creature = spell->game->getCreatureByID((unsigned long)lua_tonumber(L, -1));
+	Creature* creature = spell->game->getCreatureByID((unsigned long)(long long)lua_tonumber(L, -1));
   lua_pop(L,1);
 	if(!creature){
 		lua_pushboolean(L, false);
@@ -526,7 +525,7 @@ int SpellScript::luaActionDoTargetGroundSpell(lua_State *L)
 	Spell* spell = getSpell(L);
  	magicGround.manaCost = spell->getMana();
 
-	Creature* creature = spell->game->getCreatureByID((unsigned long)lua_tonumber(L, -1));
+	Creature* creature = spell->game->getCreatureByID((unsigned long)(long long)lua_tonumber(L, -1));
 	if(!creature){
 		lua_pushboolean(L, false);
 		return 1;
@@ -552,7 +551,7 @@ int SpellScript::luaActionDoAreaSpell(lua_State *L)
 	Spell* spell = getSpell(L);
   magicArea.manaCost = spell->getMana();
   
-	Creature* creature = spell->game->getCreatureByID((unsigned long)lua_tonumber(L, -1));
+	Creature* creature = spell->game->getCreatureByID((unsigned long)(long long)lua_tonumber(L, -1));
 	lua_pop(L,1);
 	if(!creature){
 		lua_pushboolean(L, false);
@@ -606,7 +605,7 @@ int SpellScript::luaActionDoAreaExSpell(lua_State *L)
 	Spell* spell = getSpell(L);
   magicAreaEx.manaCost = spell->getMana();
   
-	Creature* creature = spell->game->getCreatureByID((unsigned long)lua_tonumber(L, -1));
+	Creature* creature = spell->game->getCreatureByID((unsigned long)(long long)lua_tonumber(L, -1));
 	lua_pop(L,1);
 	if(!creature){
 		lua_pushboolean(L, false);
@@ -657,7 +656,7 @@ int SpellScript::luaActionDoAreaGroundSpell(lua_State *L)
 	Spell* spell = getSpell(L);
   magicGroundEx.manaCost = spell->getMana();
 
-	Creature* creature = spell->game->getCreatureByID((unsigned long)lua_tonumber(L, -1));
+	Creature* creature = spell->game->getCreatureByID((unsigned long)(long long)lua_tonumber(L, -1));
 	lua_pop(L, 1);
 	if(!creature){
 		lua_pushboolean(L, false);
@@ -688,7 +687,7 @@ int SpellScript::luaActionChangeOutfit(lua_State *L){
 	lua_pop(L,1);
 	
 	Spell* spell = getSpell(L);
-	Creature* creature = spell->game->getCreatureByID((unsigned long)lua_tonumber(L, -1));
+	Creature* creature = spell->game->getCreatureByID((unsigned long)(long long)lua_tonumber(L, -1));
 	lua_pop(L,1);
 	
 	creature->looktype = looktype;
@@ -752,7 +751,7 @@ int SpellScript::luaActionManaShield(lua_State *L)
 	lua_pop(L,1);
 	
 	Spell* spell = getSpell(L);
-	Creature* creature = spell->game->getCreatureByID((unsigned long)lua_tonumber(L, -1));
+	Creature* creature = spell->game->getCreatureByID((unsigned long)(long long)lua_tonumber(L, -1));
 	lua_pop(L,1);
 	creature->manaShieldTicks = time;
 	
@@ -770,10 +769,10 @@ int SpellScript::luaActionChangeSpeed(lua_State *L){
 	lua_pop(L,1);
 	
 	Spell* spell = getSpell(L);
-	Creature* creature = spell->game->getCreatureByID((unsigned long)lua_tonumber(L, -1));
+	Creature* creature = spell->game->getCreatureByID((unsigned long)(long long)lua_tonumber(L, -1));
 	lua_pop(L,1);
 	
-	spell->game->addEvent(makeTask(time, boost::bind(&Game::changeSpeed, spell->game,creature->getID(), creature->getNormalSpeed()) ) );
+	spell->game->addEvent(makeTask(time, std::bind(&Game::changeSpeed, spell->game,creature->getID(), creature->getNormalSpeed()) ) );
 	Player* p = dynamic_cast<Player*>(creature);
 	if(p){
          spell->game->changeSpeed(creature->getID(), creature->getNormalSpeed()+speed); 
@@ -791,11 +790,11 @@ int SpellScript::luaActionChangeSpeedMonster(lua_State *L){
 	lua_pop(L,1);
 	
 	Spell* spell = getSpell(L);
-	Creature* creature = spell->game->getCreatureByID((unsigned long)lua_tonumber(L, -1));
+	Creature* creature = spell->game->getCreatureByID((unsigned long)(long long)lua_tonumber(L, -1));
 	lua_pop(L,1);
 	
 	if(creature){
-		spell->game->addEvent(makeTask(time, boost::bind(&Game::changeSpeed, spell->game,creature->getID(), creature->getSpeed())));
+		spell->game->addEvent(makeTask(time, std::bind(&Game::changeSpeed, spell->game,creature->getID(), creature->getSpeed())));
 		spell->game->changeSpeed(creature->getID(), speed);
 		creature->hasteTicks = time;
     }
@@ -805,10 +804,10 @@ int SpellScript::luaActionChangeSpeedMonster(lua_State *L){
 
 int SpellScript::luaActionGetSpeed(lua_State *L){
 	Spell* spell = getSpell(L);
-	Creature* creature = spell->game->getCreatureByID((unsigned long)lua_tonumber(L, -1));
+	Creature* creature = spell->game->getCreatureByID((unsigned long)(long long)lua_tonumber(L, -1));
 	lua_pop(L,1);
 	
-	lua_pushnumber(L, creature->getNormalSpeed());
+	lua_pushinteger(L, creature->getNormalSpeed());
 	return 1;
 }
 
@@ -835,29 +834,29 @@ int SpellScript::luaActionGetPos(lua_State *L){
 	else{
          lua_newtable(L);
       lua_pushstring(L, "x");
-      lua_pushnumber(L, c->pos.x);
+      lua_pushinteger(L, c->pos.x);
       lua_settable(L, -3);
       
       lua_pushstring(L, "y");
-      lua_pushnumber(L, c->pos.y);
+      lua_pushinteger(L, c->pos.y);
       lua_settable(L, -3);
       
       lua_pushstring(L, "z");
-      lua_pushnumber(L, c->pos.z);
+      lua_pushinteger(L, c->pos.z);
       lua_settable(L, -3);
 	}
 	return 1;
 }
 
 int SpellScript::luaActionMakeRune(lua_State *L){
-	unsigned char charges = (unsigned char)lua_tonumber(L, -1);
+	unsigned char charges = (unsigned char)(long long)lua_tonumber(L, -1);
 	lua_pop(L,1);
 	
-	unsigned short type = (unsigned short)lua_tonumber(L, -1);
+	unsigned short type = (unsigned short)(long long)lua_tonumber(L, -1);
 	lua_pop(L,1);
 	
 	Spell* spell = getSpell(L);
-	Creature* creature = spell->game->getCreatureByID((unsigned long)lua_tonumber(L, -1));
+	Creature* creature = spell->game->getCreatureByID((unsigned long)(long long)lua_tonumber(L, -1));
 	lua_pop(L,1);
 		
 	Player* player = dynamic_cast<Player*>(creature);
@@ -914,10 +913,10 @@ int SpellScript::luaActionMakeRune(lua_State *L){
 
 		bool isSuccess = spell->game->creatureThrowRune(player, player->pos, magicTarget);
 
-		lua_pushnumber(L, 1);
+		lua_pushinteger(L, 1);
 		return 1;
 	}
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
@@ -943,14 +942,14 @@ int SpellScript::internalMakeRune(Player *p,unsigned short sl_id,Spell *S,unsign
 }
 
 int SpellScript::luaActionMakeArrows(lua_State *L){
-	unsigned char count = (unsigned char)lua_tonumber(L, -1);
+	unsigned char count = (unsigned char)(long long)lua_tonumber(L, -1);
 	lua_pop(L,1);
 
-	unsigned short id = (unsigned short)lua_tonumber(L, -1);
+	unsigned short id = (unsigned short)(long long)lua_tonumber(L, -1);
 	lua_pop(L,1);
 
 	Spell* spell = getSpell(L);
-	Creature* creature = spell->game->getCreatureByID((unsigned long)lua_tonumber(L, -1));
+	Creature* creature = spell->game->getCreatureByID((unsigned long)(long long)lua_tonumber(L, -1));
 	lua_pop(L,1);
  
 	Player* player = dynamic_cast<Player*>(creature);
@@ -982,19 +981,19 @@ int SpellScript::luaActionMakeArrows(lua_State *L){
 			}
 		}
 		
- 		lua_pushnumber(L, 1);
+ 		lua_pushinteger(L, 1);
  		return 1;
 	}
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
 int SpellScript::luaActionMakeFood(lua_State *L){
-	unsigned char count = (unsigned char)lua_tonumber(L, -1);
+	unsigned char count = (unsigned char)(long long)lua_tonumber(L, -1);
 	lua_pop(L,1);
 	
 	Spell* spell = getSpell(L);
-	Creature* creature = spell->game->getCreatureByID((unsigned long)lua_tonumber(L, -1));
+	Creature* creature = spell->game->getCreatureByID((unsigned long)(long long)lua_tonumber(L, -1));
 	lua_pop(L,1);
 	
 	Player* player = dynamic_cast<Player*>(creature);
@@ -1038,10 +1037,10 @@ int SpellScript::luaActionMakeFood(lua_State *L){
 			}
 		}
   
-		lua_pushnumber(L, 1);
+		lua_pushinteger(L, 1);
 		return 1;
 	}
-	lua_pushnumber(L, 0);
+	lua_pushinteger(L, 0);
 	return 1;
 }
 
@@ -1071,7 +1070,7 @@ int SpellScript::luaActionInvisible(lua_State *L)
 	lua_pop(L,1);
 	
 	Spell* spell = getSpell(L);
-	Creature* creature = spell->game->getCreatureByID((unsigned long)lua_tonumber(L, -1));
+	Creature* creature = spell->game->getCreatureByID((unsigned long)(long long)lua_tonumber(L, -1));
 	lua_pop(L,1);
 
 	creature->setInvisible(time);
@@ -1079,3 +1078,114 @@ int SpellScript::luaActionInvisible(lua_State *L)
 	return 0;
 }
 #endif //YUR_INVISIBLE
+
+//////////////////////////////////////////////////////////////////////
+// Rune spell helpers. Arguments are read by index: creature ids are numbers,
+// positions are tables {x=, y=, z=}.
+
+static Position luaPositionArg(lua_State *L, int index)
+{
+	Position pos;
+	lua_getfield(L, index, "x"); pos.x = (int)lua_tointeger(L, -1); lua_pop(L, 1);
+	lua_getfield(L, index, "y"); pos.y = (int)lua_tointeger(L, -1); lua_pop(L, 1);
+	lua_getfield(L, index, "z"); pos.z = (int)lua_tointeger(L, -1); lua_pop(L, 1);
+	return pos;
+}
+
+static Creature* luaCreatureArg(Spell* spell, lua_State *L, int index)
+{
+	return spell->game->getCreatureByID((unsigned long)lua_tointeger(L, index));
+}
+
+// getCreatureId(pos): id of the top creature on the tile, 0 if there is none
+int SpellScript::luaGetCreatureId(lua_State *L)
+{
+	Creature* creature = getSpell(L)->game->getTopCreatureAt(luaPositionArg(L, 1));
+	lua_pushinteger(L, creature ? creature->getID() : 0);
+	return 1;
+}
+
+// getTopItemId(pos): id of the top item on the tile (not the ground), 0 if there is none
+int SpellScript::luaGetTopItemId(lua_State *L)
+{
+	Item* item = getSpell(L)->game->getTopItemAt(luaPositionArg(L, 1));
+	lua_pushinteger(L, item ? item->getID() : 0);
+	return 1;
+}
+
+// curePoison(cid)
+int SpellScript::luaCurePoison(lua_State *L)
+{
+	Spell* spell = getSpell(L);
+	lua_pushboolean(L, spell->game->curePoison(luaCreatureArg(spell, L, 1)));
+	return 1;
+}
+
+// paralyze(cid, seconds): false if the creature is immune
+int SpellScript::luaParalyze(lua_State *L)
+{
+	Spell* spell = getSpell(L);
+	long ms = (long)lua_tointeger(L, 2) * 1000;
+	lua_pushboolean(L, spell->game->paralyze(luaCreatureArg(spell, L, 1), ms));
+	return 1;
+}
+
+// destroyFields(cid, pos): removes the magic fields on the tile
+int SpellScript::luaDestroyFields(lua_State *L)
+{
+	Spell* spell = getSpell(L);
+	Player* player = dynamic_cast<Player*>(luaCreatureArg(spell, L, 1));
+	lua_pushboolean(L, spell->game->destroyFields(player, luaPositionArg(L, 2)));
+	return 1;
+}
+
+// desintegrate(cid, pos): removes the moveable items on the tile
+int SpellScript::luaDesintegrate(lua_State *L)
+{
+	Spell* spell = getSpell(L);
+	Player* player = dynamic_cast<Player*>(luaCreatureArg(spell, L, 1));
+	lua_pushboolean(L, spell->game->desintegrate(player, luaPositionArg(L, 2)));
+	return 1;
+}
+
+// animateDead(cid, pos): turns a corpse on the tile into a skeleton summon
+int SpellScript::luaAnimateDead(lua_State *L)
+{
+	Spell* spell = getSpell(L);
+	Player* player = dynamic_cast<Player*>(luaCreatureArg(spell, L, 1));
+#ifdef TR_SUMMONS
+	lua_pushboolean(L, player && spell->game->animateDead(player, luaPositionArg(L, 2)));
+#else
+	lua_pushboolean(L, false);
+#endif
+	return 1;
+}
+
+// convinceCreature(cid, targetcid): makes the monster a summon of the player
+int SpellScript::luaConvinceCreature(lua_State *L)
+{
+	Spell* spell = getSpell(L);
+	Player* player = dynamic_cast<Player*>(luaCreatureArg(spell, L, 1));
+#ifdef TR_SUMMONS
+	lua_pushboolean(L, player && spell->game->convinceCreature(player, luaCreatureArg(spell, L, 2)));
+#else
+	lua_pushboolean(L, false);
+#endif
+	return 1;
+}
+
+// canCastAt(cid, pos): same floor, in range and a clear line to the tile
+int SpellScript::luaCanCastAt(lua_State *L)
+{
+	Spell* spell = getSpell(L);
+	Creature* caster = luaCreatureArg(spell, L, 1);
+	lua_pushboolean(L, caster && spell->game->checkRuneTarget(caster, luaPositionArg(L, 2)));
+	return 1;
+}
+
+// sendMagicEffect(pos, effect): shows an effect to everyone who can see the tile
+int SpellScript::luaSendMagicEffect(lua_State *L)
+{
+	getSpell(L)->game->broadcastMagicEffect(luaPositionArg(L, 1), (unsigned char)lua_tointeger(L, 2));
+	return 0;
+}

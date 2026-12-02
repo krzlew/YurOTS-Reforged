@@ -25,7 +25,6 @@
 #include <sstream>
 #include <iostream>
 #include <algorithm>
-#include <boost/tokenizer.hpp>
 
 using namespace std;
 
@@ -33,6 +32,7 @@ using namespace std;
 
 #include "protocol.h"
 #include "player.h"
+#include "tools.h"
 #include "luascript.h"
 #include "const76.h"
 #include "chat.h"
@@ -346,7 +346,7 @@ int Player::getWeaponDamage() const
 								hitchance = 50;
 							}
 							if(rand()%100 < hitchance){ //hit
-								return 1+(int)(damagemax*rand()/(RAND_MAX+1.0));
+								return 1+(int)(damagemax*(rand()/(RAND_MAX+1.0)));
 							}
 							else{	//miss
 								return 0;
@@ -372,7 +372,7 @@ int Player::getWeaponDamage() const
 		damagemax = 2*mul*getSkill(SKILL_FIST,SKILL_LEVEL) + 5;
 
 	// return it
-	return 1+(int)(damagemax*rand()/(RAND_MAX+1.0));
+	return 1+(int)(damagemax*(rand()/(RAND_MAX+1.0)));
 }
 
 int Player::getArmor() const
@@ -421,7 +421,7 @@ int Player::getDefense() const
 	defense = int(double(defense) * (fightMode==1? 1.0 : (fightMode==2? 1.5 : 2.0)));
 #endif //YUR_FIGHT_MODE
 
-  	return random_range(int(defense*0.25), int(1+(int)(defense*rand())/(RAND_MAX+1.0)));
+  	return random_range(int(defense*0.25), int(1+defense*(rand()/(RAND_MAX+1.0))));
   	///////////
 	//return defense;
 }
@@ -2531,9 +2531,9 @@ void Player::receiveHouseWindow(std::string membersAfter)
 	}
 
 	std::string members = membersBefore + std::string("\n") + membersAfter;
-	boost::tokenizer<> tokens(members, boost::char_delimiters_separator<char>(false, NULL, "\n"));
+	std::vector<std::string> tokens = explodeString(members, '\n');
 
-	for (boost::tokenizer<>::iterator tok = tokens.begin(); tok != tokens.end(); ++tok)
+	for (std::vector<std::string>::iterator tok = tokens.begin(); tok != tokens.end(); ++tok)
 	{
 		Game* game = client->getGame();
 		Creature* creature = game->getCreatureByName(*tok);

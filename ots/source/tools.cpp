@@ -20,19 +20,14 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <sys/timeb.h>
+#include <chrono>
 #include <string>
 #include <cmath>
 #include <sstream>
 
 bool fileExists(char* filename)
 {
-#ifdef USING_VISUAL_2005
-	FILE *f = NULL;
-	fopen_s(&f, filename, "rb");
-#else
 	FILE *f = fopen(filename, "rb");
-#endif //USING_VISUAL_2005
 
 	bool exists = (f != NULL);
 	if (f != NULL)
@@ -186,27 +181,18 @@ int safe_atoi(const char* str)
 double timer()
 {
 	static bool running = false;
-	static _timeb start, end;
+	static std::chrono::steady_clock::time_point start;
 
 	if (!running)
 	{
-#ifdef USING_VISUAL_2005
-		_ftime_s(&start);
-#else
-		_ftime(&start);
-#endif //USING_VISUAL_2005
+		start = std::chrono::steady_clock::now();
 		running = true;
 		return 0.0;
 	}
 	else
 	{
-#ifdef USING_VISUAL_2005
-		_ftime_s(&end);
-#else
-		_ftime(&end);
-#endif //USING_VISUAL_2005
 		running = false;
-		return (end.time-start.time)+(end.millitm-start.millitm)/1000.0;
+		return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 	}
 }
 
@@ -238,54 +224,25 @@ std::string tickstr(int ticks)
 	return info.str();
 }
 
-std::string str(int value)
-{
-	char buf[64];
-#ifdef USING_VISUAL_2005
-	if (_itoa_s(value, buf, sizeof(buf), 10) == 0)
-		return buf;
-	else
-		return "";
-#else
-	return itoa(value, buf, 10);
-#endif //USING_VISUAL_2005
-}
+std::string str(int value) { return std::to_string(value); }
+std::string str(unsigned int value) { return std::to_string(value); }
+std::string str(long value) { return std::to_string(value); }
+std::string str(unsigned long value) { return std::to_string(value); }
+std::string str(long long value) { return std::to_string(value); }
+std::string str(unsigned long long value) { return std::to_string(value); }
 
-std::string str(long value)
+std::vector<std::string> explodeString(const std::string& s, char delim)
 {
-	char buf[64];
-#ifdef USING_VISUAL_2005
-	if (_ltoa_s(value, buf, sizeof(buf), 10) == 0)
-		return buf;
-	else
-		return "";
-#else
-	return ltoa(value, buf, 10);
-#endif //USING_VISUAL_2005
-}
-
-std::string str(unsigned long value)
-{
-	char buf[64];
-#ifdef USING_VISUAL_2005
-	if (_ultoa_s(value, buf, sizeof(buf), 10) == 0)
-		return buf;
-	else
-		return "";
-#else
-	return _ultoa(value, buf, 10);
-#endif //USING_VISUAL_2005
-}
-
-std::string str(__int64 value)
-{
-	char buf[128];
-#ifdef USING_VISUAL_2005
-	if (_i64toa_s(value, buf, sizeof(buf), 10) == 0)
-		return buf;
-	else
-		return "";
-#else
-	return _i64toa(value, buf, 10);
-#endif //USING_VISUAL_2005
+	std::vector<std::string> tokens;
+	std::string::size_type start = 0;
+	while (start <= s.size())
+	{
+		std::string::size_type end = s.find(delim, start);
+		if (end == std::string::npos)
+			end = s.size();
+		if (end > start)
+			tokens.push_back(s.substr(start, end - start));
+		start = end + 1;
+	}
+	return tokens;
 }

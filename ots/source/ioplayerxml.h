@@ -36,13 +36,14 @@ class IOPlayerXML : protected IOPlayer{
   public:
 	/** Get a textual description of what source is used
 	  * \returns Name of the source*/
-	virtual char* getSourceDescription(){return "Player source: XML";};
+	virtual const char* getSourceDescription(){return "Player source: XML";};
 	virtual bool loadPlayer(Player* player, std::string name);
 	/** Save a player
 	  * \returns Wheter the player was successfully saved
 	  * \param player the player to save
 	  */
 	bool savePlayer(Player* player);
+	virtual bool playerExists(const std::string& name);
 	IOPlayerXML();
 	virtual ~IOPlayerXML(){};
   private:
