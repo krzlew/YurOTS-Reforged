@@ -248,14 +248,33 @@ void NetworkMessage::AddPosition(const Position &pos)
 }
 
 
+// The 7.6 client reads a count byte for every item that Tibia.dat marks as stackable.
+// That includes runes (the byte is their charges) and the blank rune, which items.otb
+// doesn't flag as stackable.
+static const unsigned short ITEM_BLANK_RUNE = 2260;
+
+static bool hasCountByte(const ItemType &it)
+{
+	return it.stackable || it.isSplash() || it.isFluidContainer() ||
+		it.group == ITEM_GROUP_RUNE || it.id == ITEM_BLANK_RUNE;
+}
+
+static unsigned char countByte(const ItemType &it, unsigned short countOrSubtype)
+{
+	// a rune always has at least one charge; the blank rune has none stored
+	if((it.group == ITEM_GROUP_RUNE || it.id == ITEM_BLANK_RUNE) && countOrSubtype == 0)
+		return 1;
+	return (unsigned char)countOrSubtype;
+}
+
 void NetworkMessage::AddItem(unsigned short id, unsigned char count)
 {
 	const ItemType &it = Item::items[id];
 
 	AddU16(it.clientId);
 
-	if(it.stackable || it.isSplash() || it.isFluidContainer())
-		AddByte(count);
+	if(hasCountByte(it))
+		AddByte(countByte(it, count));
 }
 
 void NetworkMessage::AddItem(const Item *item)
@@ -264,8 +283,8 @@ void NetworkMessage::AddItem(const Item *item)
 
 	AddU16(it.clientId);
 
-	if(it.stackable || it.isSplash() || it.isFluidContainer())
-    AddByte((unsigned char)item->getItemCountOrSubtype());
+	if(hasCountByte(it))
+		AddByte(countByte(it, item->getItemCountOrSubtype()));
 }
 
 void NetworkMessage::AddItemId(const Item *item)

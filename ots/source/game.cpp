@@ -4324,6 +4324,8 @@ bool Game::playerUseItemEx(Player *player, const Position& posFrom,const unsigne
 								FreeThing(item);
 							}
 						}
+						else // the 7.6 client shows rune charges, keep them current
+							sendUpdateThing(player, posFrom, item, stack_from);
 					}
 				}
 				else
@@ -4392,6 +4394,8 @@ bool Game::playerUseBattleWindow(Player *player, Position &posFrom, unsigned cha
 								FreeThing(item);
 							}
 						}
+						else // the 7.6 client shows rune charges, keep them current
+							sendUpdateThing(player, posFrom, item, stackpos);
 					}
 				}
 				else
