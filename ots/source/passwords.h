@@ -24,12 +24,16 @@ bool setPasswordType(const std::string& passwordtype, const std::string& md5pass
 passwordType_t getPasswordType();
 const char* getPasswordTypeName();
 
-// The value to store for a password typed by a player: plain text, or the
-// hash as lowercase hex (as MyAAC stores it).
-std::string hashPassword(const std::string& plain);
+// The value to store for a password typed by a player: salt + password, as
+// plain text or hashed (lowercase hex), the way MyAAC stores it when the
+// accounts table has a salt column.
+std::string hashPassword(const std::string& plain, const std::string& salt = "");
 
 // Does a typed password match the stored value? Hex hashes compare case-insensitively.
-bool passwordTest(const std::string& plain, const std::string& stored);
+bool passwordTest(const std::string& plain, const std::string& stored, const std::string& salt = "");
+
+// A new random salt (10 letters and digits, like MyAAC's).
+std::string newPasswordSalt();
 
 // Is the stored value already a hash of the configured type (hex of the right length)?
 bool isPasswordHashed(const std::string& stored);

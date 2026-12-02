@@ -63,7 +63,9 @@ std::string AccountCreator::process(std::string request)
 
 	Account account;
 	account.accnumber = accnumber;
-	account.password = hashPassword(pass);
+	if (g_config.getGlobalString("sourcedata") == "SQL")	// XML account files have no salt
+		account.salt = newPasswordSalt();
+	account.password = hashPassword(pass, account.salt);
 	account.charList.push_back(name);
 
 		// load player template (same names as the website's character samples)

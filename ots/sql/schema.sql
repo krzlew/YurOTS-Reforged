@@ -10,7 +10,8 @@
 
 CREATE TABLE IF NOT EXISTS accounts (
   id          INT UNSIGNED NOT NULL,              -- account number
-  password    VARCHAR(255) NOT NULL DEFAULT '',   -- plain, md5 or sha1 hex (passwordtype in config.lua)
+  password    VARCHAR(255) NOT NULL DEFAULT '',   -- hash of salt + password (passwordtype in config.lua)
+  salt        VARCHAR(40) NOT NULL DEFAULT '',    -- random per account; MyAAC uses it too
   type        INT NOT NULL DEFAULT 0,
   premdays    INT NOT NULL DEFAULT 0,
   email       VARCHAR(255) NOT NULL DEFAULT '',   -- web

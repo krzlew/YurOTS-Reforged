@@ -593,7 +593,10 @@ bool IOPlayerSQL::importXml()
 		}
 		// XML accounts kept plain passwords unless md5passwords was on
 		if (!isPasswordHashed(account.password))
-			account.password = hashPassword(account.password);
+		{
+			account.salt = newPasswordSalt();
+			account.password = hashPassword(account.password, account.salt);
+		}
 		if (!accountsSql.saveAccount(account))
 		{
 			++failed;

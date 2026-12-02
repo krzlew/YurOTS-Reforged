@@ -221,7 +221,7 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 				//sprintf(accstring, "%i", accnumber);
 
 				Account account = IOAccount::instance()->loadAccount(accnumber);
-				if (account.accnumber == accnumber && passwordTest(password,account.password)) // seems to be a successful load
+				if (account.accnumber == accnumber && passwordTest(password, account.password, account.salt)) // seems to be a successful load
 				{
 					msg.AddByte(0x14);
 					std::stringstream motd;
@@ -277,8 +277,8 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 			}
 			else{
 				OTSYS_SLEEP(1000);
-				std::string acc_pass;
-				if(IOAccount::instance()->getPassword(accnumber, name, acc_pass) && passwordTest(password,acc_pass))
+				std::string acc_pass, acc_salt;
+				if(IOAccount::instance()->getPassword(accnumber, name, acc_pass, acc_salt) && passwordTest(password, acc_pass, acc_salt))
 				{
 					bool isLocked = true;
 					OTSYS_THREAD_LOCK(g_game.gameLock, "ConnectionHandler()")

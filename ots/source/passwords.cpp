@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
+#include <random>
 
 namespace {
 
@@ -133,21 +134,32 @@ const char* getPasswordTypeName()
 	}
 }
 
-std::string hashPassword(const std::string& plain)
+std::string hashPassword(const std::string& plain, const std::string& salt)
 {
 	switch (passwordType)
 	{
-		case PASSWORD_TYPE_MD5: return md5Hex(plain);
-		case PASSWORD_TYPE_SHA1: return sha1Hex(plain);
-		default: return plain;
+		case PASSWORD_TYPE_MD5: return md5Hex(salt + plain);
+		case PASSWORD_TYPE_SHA1: return sha1Hex(salt + plain);
+		default: return salt + plain;
 	}
 }
 
-bool passwordTest(const std::string& plain, const std::string& stored)
+bool passwordTest(const std::string& plain, const std::string& stored, const std::string& salt)
 {
 	if (passwordType == PASSWORD_TYPE_PLAIN)
-		return plain == stored;
-	return hashPassword(plain) == lower(stored);
+		return salt + plain == stored;
+	return hashPassword(plain, salt) == lower(stored);
+}
+
+std::string newPasswordSalt()
+{
+	static const char chars[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+	std::random_device random;
+	std::uniform_int_distribution<int> pick(0, (int)sizeof(chars) - 2);
+	std::string salt;
+	for (int i = 0; i < 10; ++i)
+		salt += chars[pick(random)];
+	return salt;
 }
 
 bool isPasswordHashed(const std::string& stored)

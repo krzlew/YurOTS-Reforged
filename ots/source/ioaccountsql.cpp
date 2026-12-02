@@ -25,12 +25,13 @@ Account IOAccountSQL::loadAccount(unsigned long accno)
 	std::lock_guard<std::recursive_mutex> guard(db.getLock());
 
 	std::ostringstream query;
-	query << "SELECT password, type, premdays FROM accounts WHERE id = " << accno;
+	query << "SELECT password, salt, type, premdays FROM accounts WHERE id = " << accno;
 	DBResultPtr result = db.storeQuery(query.str());
 	if (!result || !result->next())
 		return acc;
 
 	acc.password = result->getString("password");
+	acc.salt = result->getString("salt");
 	acc.accType = (int)result->getInt("type");
 	acc.premDays = (int)result->getInt("premdays");
 
@@ -49,13 +50,13 @@ Account IOAccountSQL::loadAccount(unsigned long accno)
 	return acc;
 }
 
-bool IOAccountSQL::getPassword(unsigned long accno, const std::string &name, std::string &password)
+bool IOAccountSQL::getPassword(unsigned long accno, const std::string &name, std::string &password, std::string &salt)
 {
 	Database& db = Database::instance();
 	std::lock_guard<std::recursive_mutex> guard(db.getLock());
 
 	std::ostringstream query;
-	query << "SELECT a.password, p.name FROM accounts a JOIN players p ON p.account_id = a.id"
+	query << "SELECT a.password, a.salt, p.name FROM accounts a JOIN players p ON p.account_id = a.id"
 	      << " WHERE a.id = " << accno << " AND p.name = " << db.escape(name);
 	DBResultPtr result = db.storeQuery(query.str());
 	if (!result || !result->next())
@@ -66,6 +67,7 @@ bool IOAccountSQL::getPassword(unsigned long accno, const std::string &name, std
 		return false;
 
 	password = result->getString("password");
+	salt = result->getString("salt");
 	return true;
 }
 
@@ -86,10 +88,11 @@ bool IOAccountSQL::saveAccount(const Account& account)
 	std::lock_guard<std::recursive_mutex> guard(db.getLock());
 
 	std::ostringstream query;
-	query << "INSERT INTO accounts (id, password, type, premdays) VALUES ("
-	      << account.accnumber << ", " << db.escape(account.password) << ", "
+	query << "INSERT INTO accounts (id, password, salt, type, premdays) VALUES ("
+	      << account.accnumber << ", " << db.escape(account.password) << ", " << db.escape(account.salt) << ", "
 	      << account.accType << ", " << account.premDays << ")"
-	      << " ON DUPLICATE KEY UPDATE password = VALUES(password), type = VALUES(type), premdays = VALUES(premdays)";
+	      << " ON DUPLICATE KEY UPDATE password = VALUES(password), salt = VALUES(salt), type = VALUES(type),"
+	      << " premdays = VALUES(premdays)";
 	return db.execute(query.str());
 }
 #endif //YUR_BUILTIN_AAC

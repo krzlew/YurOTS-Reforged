@@ -29,7 +29,7 @@ What changed against the 2006 code:
   New Lua functions for spell scripts (`getCreatureId`, `getTopItemId`, `canCastAt`, `sendMagicEffect`, `curePoison`, `paralyze`, `destroyFields`, `desintegrate`, `animateDead`, `convinceCreature`) back them. Monster attacks that pointed at missing spells (Demon, Witch, Old Widow, Orshabaal, fire devils and others) now work.
 - **MySQL backend** (new): `sourcedata = "SQL"` stores accounts, players, items, depots, storage, deaths, spells and VIP lists in MySQL/MariaDB, in the table layout of OTHire/TFS that MyAAC reads. The XML backend still works.
 - **Website** (new): MyAAC runs next to the server. Players create accounts and characters there; it shows highscores, the online list and character pages.
-- **Passwords**: `passwordtype` stores account passwords as `plain`, `md5` or `sha1` (`md5passwords = "yes"` still works). The built-in account maker now stores the hash too; before, its accounts could not log in with md5 passwords.
+- **Passwords**: `passwordtype` stores account passwords as `plain`, `md5` or `sha1` (`md5passwords = "yes"` still works). In SQL mode every account has a random salt, as in MyAAC. MyAAC can't use a slow hash such as bcrypt, so sha1 with a salt is the strongest option both sides share. The built-in account maker now stores the hash too; before, its accounts could not log in with md5 passwords.
 - **Config**: `config.lua` is read from the working directory, falling back to `~/.otserv/config.lua`. Selected settings can be overridden by environment variables (see below). The new `localips` option is needed behind NAT/Docker.
 
 ## Running with Docker

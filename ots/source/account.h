@@ -43,6 +43,7 @@ public:
 
   std::string name;
   std::string password;
+  std::string salt;	// prepended to the password before hashing (SQL only)
 
   std::list<std::string> charList;
 
