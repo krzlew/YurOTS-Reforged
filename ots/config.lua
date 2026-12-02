@@ -45,8 +45,9 @@ localips = os.getenv("OTS_LOCAL_IPS") or "yes"
 motd = "Welcome to YurOTS"
 motdnum="0"
 
--- use md5 passwords for accounts, yes/no
-md5passwords = "no"
+-- how account passwords are stored: plain, md5 or sha1 (hex). The website
+-- (MyAAC) must use the same type. The old md5passwords = "yes" still means md5.
+passwordtype = os.getenv("OTS_PASSWORD_TYPE") or "plain"
 
 -- world type. options: pvp, no-pvp, pvp-enforced
 worldtype = "pvp"

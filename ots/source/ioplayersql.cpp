@@ -18,49 +18,86 @@
 #include "container.h"
 #include "item.h"
 #include "luascript.h"
+#include "passwords.h"
 
 #include <algorithm>
+#include <ctime>
 #include <filesystem>
 #include <iostream>
 #include <map>
 #include <sstream>
 
 #include <libxml/parser.h>
+#include <arpa/inet.h>
 
 extern LuaScript g_config;
 
 namespace {
 
-enum ItemLocation {
-	LOCATION_CONTAINER = 0,
-	LOCATION_INVENTORY = 1,
-	LOCATION_DEPOT = 2
-};
-
-// Item attributes as written by Item::serialize() (and Teleport::serialize()),
-// mapped to player_items columns.
+// Item attributes as written by Item::serialize() (and Teleport::serialize()).
+// "count" goes in its own column; the others are packed into the attributes
+// blob as records of: 1 byte tag, 2 bytes length (little endian), the value
+// as text. Unknown tags are skipped on load.
 struct ItemAttribute {
+	unsigned char tag;
 	const char* xmlName;
-	const char* column;
-	bool isText;
 };
 
 const ItemAttribute itemAttributes[] = {
-	{"count", "count", false},
-	{"actionId", "action_id", false},
-	{"uniqueId", "unique_id", false},
-	{"charges", "charges", false},
-	{"time", "decay_time", false},
-	{"text", "text", true},
-	{"special_description", "special_description", true},
-	{"destx", "dest_x", false},
-	{"desty", "dest_y", false},
-	{"destz", "dest_z", false},
+	{1, "actionId"},
+	{2, "uniqueId"},
+	{3, "charges"},
+	{4, "time"},
+	{5, "text"},
+	{6, "special_description"},
+	{7, "destx"},
+	{8, "desty"},
+	{9, "destz"},
 };
 
-std::string sqlInt(const char* value)
+// player_items: pid 1-10 is an inventory slot. player_depotitems: pid up to
+// MAX_DEPOT_ID is a depot id. A larger pid is the sid of the parent container.
+const int FIRST_SID = 101;
+const int MAX_DEPOT_ID = 100;
+
+std::string packAttributes(xmlNodePtr node)
 {
-	return value ? std::to_string(strtoll(value, NULL, 10)) : std::string("NULL");
+	std::string blob;
+	for (const ItemAttribute& attr : itemAttributes)
+	{
+		char* value = (char*)xmlGetProp(node, (const xmlChar*)attr.xmlName);
+		if (!value)
+			continue;
+		std::string text(value);
+		xmlFree(value);
+		if (text.size() > 0xFFFF)
+			text.resize(0xFFFF);
+		blob += (char)attr.tag;
+		blob += (char)(text.size() & 0xFF);
+		blob += (char)(text.size() >> 8);
+		blob += text;
+	}
+	return blob;
+}
+
+void unpackAttributes(const std::string& blob, xmlNodePtr node)
+{
+	size_t pos = 0;
+	while (pos + 3 <= blob.size())
+	{
+		unsigned char tag = (unsigned char)blob[pos];
+		size_t size = (unsigned char)blob[pos + 1] | ((size_t)(unsigned char)blob[pos + 2] << 8);
+		pos += 3;
+		if (pos + size > blob.size())
+			break;
+		std::string value = blob.substr(pos, size);
+		pos += size;
+		for (const ItemAttribute& attr : itemAttributes)
+		{
+			if (attr.tag == tag)
+				xmlSetProp(node, (const xmlChar*)attr.xmlName, (const xmlChar*)value.c_str());
+		}
+	}
 }
 
 std::string joinRows(const std::vector<std::string>& rows, size_t from, size_t to)
@@ -87,6 +124,63 @@ bool insertRows(Database& db, const std::string& head, const std::vector<std::st
 	return true;
 }
 
+// Builds the items of one table (player_items or player_depotitems). Rows come
+// in sid order, so a container is always loaded before the items inside it.
+// place(pid, item) puts a top-level item; it returns false when it can't.
+template <typename Place>
+void loadItems(Database& db, const std::string& table, const std::string& pid, const std::string& name, Place place)
+{
+	DBResultPtr result = db.storeQuery("SELECT sid, pid, itemtype, count, attributes FROM " + table +
+	                                   " WHERE player_id = " + pid + " ORDER BY sid");
+	std::map<int, Container*> containers;
+	while (result && result->next())
+	{
+		unsigned int itemId = (unsigned int)result->getInt("itemtype");
+		int sid = (int)result->getInt("sid");
+		int parentId = (int)result->getInt("pid");
+		int count = (int)result->getInt("count");
+
+		// rebuild the attribute node that Item::unserialize() expects
+		xmlNodePtr node = xmlNewNode(NULL, (const xmlChar*)"item");
+		xmlSetProp(node, (const xmlChar*)"id", (const xmlChar*)std::to_string(itemId).c_str());
+		if (count > 0)
+			xmlSetProp(node, (const xmlChar*)"count", (const xmlChar*)std::to_string(count).c_str());
+		if (!result->isNull("attributes"))
+			unpackAttributes(result->getString("attributes"), node);
+
+		Item* item = Item::CreateItem(itemId);
+		if (!item)
+		{
+			std::cout << "Player " << name << ": unknown item " << itemId << " in " << table << std::endl;
+			xmlFreeNode(node);
+			continue;
+		}
+		item->unserialize(node);
+		xmlFreeNode(node);
+
+		Container* container = dynamic_cast<Container*>(item);
+		bool placed;
+		if (parentId >= FIRST_SID)
+		{
+			std::map<int, Container*>::iterator parent = containers.find(parentId);
+			placed = parent != containers.end();
+			if (placed)
+				parent->second->addItem(item);
+		}
+		else
+			placed = place(parentId, item, container);
+
+		if (!placed)
+		{
+			std::cout << "Player " << name << ": item " << sid << " in " << table << " has no place" << std::endl;
+			delete item;
+			continue;
+		}
+		if (container)
+			containers[sid] = container;
+	}
+}
+
 } // namespace
 
 IOPlayerSQL::IOPlayerSQL()
@@ -101,12 +195,20 @@ bool IOPlayerSQL::playerExists(const std::string& name)
 	return result && result->next();
 }
 
+void IOPlayerSQL::setOnline(Player* player, bool online)
+{
+	Database& db = Database::instance();
+	std::lock_guard<std::recursive_mutex> guard(db.getLock());
+	db.execute(std::string("UPDATE players SET online = ") + (online ? "1" : "0") +
+	           " WHERE name = " + db.escape(player->getName()));
+}
+
 bool IOPlayerSQL::loadPlayer(Player* player, std::string name)
 {
 	Database& db = Database::instance();
 	std::lock_guard<std::recursive_mutex> guard(db.getLock());
 
-	DBResultPtr result = db.storeQuery("SELECT * FROM players WHERE name = " + db.escape(name));
+	DBResultPtr result = db.storeQuery("SELECT * FROM players WHERE name = " + db.escape(name) + " AND deleted = 0");
 	if (!result || !result->next())
 		return false;
 
@@ -120,7 +222,8 @@ bool IOPlayerSQL::loadPlayer(Player* player, std::string name)
 
 	player->accountNumber = accountNumber;
 	player->sex = (playersex_t)result->getInt("sex");
-	player->setDirection((Direction)result->getInt("lookdir"));
+	int direction = (int)result->getInt("direction");
+	player->setDirection((Direction)(direction >= NORTH && direction <= WEST ? direction : SOUTH));
 	player->experience = (exp_t)result->getInt("experience");
 	player->level = (int)result->getInt("level");
 	player->maglevel = (int)result->getInt("maglevel");
@@ -128,12 +231,12 @@ bool IOPlayerSQL::loadPlayer(Player* player, std::string name)
 	player->access = (int)result->getInt("access");
 #ifdef YUR_PREMIUM_PROMOTION
 	player->premiumTicks = (int)result->getInt("premticks");
-	player->promoted = result->getInt("promoted") != 0;
+	player->promoted = result->getInt("promotion") != 0;
 #endif //YUR_PREMIUM_PROMOTION
 #ifdef TLM_SKULLS_PARTY
 	player->banned = result->getInt("banned") != 0;
 #endif //TLM_SKULLS_PARTY
-	player->capacity = (double)result->getInt("capacity");
+	player->capacity = (double)result->getInt("cap");
 	player->setNormalSpeed();
 	player->lastLoginSaved = (time_t)result->getInt("lastlogin");
 
@@ -155,30 +258,53 @@ bool IOPlayerSQL::loadPlayer(Player* player, std::string name)
 	player->looklegs = (int)result->getInt("looklegs");
 	player->lookfeet = (int)result->getInt("lookfeet");
 
-	player->pos.x = (int)result->getInt("pos_x");
-	player->pos.y = (int)result->getInt("pos_y");
-	player->pos.z = (int)result->getInt("pos_z");
+	player->pos.x = (int)result->getInt("posx");
+	player->pos.y = (int)result->getInt("posy");
+	player->pos.z = (int)result->getInt("posz");
 	player->masterPos.x = (int)result->getInt("temple_x");
 	player->masterPos.y = (int)result->getInt("temple_y");
 	player->masterPos.z = (int)result->getInt("temple_z");
+	int townId = (int)result->getInt("town_id");
 
 #ifdef TLM_SKULLS_PARTY
 	player->skullType = (skull_t)result->getInt("skull_type");
 	player->skullKills = (int)result->getInt("skull_kills");
-	player->skullTicks = (int)result->getInt("skull_ticks");
+	player->skullTicks = (int)result->getInt("skull_time");
 	player->absolveTicks = (int)result->getInt("absolve_ticks");
 #endif //TLM_SKULLS_PARTY
 
+	// characters made on the website have no temple and no position yet
+	if (player->masterPos.x == 0 && player->masterPos.y == 0 && player->masterPos.z == 0)
+	{
+		result = db.storeQuery("SELECT posx, posy, posz FROM towns WHERE id = " + std::to_string(townId));
+		bool found = result && result->next();
+		if (!found)
+		{
+			result = db.storeQuery("SELECT posx, posy, posz FROM towns ORDER BY id LIMIT 1");
+			found = result && result->next();
+		}
+		if (!found)
+		{
+			std::cout << "Player " << name << " has no temple and town " << townId << " is not in the towns table" << std::endl;
+			return false;
+		}
+		player->masterPos.x = (int)result->getInt("posx");
+		player->masterPos.y = (int)result->getInt("posy");
+		player->masterPos.z = (int)result->getInt("posz");
+	}
+	if (player->pos.x == 0 && player->pos.y == 0 && player->pos.z == 0)
+		player->pos = player->masterPos;
+
 	std::string pid = std::to_string(playerId);
 
-	result = db.storeQuery("SELECT skill_id, level, tries FROM player_skills WHERE player_id = " + pid);
+	result = db.storeQuery("SELECT skillid, value, count FROM player_skills WHERE player_id = " + pid);
 	while (result && result->next())
 	{
-		int s_id = (int)result->getInt("skill_id");
+		int s_id = (int)result->getInt("skillid");
 		if (s_id < 0 || s_id > 6)
 			continue;
-		player->skills[s_id][SKILL_LEVEL] = (unsigned int)result->getInt("level");
-		player->skills[s_id][SKILL_TRIES] = (unsigned int)result->getInt("tries");
+		player->skills[s_id][SKILL_LEVEL] = (unsigned int)result->getInt("value");
+		player->skills[s_id][SKILL_TRIES] = (unsigned int)result->getInt("count");
 		player->skills[s_id][SKILL_PERCENT] = (unsigned int)(100*(player->skills[s_id][SKILL_TRIES])/(1.*player->getReqSkillTries(s_id, (player->skills[s_id][SKILL_LEVEL]+1), player->vocation)));
 	}
 
@@ -189,74 +315,30 @@ bool IOPlayerSQL::loadPlayer(Player* player, std::string name)
 #endif //YUR_LEARN_SPELLS
 
 #ifdef JD_DEATH_LIST
-	result = db.storeQuery("SELECT killer, level, time FROM player_deaths WHERE player_id = " + pid + " ORDER BY position");
+	result = db.storeQuery("SELECT killed_by, level, time FROM player_deaths WHERE player_id = " + pid + " ORDER BY time, id");
 	while (result && result->next())
 	{
 		Death death;
-		death.killer = result->getString("killer");
+		death.killer = result->getString("killed_by");
 		death.level = (int)result->getInt("level");
 		death.time = (time_t)result->getInt("time");
 		player->deathList.push_back(death);
 	}
 #endif //JD_DEATH_LIST
 
-	// items: parents always come before their children in sid order
-	result = db.storeQuery("SELECT * FROM player_items WHERE player_id = " + pid + " ORDER BY sid");
-	std::map<unsigned long, Container*> containers;
-	while (result && result->next())
-	{
-		unsigned int itemId = (unsigned int)result->getInt("item_id");
-
-		// rebuild the attribute node that Item::unserialize() expects
-		xmlNodePtr node = xmlNewNode(NULL, (const xmlChar*)"item");
-		xmlSetProp(node, (const xmlChar*)"id", (const xmlChar*)std::to_string(itemId).c_str());
-		for (const ItemAttribute& attr : itemAttributes)
-		{
-			if (result->isNull(attr.column))
-				continue;
-			std::string value = attr.isText ? result->getString(attr.column) : std::to_string(result->getInt(attr.column));
-			xmlSetProp(node, (const xmlChar*)attr.xmlName, (const xmlChar*)value.c_str());
-		}
-
-		Item* item = Item::CreateItem(itemId);
-		item->unserialize(node);
-		xmlFreeNode(node);
-
-		Container* container = dynamic_cast<Container*>(item);
-		unsigned long sid = (unsigned long)result->getInt("sid");
-		unsigned long parentSid = (unsigned long)result->getInt("parent_sid");
-		int location = (int)result->getInt("location");
-		int position = (int)result->getInt("position");
-
-		if (parentSid != 0)
-		{
-			std::map<unsigned long, Container*>::iterator parent = containers.find(parentSid);
-			if (parent == containers.end())
-			{
-				std::cout << "Player " << name << ": item " << sid << " has no parent container" << std::endl;
-				delete item;
-				continue;
-			}
-			parent->second->addItem(item);
-		}
-		else if (location == LOCATION_INVENTORY)
-		{
-			//we dont want to sendinventory before login
-			player->addItemInventory(item, position, true);
-		}
-		else if (location == LOCATION_DEPOT && container)
-		{
-			player->addDepot(container, position);
-		}
-		else
-		{
-			delete item;
-			continue;
-		}
-
-		if (container)
-			containers[sid] = container;
-	}
+	loadItems(db, "player_items", pid, name, [player](int slot, Item* item, Container*) {
+		if (slot < 1 || slot > 10)
+			return false;
+		//we dont want to sendinventory before login
+		player->addItemInventory(item, slot, true);
+		return true;
+	});
+	loadItems(db, "player_depotitems", pid, name, [player](int depotId, Item*, Container* container) {
+		if (!container)
+			return false;
+		player->addDepot(container, depotId);
+		return true;
+	});
 
 	result = db.storeQuery("SELECT `key`, value FROM player_storage WHERE player_id = " + pid);
 	while (result && result->next())
@@ -276,28 +358,20 @@ bool IOPlayerSQL::loadPlayer(Player* player, std::string name)
 }
 
 void IOPlayerSQL::addItemRows(std::vector<std::string>& rows, unsigned long playerId, Item* item,
-                              unsigned long& sid, unsigned long parentSid, int location, int position)
+                              int& sid, int parentId)
 {
 	Database& db = Database::instance();
-	unsigned long mySid = ++sid;
+	int mySid = sid++;
 
 	xmlNodePtr node = item->serialize();
+	char* count = (char*)xmlGetProp(node, (const xmlChar*)"count");
+	std::string attributes = packAttributes(node);
 	std::ostringstream row;
-	row << "(" << playerId << "," << mySid << "," << parentSid << "," << location << "," << position
-	    << "," << item->getID();
-	for (const ItemAttribute& attr : itemAttributes)
-	{
-		char* value = (char*)xmlGetProp(node, (const xmlChar*)attr.xmlName);
-		if (!value)
-			row << ",NULL";
-		else if (attr.isText)
-			row << "," << db.escape(value);
-		else
-			row << "," << sqlInt(value);
-		if (value)
-			xmlFree(value);
-	}
-	row << ")";
+	row << "(" << playerId << "," << mySid << "," << parentId << "," << item->getID() << ","
+	    << (count ? strtol(count, NULL, 10) : 0) << ","
+	    << (attributes.empty() ? std::string("NULL") : db.escape(attributes)) << ")";
+	if (count)
+		xmlFree(count);
 	xmlFreeNode(node);
 	rows.push_back(row.str());
 
@@ -306,7 +380,7 @@ void IOPlayerSQL::addItemRows(std::vector<std::string>& rows, unsigned long play
 	if (container)
 	{
 		for (int i = (int)container->size() - 1; i >= 0; --i)
-			addItemRows(rows, playerId, container->getItem(i), sid, mySid, LOCATION_CONTAINER, 0);
+			addItemRows(rows, playerId, container->getItem(i), sid, mySid);
 	}
 }
 
@@ -325,33 +399,39 @@ bool IOPlayerSQL::savePlayer(Player* player)
 	if (result && result->next())
 		playerId = (unsigned long)result->getInt("id");
 
-	int lookdir = (int)player->getDirection();
-	if (lookdir < NORTH || lookdir > WEST)	// XML save writes only the 4 main directions
-		lookdir = NORTH;
+	int direction = (int)player->getDirection();
+	if (direction < NORTH || direction > WEST)	// XML save writes only the 4 main directions
+		direction = NORTH;
+
+	// removed from the map = saved on logout (or a player that never logged in)
+	bool online = !player->isRemoved;
 
 	std::ostringstream values;
 	values << "account_id = " << player->accountNumber
 	       << ", sex = " << (int)player->sex
-	       << ", lookdir = " << lookdir
+	       << ", direction = " << direction
 	       << ", experience = " << (long long)player->experience
 	       << ", level = " << player->level
 	       << ", maglevel = " << player->maglevel
 	       << ", vocation = " << (int)player->vocation
 	       << ", access = " << player->access
-	       << ", capacity = " << (long long)player->getCapacity()
+	       << ", group_id = " << player->access + 1	// web/server/data/XML/groups.xml
+	       << ", cap = " << (long long)player->getCapacity()
 	       << ", lastlogin = " << (long long)player->lastlogin
+	       << ", lastip = " << ntohl((uint32_t)player->lastip)
+	       << ", online = " << (online ? 1 : 0)
 #ifdef YUR_PREMIUM_PROMOTION
 	       << ", premticks = " << player->premiumTicks
-	       << ", promoted = " << (player->promoted ? 1 : 0)
+	       << ", promotion = " << (player->promoted ? 1 : 0)
 #endif //YUR_PREMIUM_PROMOTION
 #ifdef TLM_SKULLS_PARTY
 	       << ", banned = " << (player->banned ? 1 : 0)
 	       << ", skull_type = " << (int)player->skullType
 	       << ", skull_kills = " << player->skullKills
-	       << ", skull_ticks = " << player->skullTicks
+	       << ", skull_time = " << player->skullTicks
 	       << ", absolve_ticks = " << player->absolveTicks
 #endif //TLM_SKULLS_PARTY
-	       << ", pos_x = " << player->pos.x << ", pos_y = " << player->pos.y << ", pos_z = " << player->pos.z
+	       << ", posx = " << player->pos.x << ", posy = " << player->pos.y << ", posz = " << player->pos.z
 	       << ", temple_x = " << player->masterPos.x << ", temple_y = " << player->masterPos.y
 	       << ", temple_z = " << player->masterPos.z
 	       << ", health = " << player->health << ", healthmax = " << player->healthmax
@@ -361,10 +441,13 @@ bool IOPlayerSQL::savePlayer(Player* player)
 	       << ", looktype = " << player->lookmaster << ", lookhead = " << player->lookhead
 	       << ", lookbody = " << player->lookbody << ", looklegs = " << player->looklegs
 	       << ", lookfeet = " << player->lookfeet;
+	if (!online && player->lastlogin)
+		values << ", lastlogout = " << (long long)std::time(NULL);
 
 	if (playerId == 0)
 	{
-		if (!db.execute("INSERT INTO players SET name = " + name + ", " + values.str()))
+		if (!db.execute("INSERT INTO players SET name = " + name + ", created = " +
+		                std::to_string((long long)std::time(NULL)) + ", " + values.str()))
 			return false;
 		playerId = (unsigned long)db.lastInsertId();
 	}
@@ -372,7 +455,8 @@ bool IOPlayerSQL::savePlayer(Player* player)
 		return false;
 
 	std::string pid = std::to_string(playerId);
-	const char* childTables[] = {"player_skills", "player_spells", "player_deaths", "player_storage", "player_items"};
+	const char* childTables[] = {"player_skills", "player_spells", "player_deaths", "player_storage",
+	                             "player_items", "player_depotitems"};
 	for (const char* table : childTables)
 	{
 		if (!db.execute(std::string("DELETE FROM ") + table + " WHERE player_id = " + pid))
@@ -385,7 +469,7 @@ bool IOPlayerSQL::savePlayer(Player* player)
 		rows.push_back("(" + pid + "," + std::to_string(i) + "," + std::to_string(player->skills[i][SKILL_LEVEL])
 		               + "," + std::to_string(player->skills[i][SKILL_TRIES]) + ")");
 	}
-	if (!insertRows(db, "INSERT INTO player_skills (player_id, skill_id, level, tries) VALUES ", rows))
+	if (!insertRows(db, "INSERT INTO player_skills (player_id, skillid, value, count) VALUES ", rows))
 		return false;
 
 #ifdef YUR_LEARN_SPELLS
@@ -401,13 +485,16 @@ bool IOPlayerSQL::savePlayer(Player* player)
 
 #ifdef JD_DEATH_LIST
 	rows.clear();
-	int deathPos = 0;
 	for (std::list<Death>::iterator it = player->deathList.begin(); it != player->deathList.end(); ++it)
 	{
-		rows.push_back("(" + pid + "," + std::to_string(deathPos++) + "," + db.escape(it->killer) + ","
-		               + std::to_string(it->level) + "," + std::to_string((long long)it->time) + ")");
+		// the death list keeps only the killer's name; it is a player if one has that name
+		std::string killer = db.escape(it->killer);
+		std::string isPlayer = "EXISTS(SELECT 1 FROM players WHERE name = " + killer + ")";
+		rows.push_back("(" + pid + "," + std::to_string((long long)it->time) + "," + std::to_string(it->level) + ","
+		               + killer + "," + isPlayer + "," + killer + "," + isPlayer + ")");
 	}
-	if (!insertRows(db, "INSERT INTO player_deaths (player_id, position, killer, level, time) VALUES ", rows))
+	if (!insertRows(db, "INSERT INTO player_deaths (player_id, time, level, killed_by, is_player, "
+	                    "mostdamage_by, mostdamage_is_player) VALUES ", rows))
 		return false;
 #endif //JD_DEATH_LIST
 
@@ -417,18 +504,30 @@ bool IOPlayerSQL::savePlayer(Player* player)
 	if (!insertRows(db, "INSERT INTO player_storage (player_id, `key`, value) VALUES ", rows))
 		return false;
 
+	const std::string itemColumns = " (player_id, sid, pid, itemtype, count, attributes) VALUES ";
 	rows.clear();
-	unsigned long sid = 0;
+	int sid = FIRST_SID;
 	for (int i = 1; i <= 10; i++)
 	{
 		if (player->items[i])
-			addItemRows(rows, playerId, player->items[i], sid, 0, LOCATION_INVENTORY, i);
+			addItemRows(rows, playerId, player->items[i], sid, i);
 	}
+	if (!insertRows(db, "INSERT INTO player_items" + itemColumns, rows))
+		return false;
+
+	rows.clear();
+	sid = FIRST_SID;
 	for (DepotMap::reverse_iterator it = player->depots.rbegin(); it != player->depots.rend(); ++it)
-		addItemRows(rows, playerId, it->second, sid, 0, LOCATION_DEPOT, (int)it->first);
-	if (!insertRows(db, "INSERT INTO player_items (player_id, sid, parent_sid, location, position, item_id, "
-	                    "count, action_id, unique_id, charges, decay_time, text, special_description, "
-	                    "dest_x, dest_y, dest_z) VALUES ", rows))
+	{
+		if (it->first > (unsigned long)MAX_DEPOT_ID)
+		{
+			std::cout << "Player " << player->getName() << ": depot " << it->first << " not saved (ids above "
+			          << MAX_DEPOT_ID << " are not supported)" << std::endl;
+			continue;
+		}
+		addItemRows(rows, playerId, it->second, sid, (int)it->first);
+	}
+	if (!insertRows(db, "INSERT INTO player_depotitems" + itemColumns, rows))
 		return false;
 
 #ifdef ELEM_VIP_LIST
@@ -462,6 +561,11 @@ bool IOPlayerSQL::importXml()
 
 	if (!Database::instance().connect())
 		return false;
+	if (!setPasswordType(g_config.getGlobalString("passwordtype"), g_config.getGlobalString("md5passwords")))
+	{
+		std::cout << "unknown passwordtype (use plain, md5 or sha1)" << std::endl;
+		return false;
+	}
 
 	std::string datadir = g_config.getGlobalString("datadir");
 	IOAccountXML accountsXml;
@@ -486,6 +590,17 @@ bool IOPlayerSQL::importXml()
 			std::cout << "skipped account file " << entry.path() << std::endl;
 			++failed;
 			continue;
+		}
+		// Account 1 owns the character templates that new characters are copied
+		// from; its sample password is "1". Nobody needs to log in to it.
+		if (accno == 1)
+			account.password = newPasswordSalt() + newPasswordSalt() + newPasswordSalt();
+
+		// XML accounts kept plain passwords unless md5passwords was on
+		if (!isPasswordHashed(account.password))
+		{
+			account.salt = newPasswordSalt();
+			account.password = hashPassword(account.password, account.salt);
 		}
 		if (!accountsSql.saveAccount(account))
 		{
@@ -538,6 +653,14 @@ bool IOPlayerSQL::importXml()
 
 	if (ec)
 		std::cout << "cannot read " << datadir << ": " << ec.message() << std::endl;
+
+	// the website shows the town of the temple and hides the character templates
+	Database& db = Database::instance();
+	if (!db.execute("UPDATE players p JOIN towns t ON p.temple_x = t.posx AND p.temple_y = t.posy AND p.temple_z = t.posz"
+	                " SET p.town_id = t.id") ||
+	    !db.execute("UPDATE players SET hide = 1 WHERE name IN ('Rook Sample', 'Sorcerer Sample', 'Druid Sample',"
+	                " 'Paladin Sample', 'Knight Sample')"))
+		++failed;
 
 	std::cout << ":: Imported " << accounts << " accounts and " << players << " players";
 	if (failed)

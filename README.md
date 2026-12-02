@@ -11,6 +11,7 @@ This repository starts from the original **YurOTS 0.9.4f** release, imported as-
 | --- | --- |
 | Build with CMake on a current Linux toolchain and modern C++ | Done: GCC 14, C++20, Lua 5.4, no Boost |
 | Run in Docker with a compose file: MySQL and the server | Done: MariaDB 11.4 + server |
+| A website for accounts, characters and highscores | Done: [MyAAC](https://github.com/slawkens/myaac) in compose |
 | Keep the 7.6 protocol and the original gameplay | Kept. Bug fixes and the completed spells below change behaviour |
 
 What changed against the 2006 code:
@@ -26,7 +27,9 @@ What changed against the 2006 code:
   - a working Destroy Field rune (the old script only showed a puff);
   - the 13 spells that make runes from a blank rune.
   New Lua functions for spell scripts (`getCreatureId`, `getTopItemId`, `canCastAt`, `sendMagicEffect`, `curePoison`, `paralyze`, `destroyFields`, `desintegrate`, `animateDead`, `convinceCreature`) back them. Monster attacks that pointed at missing spells (Demon, Witch, Old Widow, Orshabaal, fire devils and others) now work.
-- **MySQL backend** (new): `sourcedata = "SQL"` stores accounts, players, items, depots, storage, deaths, spells and VIP lists in MySQL/MariaDB. The XML backend still works.
+- **MySQL backend** (new): `sourcedata = "SQL"` stores accounts, players, items, depots, storage, deaths, spells and VIP lists in MySQL/MariaDB, in the table layout of OTHire/TFS that MyAAC reads. The XML backend still works.
+- **Website** (new): MyAAC runs next to the server. Players create accounts and characters there; it shows highscores, the online list and character pages.
+- **Passwords**: `passwordtype` stores account passwords as `plain`, `md5` or `sha1` (`md5passwords = "yes"` still works). In SQL mode every account has a random salt, as in MyAAC. MyAAC can't use a slow hash such as bcrypt, so sha1 with a salt is the strongest option both sides share. The built-in account maker now stores the hash too; before, its accounts could not log in with md5 passwords.
 - **Config**: `config.lua` is read from the working directory, falling back to `~/.otserv/config.lua`. Selected settings can be overridden by environment variables (see below). The new `localips` option is needed behind NAT/Docker.
 
 ## Running with Docker
@@ -37,18 +40,35 @@ docker compose up -d --build
 docker compose run --rm ots --import-xml   # once: copy data/ accounts and players into the database
 ```
 
+Then set up the website once (see [Website](#website)).
+
 - `OTS_IP` is the address the server hands out in the character list. Use your LAN or public IP so the client can reach it (`127.0.0.1` only works for a client on the same machine). Keep the host port at 7171, because the character list advertises port 7171.
-- `--import-xml` copies `ots/data/accounts`, `players` and `vip` into the database: the sample account `111111` / `tibia` and the character templates `0`–`4` used by the built-in account maker. Run it once on an empty database. It updates players that already exist.
+- `--import-xml` copies `ots/data/accounts`, `players` and `vip` into the database: the sample account `111111` / `tibia` and the character templates (`Rook Sample`, `Sorcerer Sample`, `Druid Sample`, `Paladin Sample`, `Knight Sample`) that new characters are copied from, on the website and in the built-in account maker. Plain passwords from the XML files are hashed on the way in. Run it once on an empty database. It updates players that already exist.
 - The image holds the game data (map, items, scripts, monsters, NPCs), so `docker compose up -d --build` applies changes to them. What the server writes lives in the volume `ots-state` (`/srv/ots/state`): houses, `houseitems.xml`, `guilds.xml`, `queue.xml`, `report.log`, and in XML mode also `players`, `accounts` and `vip`. These start as copies of the files in `ots/data/` on the first run. The database lives in the volume `db-data`.
 - `docker compose stop` logs online players out and saves before the server exits.
-- Set `OTS_SOURCEDATA=XML` to use the XML files instead of MySQL. The MariaDB service still starts, but the server doesn't use it.
+- Set `OTS_SOURCEDATA=XML` to use the XML files instead of MySQL. The MariaDB service still starts, but the server doesn't use it. The sample XML accounts have plain passwords, so also set `OTS_PASSWORD_TYPE=plain`.
 
-### Prebuilt image
+### Website
 
-Released versions are published to the GitHub Container Registry as `ghcr.io/krzlew/yurots` (tags `0.9.5`, `0.9`, `latest`; amd64 and arm64). To run one without building, keep the repository checkout (compose loads `ots/sql/schema.sql` from it) and set the image:
+The `web` service is [MyAAC](https://github.com/slawkens/myaac) (develop branch, pinned in `web/Dockerfile`) on `http://localhost:8080` (`OTS_WEB_PORT`). Players create accounts and characters there; a new character is a copy of the sample character of its vocation and starts in the temple of its town (table `towns`).
+
+Set it up once:
+
+1. Put your IP in `MYAAC_INSTALL_IPS` in `.env` (or `*` on a private machine) and run `docker compose up -d web`.
+2. Open `http://localhost:8080/install` and follow the steps. Keep the server path `/srv/yurots`. The last step creates your admin account (a game account too) and a character.
+   Without a browser: `web/install.py --account 1234567 --password ... --email ...`.
+3. Empty `MYAAC_INSTALL_IPS` again. The installer also closes itself when it finishes, and stays closed for new containers (the state is in the `web-config` volume).
+
+After the install the container points MyAAC's server status at `ots:7171`, hides the Guilds and Houses pages (the server keeps those in XML files; the guild tables exist but stay empty) and removes the Monk sample character that MyAAC adds for modern clients. The website and the server must use the same `OTS_PASSWORD_TYPE`. A character deleted on the website (`players.deleted = 1`) can no longer log in to the game.
+
+With the website running, turn off the in-game account maker (`accmaker = "none"` in `ots/config.lua`): it has no limit on how many accounts one IP can create.
+
+### Prebuilt images
+
+Released versions are published to the GitHub Container Registry as `ghcr.io/krzlew/yurots` and `ghcr.io/krzlew/yurots-web` (tags `X.Y.Z`, `X.Y`, `latest`; amd64 and arm64). To run them without building, keep the repository checkout (compose loads `ots/sql/schema.sql` from it) and set the images:
 
 ```sh
-OTS_IMAGE=ghcr.io/krzlew/yurots:0.9.5 docker compose up -d --no-build
+OTS_IMAGE=ghcr.io/krzlew/yurots:0.10.0 OTS_WEB_IMAGE=ghcr.io/krzlew/yurots-web:0.10.0 docker compose up -d --no-build
 ```
 
 Connect with a Tibia 7.6 client through an IP changer pointed at `OTS_IP`, or with [YurOTS Client](https://github.com/krzlew/YurOTS-Client) (OTClient preset for this server).
@@ -62,6 +82,7 @@ Connect with a Tibia 7.6 client through an IP changer pointed at `OTS_IP`, or wi
 | `OTS_PORT` | `port` | `7171` |
 | `OTS_WORLDNAME` | `worldname` | `YurOTS` |
 | `OTS_SOURCEDATA` | `sourcedata` | `XML` (`SQL` in compose) |
+| `OTS_PASSWORD_TYPE` | `passwordtype` | `plain` (`sha1` in compose) |
 | `OTS_SQL_HOST`, `OTS_SQL_PORT`, `OTS_SQL_DB`, `OTS_SQL_USER`, `OTS_SQL_PASS` | `sql_*` | `localhost`, `3306`, `otserv`, `root`, empty |
 
 ## Building locally
@@ -82,12 +103,18 @@ CMake options: `-DYUROTS_MYSQL=OFF` builds without MySQL (XML only). `-DYUROTS_S
 
 ## CI and releases
 
-- Every pull request and push to `main` runs `.github/workflows/ci.yml`: Lua syntax check, image build, then the smoke test against the compose stack in SQL mode (after `--import-xml`, including account creation) and in XML mode. The job fails if the server log contains a Lua error.
-- Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`: it checks the tag matches the version in `ots/CMakeLists.txt`, pushes the amd64/arm64 image to `ghcr.io/krzlew/yurots` and creates a GitHub release with generated notes. To release, bump `project(YurOTS VERSION ...)`, merge, then `git tag v0.9.6 && git push origin v0.9.6`.
+- Every pull request and push to `main` runs `.github/workflows/ci.yml`: Lua syntax check, both image builds, then against the compose stack:
+  - the smoke test in SQL mode (after `--import-xml`, including the built-in account maker);
+  - the website: `web/install.py` installs MyAAC, `web/e2e_test.py` creates an account and a character on the website and logs in to the game with them, and the installer's admin account logs in too;
+  - the smoke test in XML mode.
+  The job fails if the server log contains a Lua error.
+- Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`: it checks the tag matches the version in `ots/CMakeLists.txt`, pushes both amd64/arm64 images and creates a GitHub release with generated notes. To release, bump `project(YurOTS VERSION ...)`, merge, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
 ## Database
 
-The schema is in `ots/sql/schema.sql` and is loaded automatically by the compose setup. Tables are `latin1`, because the 7.6 client sends names and texts as Windows-1252. Guilds, houses, the map and spawns stay in XML files under `ots/data/`.
+The schema is in `ots/sql/schema.sql` and is loaded automatically by the compose setup. It uses the OTHire/TFS names MyAAC expects (`players.posx`, `player_skills.skillid`, `player_items.pid/sid/itemtype`, `player_depotitems`, TFS 1.x `player_deaths`). Columns only the website uses, and the YurOTS-only ones, are marked in the file. Tables are `latin1`, because the 7.6 client sends names and texts as Windows-1252. Guilds, houses, the map and spawns stay in XML files under `ots/data/`.
+
+0.10.0 changed the schema. A 0.9.5 database can't be upgraded in place: start with an empty database and run `--import-xml` (`docker compose down -v` deletes the old one).
 
 The `ots/perl/` scripts read `data/players/*.xml` and only work in XML mode.
 
@@ -100,14 +127,16 @@ The `ots/perl/` scripts read `data/players/*.xml` and only work in XML mode.
 | `ots/source/` | C++ source (unpacked from the `source/otserv.rar` in the original release) |
 | `ots/sql/` | MySQL schema |
 | `ots/tools/` | Smoke test, the wait-for-server helper used by CI, and the item list generator |
+| `web/` | The website image (MyAAC) and its install and end-to-end test scripts |
 | `.github/workflows/` | CI and release pipelines |
-| `aac/source/` | Source of the Windows account maker (Borland C++ Builder), not built or maintained here |
 
 Left out of the import: Windows binaries (`YurOTS.exe`, DLLs, `YurAAC.exe`), the client IP changer
-tool, and the nested RAR archives (their sources are unpacked instead).
+tool, and the nested RAR archives (their sources are unpacked instead). The source of YurAAC, the
+2006 Windows account maker, was removed in 0.10.0; the website replaces it.
 
 ## Credits and license
 
 Credits for the original features are listed in [`ots/docs/history.md`](ots/docs/history.md) (YurOTS by Yurez, built on OTServ and
 contributions from many members of the OT community).
 The server is licensed under the **GNU General Public License v2**, see [`LICENSE`](LICENSE).
+The website image contains MyAAC, licensed under the GNU General Public License v3.

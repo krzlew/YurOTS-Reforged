@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- players.group_id = access + 1; the server writes it from the access level -->
+<groups>
+	<group id="1" name="Player" access="0"/>
+	<group id="2" name="Tutor" access="1"/>
+	<group id="3" name="Senior Tutor" access="2"/>
+	<group id="4" name="Game Master" access="3"/>
+</groups>

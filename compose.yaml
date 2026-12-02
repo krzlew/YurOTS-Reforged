@@ -38,6 +38,8 @@ services:
       OTS_LOCAL_IPS: "no"
       OTS_WORLDNAME: ${OTS_WORLDNAME:-YurOTS}
       OTS_SOURCEDATA: ${OTS_SOURCEDATA:-SQL}
+      # plain, md5 or sha1; the website uses the same
+      OTS_PASSWORD_TYPE: ${OTS_PASSWORD_TYPE:-sha1}
       OTS_SQL_HOST: db
       OTS_SQL_PORT: "3306"
       OTS_SQL_DB: ${OTS_SQL_DB:-yurots}
@@ -49,6 +51,34 @@ services:
     # on stop the server logs everyone out and saves before exiting
     stop_grace_period: 30s
 
+  # The website (MyAAC): accounts, characters, highscores, online list.
+  # Open http://localhost:${OTS_WEB_PORT:-8080}/install once to set it up (see README).
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    image: ${OTS_WEB_IMAGE:-yurots-web:latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${OTS_WEB_PORT:-8080}:80"
+    environment:
+      OTS_WORLDNAME: ${OTS_WORLDNAME:-YurOTS}
+      OTS_SQL_HOST: db
+      OTS_SQL_PORT: "3306"
+      OTS_SQL_DB: ${OTS_SQL_DB:-yurots}
+      OTS_SQL_USER: ${OTS_SQL_USER:-yurots}
+      OTS_SQL_PASS: ${OTS_SQL_PASS}
+      OTS_PASSWORD_TYPE: ${OTS_PASSWORD_TYPE:-sha1}
+      # IP addresses allowed to run the installer (space separated, * for any).
+      # Empty: the installer is closed. It closes for good once it has finished.
+      MYAAC_INSTALL_IPS: ${MYAAC_INSTALL_IPS:-}
+    volumes:
+      - web-config:/config
+
 volumes:
   db-data:
   ots-state:
+  web-config:

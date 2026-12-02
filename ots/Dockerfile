@@ -10,7 +10,9 @@ COPY CMakeLists.txt ./
 COPY source ./source
 ARG CMAKE_BUILD_TYPE=RelWithDebInfo
 ARG YUROTS_MYSQL=ON
+ARG YUROTS_SANITIZE=OFF
 RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE} -DYUROTS_MYSQL=${YUROTS_MYSQL} \
+        -DYUROTS_SANITIZE=${YUROTS_SANITIZE} \
     && cmake --build build
 
 FROM debian:trixie-slim

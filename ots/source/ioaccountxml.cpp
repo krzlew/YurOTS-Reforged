@@ -112,7 +112,7 @@ Account IOAccountXML::loadAccount(unsigned long accno){
 }
 
 
-bool IOAccountXML::getPassword(unsigned long accno, const std::string &name, std::string &password)
+bool IOAccountXML::getPassword(unsigned long accno, const std::string &name, std::string &password, std::string &salt)
 {
 	std::string acc_password;
 	
@@ -159,6 +159,7 @@ bool IOAccountXML::getPassword(unsigned long accno, const std::string &name, std
 						if(strcmp((const char*)tmp->name, "character") == 0) {
 							if(nodeValue == name){
 								password = acc_password;
+								salt.clear();
 								xmlFreeOTSERV(nodeValue);
 								xmlFreeDoc(doc);
 								xmlMutexUnlock(xmlmutex);

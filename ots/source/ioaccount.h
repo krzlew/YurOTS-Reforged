@@ -39,7 +39,7 @@ class IOAccount {
 	virtual bool saveAccount(const Account& account);
 #endif //YUR_BUILTIN_AAC
 	
-	virtual bool getPassword(unsigned long accno, const std::string &name, std::string &password);
+	virtual bool getPassword(unsigned long accno, const std::string &name, std::string &password, std::string &salt);
 	virtual bool accountExists(unsigned long accno);
 
   protected:

@@ -55,7 +55,7 @@
 #include "account.h"
 
 #include "tools.h"
-#include "md5.h"
+#include "passwords.h"
 
 #include "summons.h"
 #include "pvparena.h"
@@ -101,51 +101,6 @@ Monsters g_monsters;
 #include "exception.h"
 #endif
 #include "networkmessage.h"
-
-enum passwordType_t{
-	PASSWORD_TYPE_PLAIN,
-	PASSWORD_TYPE_MD5,
-};
-
-passwordType_t passwordType;
-
-bool passwordTest(std::string &plain, std::string &hash)
-{
-	if(passwordType == PASSWORD_TYPE_MD5){
-		MD5_CTX m_md5;
-		std::stringstream hexStream;
-		std::string plainHash;
-
-		MD5Init(&m_md5, 0);
-		MD5Update(&m_md5, (const unsigned char*)plain.c_str(), (unsigned int)plain.length());
-		MD5Final(&m_md5);
-
-		hexStream.flags(std::ios::hex);
-		for(int i=0;i<16;i++){
-			hexStream << std::setw(2) << std::setfill('0') << (unsigned long)m_md5.digest[i];
-		}
-
-		plainHash = hexStream.str();
-		std::transform(plainHash.begin(), plainHash.end(), plainHash.begin(), upchar);
-		std::transform(hash.begin(), hash.end(), hash.begin(), upchar);
-		if(plainHash == hash){
-			return true;
-		}
-		else{
-			return false;
-		}
-	}
-	else{
-		if(plain == hash){
-			return true;
-		}
-		else{
-			return false;
-		}
-
-	}
-
-}
 
 bool isclientBanished(SOCKET s)
 {
@@ -266,7 +221,7 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 				//sprintf(accstring, "%i", accnumber);
 
 				Account account = IOAccount::instance()->loadAccount(accnumber);
-				if (account.accnumber == accnumber && passwordTest(password,account.password)) // seems to be a successful load
+				if (account.accnumber == accnumber && passwordTest(password, account.password, account.salt)) // seems to be a successful load
 				{
 					msg.AddByte(0x14);
 					std::stringstream motd;
@@ -322,8 +277,8 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 			}
 			else{
 				OTSYS_SLEEP(1000);
-				std::string acc_pass;
-				if(IOAccount::instance()->getPassword(accnumber, name, acc_pass) && passwordTest(password,acc_pass))
+				std::string acc_pass, acc_salt;
+				if(IOAccount::instance()->getPassword(accnumber, name, acc_pass, acc_salt) && passwordTest(password, acc_pass, acc_salt))
 				{
 					bool isLocked = true;
 					OTSYS_THREAD_LOCK(g_game.gameLock, "ConnectionHandler()")
@@ -628,6 +583,8 @@ int main(int argc, char *argv[])
 			ErrorMessage("Could not connect to the database!");
 			return -1;
 		}
+		// nobody is online yet (the website shows this flag)
+		Database::instance().execute("UPDATE players SET online = 0 WHERE online <> 0");
 		std::cout << "[done]" << std::endl;
 	}
 #endif
@@ -689,13 +646,12 @@ int main(int argc, char *argv[])
 	}
 	std::cout << ":: World Type: " << worldtype << std::endl;
 
-	if(g_config.getGlobalString("md5passwords") == "yes"){
-		passwordType = PASSWORD_TYPE_MD5;
-		std::cout << ":: Use MD5 passwords" << std::endl;
+	if (!setPasswordType(g_config.getGlobalString("passwordtype"), g_config.getGlobalString("md5passwords")))
+	{
+		ErrorMessage("Unknown passwordtype (use plain, md5 or sha1)!");
+		return -1;
 	}
-	else{
-		passwordType = PASSWORD_TYPE_PLAIN;
-	}
+	std::cout << ":: Passwords: " << getPasswordTypeName() << std::endl;
 
 #ifdef YUR_CVS_MODS
 	timer();
