@@ -1,18 +1,24 @@
 -- YurOTS Reforged: accounts and players for sourcedata = "SQL" (MySQL 8 / MariaDB 10.5+)
 --
+-- Table and column names follow the OTHire / TFS layout that MyAAC (the website,
+-- see compose.yaml) reads and writes. Columns marked "web" are used only by the
+-- website; the server never writes them. Columns marked "server" are YurOTS-only.
+--
 -- Text columns are latin1: names, texts and descriptions come from the Tibia 7.6
 -- client as Windows-1252 (latin1 in MySQL). Guilds, houses, the map and spawns
 -- stay in XML files under data/.
 
 CREATE TABLE IF NOT EXISTS accounts (
   id          INT UNSIGNED NOT NULL,              -- account number
-  password    VARCHAR(255) NOT NULL DEFAULT '',   -- plain text or md5 (md5passwords in config.lua)
+  password    VARCHAR(255) NOT NULL DEFAULT '',   -- plain, md5 or sha1 hex (passwordtype in config.lua)
   type        INT NOT NULL DEFAULT 0,
   premdays    INT NOT NULL DEFAULT 0,
+  email       VARCHAR(255) NOT NULL DEFAULT '',   -- web
+  created     INT NOT NULL DEFAULT 0,             -- web
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
-CREATE TABLE IF NOT EXISTS account_vips (
+CREATE TABLE IF NOT EXISTS account_vips (        -- server
   account_id  INT UNSIGNED NOT NULL,
   position    TINYINT UNSIGNED NOT NULL,          -- index in the VIP list (0-29)
   name        VARCHAR(32) NOT NULL,
@@ -20,72 +26,110 @@ CREATE TABLE IF NOT EXISTS account_vips (
   CONSTRAINT fk_account_vips_account FOREIGN KEY (account_id) REFERENCES accounts (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
+-- Temples. A character with temple 0,0,0 gets the temple of its town_id, and a
+-- character at position 0,0,0 (new from the website) starts in its temple.
+CREATE TABLE IF NOT EXISTS towns (
+  id          INT UNSIGNED NOT NULL,
+  name        VARCHAR(255) NOT NULL,
+  posx        INT NOT NULL DEFAULT 0,
+  posy        INT NOT NULL DEFAULT 0,
+  posz        INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_towns_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+INSERT IGNORE INTO towns (id, name, posx, posy, posz) VALUES
+  (1, 'Main', 160, 54, 7),
+  (2, 'Rookgaard', 85, 211, 7);
+
 CREATE TABLE IF NOT EXISTS players (
-  id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  name          VARCHAR(32) NOT NULL,
-  account_id    INT UNSIGNED NOT NULL,
-  sex           TINYINT NOT NULL DEFAULT 0,
-  lookdir       TINYINT NOT NULL DEFAULT 2,
-  experience    BIGINT NOT NULL DEFAULT 0,
-  level         INT NOT NULL DEFAULT 1,
-  maglevel      INT NOT NULL DEFAULT 0,
-  vocation      TINYINT NOT NULL DEFAULT 0,
-  access        INT NOT NULL DEFAULT 0,
-  capacity      INT NOT NULL DEFAULT 0,
-  lastlogin     BIGINT NOT NULL DEFAULT 0,
-  premticks     BIGINT NOT NULL DEFAULT 0,
-  promoted      TINYINT NOT NULL DEFAULT 0,
-  banned        TINYINT NOT NULL DEFAULT 0,
-  pos_x         INT NOT NULL DEFAULT 0,
-  pos_y         INT NOT NULL DEFAULT 0,
-  pos_z         INT NOT NULL DEFAULT 0,
-  temple_x      INT NOT NULL DEFAULT 0,
-  temple_y      INT NOT NULL DEFAULT 0,
-  temple_z      INT NOT NULL DEFAULT 0,
-  skull_type    TINYINT NOT NULL DEFAULT 0,
-  skull_kills   INT NOT NULL DEFAULT 0,
-  skull_ticks   BIGINT NOT NULL DEFAULT 0,
-  absolve_ticks BIGINT NOT NULL DEFAULT 0,
-  health        INT NOT NULL DEFAULT 0,
-  healthmax     INT NOT NULL DEFAULT 0,
-  food          INT NOT NULL DEFAULT 0,
-  mana          INT NOT NULL DEFAULT 0,
-  manamax       INT NOT NULL DEFAULT 0,
-  manaspent     BIGINT NOT NULL DEFAULT 0,
-  looktype      INT NOT NULL DEFAULT 0,
-  lookhead      INT NOT NULL DEFAULT 0,
-  lookbody      INT NOT NULL DEFAULT 0,
-  looklegs      INT NOT NULL DEFAULT 0,
-  lookfeet      INT NOT NULL DEFAULT 0,
+  id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name            VARCHAR(32) NOT NULL,
+  account_id      INT UNSIGNED NOT NULL,
+  group_id        INT NOT NULL DEFAULT 1,           -- web (the server uses access)
+  access          INT NOT NULL DEFAULT 0,           -- server: 0 player .. 3 GM
+  sex             TINYINT NOT NULL DEFAULT 0,
+  direction       TINYINT NOT NULL DEFAULT 2,
+  experience      BIGINT NOT NULL DEFAULT 0,
+  level           INT NOT NULL DEFAULT 1,
+  maglevel        INT NOT NULL DEFAULT 0,
+  vocation        TINYINT NOT NULL DEFAULT 0,
+  promotion       TINYINT NOT NULL DEFAULT 0,
+  health          INT NOT NULL DEFAULT 150,
+  healthmax       INT NOT NULL DEFAULT 150,
+  mana            INT NOT NULL DEFAULT 0,
+  manamax         INT NOT NULL DEFAULT 0,
+  manaspent       BIGINT NOT NULL DEFAULT 0,
+  soul            INT NOT NULL DEFAULT 0,           -- web (no soul points in 7.6)
+  food            INT NOT NULL DEFAULT 0,           -- server
+  cap             INT NOT NULL DEFAULT 0,
+  looktype        INT NOT NULL DEFAULT 128,
+  lookhead        INT NOT NULL DEFAULT 0,
+  lookbody        INT NOT NULL DEFAULT 0,
+  looklegs        INT NOT NULL DEFAULT 0,
+  lookfeet        INT NOT NULL DEFAULT 0,
+  posx            INT NOT NULL DEFAULT 0,
+  posy            INT NOT NULL DEFAULT 0,
+  posz            INT NOT NULL DEFAULT 0,
+  town_id         INT NOT NULL DEFAULT 1,
+  temple_x        INT NOT NULL DEFAULT 0,           -- server
+  temple_y        INT NOT NULL DEFAULT 0,           -- server
+  temple_z        INT NOT NULL DEFAULT 0,           -- server
+  lastlogin       BIGINT NOT NULL DEFAULT 0,
+  lastlogout      BIGINT NOT NULL DEFAULT 0,
+  lastip          INT UNSIGNED NOT NULL DEFAULT 0,
+  online          TINYINT NOT NULL DEFAULT 0,
+  premticks       BIGINT NOT NULL DEFAULT 0,        -- server
+  banned          TINYINT NOT NULL DEFAULT 0,       -- server
+  skull_type      TINYINT NOT NULL DEFAULT 0,
+  skull_time      BIGINT NOT NULL DEFAULT 0,
+  skull_kills     INT NOT NULL DEFAULT 0,           -- server
+  absolve_ticks   BIGINT NOT NULL DEFAULT 0,        -- server
+  balance         INT NOT NULL DEFAULT 0,           -- web
+  conditions      BLOB NULL,                        -- web
+  save            TINYINT NOT NULL DEFAULT 1,       -- web
+  created         INT NOT NULL DEFAULT 0,           -- web
+  comment         VARCHAR(5000) NOT NULL DEFAULT '',-- web
+  hide            TINYINT NOT NULL DEFAULT 0,       -- web
+  deleted         TINYINT NOT NULL DEFAULT 0,       -- web
   PRIMARY KEY (id),
   UNIQUE KEY uk_players_name (name),
   KEY idx_players_account (account_id),
+  KEY idx_players_online (online),
   CONSTRAINT fk_players_account FOREIGN KEY (account_id) REFERENCES accounts (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 CREATE TABLE IF NOT EXISTS player_skills (
   player_id   INT UNSIGNED NOT NULL,
-  skill_id    TINYINT UNSIGNED NOT NULL,          -- 0 fist .. 6 fishing
-  level       INT NOT NULL,
-  tries       BIGINT NOT NULL,
-  PRIMARY KEY (player_id, skill_id),
+  skillid     TINYINT UNSIGNED NOT NULL,          -- 0 fist .. 6 fishing
+  value       INT NOT NULL DEFAULT 10,
+  count       BIGINT NOT NULL DEFAULT 0,          -- tries
+  PRIMARY KEY (player_id, skillid),
   CONSTRAINT fk_player_skills_player FOREIGN KEY (player_id) REFERENCES players (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
-CREATE TABLE IF NOT EXISTS player_spells (
+CREATE TABLE IF NOT EXISTS player_spells (       -- server
   player_id   INT UNSIGNED NOT NULL,
   words       VARCHAR(64) NOT NULL,
   PRIMARY KEY (player_id, words),
   CONSTRAINT fk_player_spells_player FOREIGN KEY (player_id) REFERENCES players (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
+-- TFS 1.x layout. killed_by is a player or monster name; is_player says which.
 CREATE TABLE IF NOT EXISTS player_deaths (
-  player_id   INT UNSIGNED NOT NULL,
-  position    SMALLINT UNSIGNED NOT NULL,         -- order in the death list
-  killer      VARCHAR(64) NOT NULL,
-  level       INT NOT NULL,
-  time        BIGINT NOT NULL,
-  PRIMARY KEY (player_id, position),
+  id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  player_id       INT UNSIGNED NOT NULL,
+  time            BIGINT NOT NULL,
+  level           INT NOT NULL,
+  killed_by       VARCHAR(255) NOT NULL,
+  is_player       TINYINT NOT NULL DEFAULT 0,
+  mostdamage_by   VARCHAR(255) NOT NULL DEFAULT '',
+  mostdamage_is_player TINYINT NOT NULL DEFAULT 0,
+  unjustified     TINYINT NOT NULL DEFAULT 0,
+  mostdamage_unjustified TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  KEY idx_player_deaths_player (player_id, time),
+  KEY idx_player_deaths_killed_by (killed_by),
   CONSTRAINT fk_player_deaths_player FOREIGN KEY (player_id) REFERENCES players (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
@@ -97,27 +141,30 @@ CREATE TABLE IF NOT EXISTS player_storage (
   CONSTRAINT fk_player_storage_player FOREIGN KEY (player_id) REFERENCES players (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
--- Inventory and depot items as a tree. Top-level rows have parent_sid = 0 and
--- location 1 (inventory, position = slot 1-10) or 2 (depot, position = depot id).
--- Items inside a container have parent_sid = sid of that container and are
--- loaded in sid order. Optional attributes are NULL when unset.
+-- Items as a tree (OTHire layout). sid numbers the items of one player.
+-- player_items: pid 1-10 is the inventory slot; a larger pid is the sid of the
+-- container the item is in. player_depotitems: pid is the depot id for a depot
+-- chest; a larger pid (> 100) is the sid of the container. sids start at 101.
+-- attributes holds the optional attributes (see ioplayersql.cpp: action id,
+-- unique id, charges, decay time, text, description, teleport destination).
 CREATE TABLE IF NOT EXISTS player_items (
-  player_id           INT UNSIGNED NOT NULL,
-  sid                 INT UNSIGNED NOT NULL,
-  parent_sid          INT UNSIGNED NOT NULL DEFAULT 0,
-  location            TINYINT NOT NULL DEFAULT 0,   -- 0 inside a container, 1 inventory, 2 depot
-  position            INT NOT NULL DEFAULT 0,
-  item_id             SMALLINT UNSIGNED NOT NULL,
-  count               INT NULL,
-  action_id           INT NULL,
-  unique_id           INT NULL,
-  charges             INT NULL,
-  decay_time          INT NULL,
-  text                TEXT NULL,
-  special_description TEXT NULL,
-  dest_x              INT NULL,                      -- teleport destination
-  dest_y              INT NULL,
-  dest_z              INT NULL,
+  player_id   INT UNSIGNED NOT NULL,
+  sid         INT NOT NULL,
+  pid         INT NOT NULL DEFAULT 0,
+  itemtype    INT NOT NULL,
+  count       INT NOT NULL DEFAULT 0,
+  attributes  BLOB NULL,
   PRIMARY KEY (player_id, sid),
   CONSTRAINT fk_player_items_player FOREIGN KEY (player_id) REFERENCES players (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+CREATE TABLE IF NOT EXISTS player_depotitems (
+  player_id   INT UNSIGNED NOT NULL,
+  sid         INT NOT NULL,
+  pid         INT NOT NULL DEFAULT 0,
+  itemtype    INT NOT NULL,
+  count       INT NOT NULL DEFAULT 0,
+  attributes  BLOB NULL,
+  PRIMARY KEY (player_id, sid),
+  CONSTRAINT fk_player_depotitems_player FOREIGN KEY (player_id) REFERENCES players (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;

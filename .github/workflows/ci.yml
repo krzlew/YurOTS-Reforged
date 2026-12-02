@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 30
     env:
       OTS_IMAGE: yurots:ci
+      OTS_WEB_IMAGE: yurots-web:ci
       OTS_IP: 127.0.0.1
       OTS_SQL_PASS: ci-user
       OTS_SQL_ROOT_PASS: ci-root
@@ -38,8 +39,18 @@ jobs:
           context: ots
           load: true
           tags: yurots:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=server
+          cache-to: type=gha,mode=max,scope=server
+
+      - name: Build website image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: web/Dockerfile
+          load: true
+          tags: yurots-web:ci
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
 
       - name: Smoke test (SQL)
         run: |
@@ -50,17 +61,30 @@ jobs:
           python3 ots/tools/smoke_login.py --say "exura" --use-slot 10
           python3 ots/tools/smoke_login.py --create "Ci Tester,secret1,1,1"
 
+      - name: Website and game together
+        env:
+          MYAAC_INSTALL_IPS: "*"
+        run: |
+          docker compose up -d --no-build web
+          timeout 60 sh -c 'until curl -sf -o /dev/null http://127.0.0.1:8080/; do sleep 1; done'
+          python3 web/install.py --url http://127.0.0.1:8080 --account 7654321 --password Admin1234 --email admin@example.com
+          # the installer's admin account counts against the one-account-per-10-minutes limit
+          timeout 60 sh -c 'until docker compose exec -T -u www-data web php aac settings:set core.account_create_ip_block_cooldown 0; do sleep 2; done'
+          python3 web/e2e_test.py --url http://127.0.0.1:8080
+          python3 ots/tools/smoke_login.py --account 7654321 --password Admin1234 --character Admin
+
       - name: Smoke test (XML)
         env:
           OTS_SOURCEDATA: XML
+          OTS_PASSWORD_TYPE: plain
         run: |
           docker compose up -d --no-build --force-recreate ots
           python3 ots/tools/wait_server.py
           python3 ots/tools/smoke_login.py --say "exura"
 
-      - name: Server log
+      - name: Logs
         if: always()
-        run: docker compose logs ots
+        run: docker compose logs ots web
 
       - name: Check the log for script errors
         run: |

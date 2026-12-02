@@ -6,22 +6,29 @@ Running the server (Docker or a local build) is described in the [main README](.
 
 The sample account is `111111` with the password `tibia`. It holds the characters "GM Yurez" (a GM) and "Yurez". Change the password before making the server public.
 
-- SQL mode: `UPDATE accounts SET password = 'new password' WHERE id = 111111;`
+- On the website: log in with the account and change the password there.
+- SQL mode: `UPDATE accounts SET password = SHA1('new password') WHERE id = 111111;` (use `MD5(...)` or the plain text for those `passwordtype`s).
 - XML mode: edit `accounts/111111.xml`. Under Docker it is in the `ots-state` volume (`/srv/ots/state/accounts/`), not in `ots/data/`.
 
-With `md5passwords = "yes"` in `config.lua`, store the MD5 hash of the password instead.
+`passwordtype` in `config.lua` (`OTS_PASSWORD_TYPE`) says how passwords are stored: `plain`, `md5` or `sha1` as lowercase hex.
+
+The templates below belong to account 1, whose password is `1` in the sample data. Change it as well, or anyone can log in as a template.
+
+## Accounts on the website
+
+With the compose setup, players create accounts and characters on the website (see the main README). A new character is a copy of the template of its vocation, including its items, and starts in the temple of its town. Towns and temples are in the `towns` table.
 
 ## Account maker
 
-The server has a built-in account maker. A client sends it `name,password,sex,vocation`: sex is 0 (female) or 1 (male), vocation 1–4. It answers with the new account number. Names are 3–20 letters and spaces and may not start with "GM". `ots/tools/smoke_login.py --create "Name,password,1,1"` uses it.
+The server also has a built-in account maker. Turn it off (`accmaker = "none"`) when the website runs: it has no limit per IP. A client sends it `name,password,sex,vocation`: sex is 0 (female) or 1 (male), vocation 1–4. It answers with the new account number. Names are 3–20 letters and spaces and may not start with "GM". `ots/tools/smoke_login.py --create "Name,password,1,1"` uses it.
 
 New characters are copies of template players. Set the mode with `accmaker` in `config.lua`:
 
-- `"main"`: the templates are the players `1` to `4`, one per vocation.
-- `"rook"`: every new character starts from the player `0` (no vocation, Rookgaard).
+- `"main"`: the templates are `Sorcerer Sample`, `Druid Sample`, `Paladin Sample` and `Knight Sample`.
+- `"rook"`: every new character starts from `Rook Sample` (no vocation, Rookgaard).
 - `"none"`: the account maker is off.
 
-The templates are `data/players/0.xml` to `4.xml`. In SQL mode they are the players named `0` to `4` that `--import-xml` copies into the database; edit them there.
+The templates are `data/players/rook sample.xml` and the others. In SQL mode they are the players of those names that `--import-xml` copies into the database (hidden on the website); edit them there. The website uses the same templates (`Character Samples` in its settings).
 
 ## Change the map
 

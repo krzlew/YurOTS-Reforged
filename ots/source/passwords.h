@@ -1,0 +1,37 @@
+//////////////////////////////////////////////////////////////////////
+// YurOTS Reforged - account password hashing (plain, md5 or sha1)
+//////////////////////////////////////////////////////////////////////
+// This program is free software; you can redistribute it and/or
+// modify it under the terms of the GNU General Public License
+// as published by the Free Software Foundation; either version 2
+// of the License, or (at your option) any later version.
+//////////////////////////////////////////////////////////////////////
+
+#ifndef __PASSWORDS_H
+#define __PASSWORDS_H
+
+#include <string>
+
+enum passwordType_t {
+	PASSWORD_TYPE_PLAIN,
+	PASSWORD_TYPE_MD5,
+	PASSWORD_TYPE_SHA1,
+};
+
+// Reads passwordtype (plain/md5/sha1, or the old md5passwords = "yes") from
+// config.lua. Returns false for an unknown type.
+bool setPasswordType(const std::string& passwordtype, const std::string& md5passwords);
+passwordType_t getPasswordType();
+const char* getPasswordTypeName();
+
+// The value to store for a password typed by a player: plain text, or the
+// hash as lowercase hex (as MyAAC stores it).
+std::string hashPassword(const std::string& plain);
+
+// Does a typed password match the stored value? Hex hashes compare case-insensitively.
+bool passwordTest(const std::string& plain, const std::string& stored);
+
+// Is the stored value already a hash of the configured type (hex of the right length)?
+bool isPasswordHashed(const std::string& stored);
+
+#endif

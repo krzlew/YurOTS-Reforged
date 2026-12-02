@@ -1019,6 +1019,7 @@ bool Game::placeCreature(Position &pos, Creature* c
 #ifdef ELEM_VIP_LIST
 				vipLogin(p);
 #endif //ELEM_VIP_LIST
+				IOPlayer::instance()->setOnline(p, true);
 			}
 
 			if(p){

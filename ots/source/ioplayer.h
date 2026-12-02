@@ -48,6 +48,8 @@ class IOPlayer {
 	virtual bool getGuidByName(unsigned long &guid, unsigned long &alvl, std::string &name);
 	virtual bool getNameByGuid(unsigned long guid, std::string &name);
 	virtual bool playerExists(const std::string& name);
+	/** Mark the player as logged in or out where the website can see it (SQL only) */
+	virtual void setOnline(Player*, bool){};
 	
   protected:
 	IOPlayer(){};

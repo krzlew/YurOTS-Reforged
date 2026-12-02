@@ -24,14 +24,14 @@ class IOPlayerSQL : protected IOPlayer {
 	virtual bool loadPlayer(Player* player, std::string name);
 	virtual bool savePlayer(Player* player);
 	virtual bool playerExists(const std::string& name);
+	virtual void setOnline(Player* player, bool online);
 	// see importXmlToSql()
 	static bool importXml();
 	IOPlayerSQL();
 	virtual ~IOPlayerSQL(){};
 
   private:
-	void addItemRows(std::vector<std::string>& rows, unsigned long playerId, Item* item,
-	                 unsigned long& sid, unsigned long parentSid, int location, int position);
+	void addItemRows(std::vector<std::string>& rows, unsigned long playerId, Item* item, int& sid, int parentId);
 };
 
 // Copies every account, player and VIP list from data/ (XML) into the database.

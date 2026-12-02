@@ -23,6 +23,7 @@
 #include "ioaccount.h"
 #include "ioplayer.h"
 #include "player.h"
+#include "passwords.h"
 #include <fstream>
 #include <sstream>
 #include <regex>
@@ -62,13 +63,17 @@ std::string AccountCreator::process(std::string request)
 
 	Account account;
 	account.accnumber = accnumber;
-	account.password = pass;
+	account.password = hashPassword(pass);
 	account.charList.push_back(name);
 
-		// load player template
+		// load player template (same names as the website's character samples)
+	static const char* templates[] = {"Rook Sample", "Sorcerer Sample", "Druid Sample", "Paladin Sample", "Knight Sample"};
 	Player* player = new Player(name, NULL);
-	if (!IOPlayer::instance()->loadPlayer(player, str(voc)))
+	if (!IOPlayer::instance()->loadPlayer(player, templates[voc]))
+	{
+		delete player;
 		return "Sorry, vocation not available";
+	}
 
 		// fill with provided data
 	player->setName(name);
