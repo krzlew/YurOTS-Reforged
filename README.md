@@ -38,7 +38,18 @@ docker compose run --rm ots --import-xml   # once: copy data/ accounts and playe
 - `docker compose stop` logs online players out and saves before the server exits.
 - Set `OTS_SOURCEDATA=XML` to use the XML files instead of MySQL. The MariaDB service still starts, but the server doesn't use it.
 
-Connect with a Tibia 7.6 client through an IP changer pointed at `OTS_IP`.
+Connect with a Tibia 7.6 client through an IP changer pointed at `OTS_IP`, or with OTClient (below).
+
+### OTClient on macOS
+
+`client/setup-macos.sh` installs the prebuilt [OTClient](https://github.com/opentibiabr/otclient) 4.2 app into `client/otclient/` (ignored by git) and presets this server with protocol 7.60. It needs `Tibia.dat` and `Tibia.spr` from a 7.60 client, which are CipSoft's files and are not in this repository:
+
+```sh
+client/setup-macos.sh "/path/to/dir with Tibia.dat and Tibia.spr"   # optional: host port (default 127.0.0.1 7171)
+open client/otclient/OTClient.app
+```
+
+For a client on the same machine, set `OTS_IP=127.0.0.1` in `.env`.
 
 ### Environment variables
 
@@ -81,6 +92,7 @@ The `ots/perl/` scripts read `data/players/*.xml` and only work in XML mode.
 | `ots/source/` | C++ source (unpacked from the `source/otserv.rar` in the original release) |
 | `ots/sql/` | MySQL schema |
 | `ots/tools/` | Smoke test |
+| `client/` | OTClient setup script for macOS |
 | `aac/source/` | Source of the Windows account maker (Borland C++ Builder), not built or maintained here |
 
 Left out of the import: Windows binaries (`YurOTS.exe`, DLLs, `YurAAC.exe`), the client IP changer
