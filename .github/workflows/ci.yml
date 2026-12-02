@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OTS_IMAGE: yurots:ci
+      OTS_IP: 127.0.0.1
+      OTS_SQL_PASS: ci-user
+      OTS_SQL_ROOT_PASS: ci-root
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Lua syntax
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4
+          find ots -name '*.lua' -print0 | xargs -0 -n1 luac5.4 -p
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: ots
+          load: true
+          tags: yurots:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test (SQL)
+        run: |
+          docker compose up -d --no-build --wait db
+          docker compose run --rm --no-deps ots --import-xml
+          docker compose up -d --no-build ots
+          python3 ots/tools/wait_server.py
+          python3 ots/tools/smoke_login.py --say "exura" --use-slot 10
+          python3 ots/tools/smoke_login.py --create "Ci Tester,secret1,1,1"
+
+      - name: Smoke test (XML)
+        env:
+          OTS_SOURCEDATA: XML
+        run: |
+          docker compose up -d --no-build --force-recreate ots
+          python3 ots/tools/wait_server.py
+          python3 ots/tools/smoke_login.py --say "exura"
+
+      - name: Server log
+        if: always()
+        run: docker compose logs ots
+
+      - name: Check the log for script errors
+        run: |
+          if docker compose logs ots | grep "Lua error"; then exit 1; fi
+
+      - name: Stop
+        if: always()
+        run: docker compose down -v

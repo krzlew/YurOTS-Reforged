@@ -43,6 +43,14 @@ docker compose run --rm ots --import-xml   # once: copy data/ accounts and playe
 - `docker compose stop` logs online players out and saves before the server exits.
 - Set `OTS_SOURCEDATA=XML` to use the XML files instead of MySQL. The MariaDB service still starts, but the server doesn't use it.
 
+### Prebuilt image
+
+Released versions are published to the GitHub Container Registry as `ghcr.io/krzlew/yurots` (tags `0.9.5`, `0.9`, `latest`; amd64 and arm64). To run one without building, keep the repository checkout (compose loads `ots/sql/schema.sql` from it) and set the image:
+
+```sh
+OTS_IMAGE=ghcr.io/krzlew/yurots:0.9.5 docker compose up -d --no-build
+```
+
 Connect with a Tibia 7.6 client through an IP changer pointed at `OTS_IP`, or with [YurOTS Client](https://github.com/krzlew/YurOTS-Client) (OTClient preset for this server).
 
 ### Environment variables
@@ -72,6 +80,11 @@ CMake options: `-DYUROTS_MYSQL=OFF` builds without MySQL (XML only). `-DYUROTS_S
 
 `ots/tools/smoke_login.py` checks a running server: it queries the status, logs in to account and game, and logs out. With `--create "Name,password,sex,vocation"` it also creates an account through the built-in account maker.
 
+## CI and releases
+
+- Every pull request and push to `main` runs `.github/workflows/ci.yml`: Lua syntax check, image build, then the smoke test against the compose stack in SQL mode (after `--import-xml`, including account creation) and in XML mode. The job fails if the server log contains a Lua error.
+- Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`: it checks the tag matches the version in `ots/CMakeLists.txt`, pushes the amd64/arm64 image to `ghcr.io/krzlew/yurots` and creates a GitHub release with generated notes. To release, bump `project(YurOTS VERSION ...)`, merge, then `git tag v0.9.6 && git push origin v0.9.6`.
+
 ## Database
 
 The schema is in `ots/sql/schema.sql` and is loaded automatically by the compose setup. Tables are `latin1`, because the 7.6 client sends names and texts as Windows-1252. Guilds, houses, the map and spawns stay in XML files under `ots/data/`.
@@ -85,7 +98,8 @@ The `ots/perl/` scripts read `data/players/*.xml` and only work in XML mode.
 | `ots/` | The server: `config.lua`, `data/`, `docs/`, `perl/` scripts, `CMakeLists.txt`, `Dockerfile` |
 | `ots/source/` | C++ source (unpacked from the `source/otserv.rar` in the original release) |
 | `ots/sql/` | MySQL schema |
-| `ots/tools/` | Smoke test |
+| `ots/tools/` | Smoke test and the wait-for-server helper used by CI |
+| `.github/workflows/` | CI and release pipelines |
 | `aac/source/` | Source of the Windows account maker (Borland C++ Builder), not built or maintained here |
 
 Left out of the import: Windows binaries (`YurOTS.exe`, DLLs, `YurAAC.exe`), the client IP changer

@@ -25,7 +25,7 @@ services:
 
   ots:
     build: ./ots
-    image: yurots:latest
+    image: ${OTS_IMAGE:-yurots:latest}
     restart: unless-stopped
     depends_on:
       db:

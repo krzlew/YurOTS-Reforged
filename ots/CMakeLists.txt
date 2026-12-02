@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(YurOTS VERSION 0.9.4 LANGUAGES CXX)
+project(YurOTS VERSION 0.9.5 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -20,6 +20,7 @@ pkg_check_modules(LUA REQUIRED IMPORTED_TARGET lua5.4)
 
 file(GLOB YUROTS_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/source/*.cpp)
 add_executable(yurots ${YUROTS_SOURCES})
+target_compile_definitions(yurots PRIVATE YUR_VERSION="${PROJECT_VERSION}")
 
 # Feature switches from the original Dev-C++ project (otserv.dev)
 target_compile_definitions(yurots PRIVATE
