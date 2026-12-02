@@ -11,7 +11,7 @@ This repository starts from the original **YurOTS 0.9.4f** release, imported as-
 | --- | --- |
 | Build with CMake on a current Linux toolchain and modern C++ | Done: GCC 14, C++20, Lua 5.4, no Boost |
 | Run in Docker with a compose file: MySQL and the server | Done: MariaDB 11.4 + server |
-| Keep the 7.6 protocol and the original gameplay | Kept. Only bug fixes listed below change behaviour |
+| Keep the 7.6 protocol and the original gameplay | Kept. Bug fixes and the completed spells below change behaviour |
 
 What changed against the 2006 code:
 
@@ -21,6 +21,11 @@ What changed against the 2006 code:
 - **64-bit fixes**: the 2006 code assumed a 4-byte `long`. Fixed: reading `items.otb`/OTBM headers, client IP checks, IP bans, `/info`, and `rand()` overflows (Linux `RAND_MAX` is 2^31-1) in hit, defense and loot chances.
 - **Linux fixes**: NPC files are lowercase, because the server looks them up in lowercase and Linux file names are case-sensitive (before, no NPC loaded on Linux). SIGTERM/SIGINT log everyone out, save and exit, so `docker compose stop` and Ctrl+C no longer lose progress since the last autosave.
 - **Other fixes**: undefined behaviour and memory errors found with ASan/UBSan, including a stack overwrite in `/info`, a race when handing sockets to connection threads, and unaligned reads.
+- **Spells and runes**: the 2006 release declared spells and runes in `spells.xml` without scripts, so casting them did nothing. Added:
+  - the runes Intense Healing, Antidote, Paralyze, Chameleon, Desintegrate, Animate Dead and Convince Creature;
+  - a working Destroy Field rune (the old script only showed a puff);
+  - the 13 spells that make runes from a blank rune.
+  New Lua functions for spell scripts (`getCreatureId`, `getTopItemId`, `canCastAt`, `sendMagicEffect`, `curePoison`, `paralyze`, `destroyFields`, `desintegrate`, `animateDead`, `convinceCreature`) back them. Monster attacks that pointed at missing spells (Demon, Witch, Old Widow, Orshabaal, fire devils and others) now work.
 - **MySQL backend** (new): `sourcedata = "SQL"` stores accounts, players, items, depots, storage, deaths, spells and VIP lists in MySQL/MariaDB. The XML backend still works.
 - **Config**: `config.lua` is read from the working directory, falling back to `~/.otserv/config.lua`. Selected settings can be overridden by environment variables (see below). The new `localips` option is needed behind NAT/Docker.
 

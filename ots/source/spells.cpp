@@ -285,6 +285,16 @@ int SpellScript::registerFunctions(){
 	lua_register(luaState, "makeRune", SpellScript::luaActionMakeRune);
 	lua_register(luaState, "makeArrows", SpellScript::luaActionMakeArrows);
 	lua_register(luaState, "makeFood", SpellScript::luaActionMakeFood);
+	lua_register(luaState, "canCastAt", SpellScript::luaCanCastAt);
+	lua_register(luaState, "sendMagicEffect", SpellScript::luaSendMagicEffect);
+	lua_register(luaState, "getCreatureId", SpellScript::luaGetCreatureId);
+	lua_register(luaState, "getTopItemId", SpellScript::luaGetTopItemId);
+	lua_register(luaState, "curePoison", SpellScript::luaCurePoison);
+	lua_register(luaState, "paralyze", SpellScript::luaParalyze);
+	lua_register(luaState, "destroyFields", SpellScript::luaDestroyFields);
+	lua_register(luaState, "desintegrate", SpellScript::luaDesintegrate);
+	lua_register(luaState, "animateDead", SpellScript::luaAnimateDead);
+	lua_register(luaState, "convinceCreature", SpellScript::luaConvinceCreature);
 
 #ifdef BDB_UTEVO_LUX
 	lua_register(luaState, "setPlayerLightLevel", SpellScript::luaSetPlayerLightLevel);
@@ -1068,3 +1078,114 @@ int SpellScript::luaActionInvisible(lua_State *L)
 	return 0;
 }
 #endif //YUR_INVISIBLE
+
+//////////////////////////////////////////////////////////////////////
+// Rune spell helpers. Arguments are read by index: creature ids are numbers,
+// positions are tables {x=, y=, z=}.
+
+static Position luaPositionArg(lua_State *L, int index)
+{
+	Position pos;
+	lua_getfield(L, index, "x"); pos.x = (int)lua_tointeger(L, -1); lua_pop(L, 1);
+	lua_getfield(L, index, "y"); pos.y = (int)lua_tointeger(L, -1); lua_pop(L, 1);
+	lua_getfield(L, index, "z"); pos.z = (int)lua_tointeger(L, -1); lua_pop(L, 1);
+	return pos;
+}
+
+static Creature* luaCreatureArg(Spell* spell, lua_State *L, int index)
+{
+	return spell->game->getCreatureByID((unsigned long)lua_tointeger(L, index));
+}
+
+// getCreatureId(pos): id of the top creature on the tile, 0 if there is none
+int SpellScript::luaGetCreatureId(lua_State *L)
+{
+	Creature* creature = getSpell(L)->game->getTopCreatureAt(luaPositionArg(L, 1));
+	lua_pushinteger(L, creature ? creature->getID() : 0);
+	return 1;
+}
+
+// getTopItemId(pos): id of the top item on the tile (not the ground), 0 if there is none
+int SpellScript::luaGetTopItemId(lua_State *L)
+{
+	Item* item = getSpell(L)->game->getTopItemAt(luaPositionArg(L, 1));
+	lua_pushinteger(L, item ? item->getID() : 0);
+	return 1;
+}
+
+// curePoison(cid)
+int SpellScript::luaCurePoison(lua_State *L)
+{
+	Spell* spell = getSpell(L);
+	lua_pushboolean(L, spell->game->curePoison(luaCreatureArg(spell, L, 1)));
+	return 1;
+}
+
+// paralyze(cid, seconds): false if the creature is immune
+int SpellScript::luaParalyze(lua_State *L)
+{
+	Spell* spell = getSpell(L);
+	long ms = (long)lua_tointeger(L, 2) * 1000;
+	lua_pushboolean(L, spell->game->paralyze(luaCreatureArg(spell, L, 1), ms));
+	return 1;
+}
+
+// destroyFields(cid, pos): removes the magic fields on the tile
+int SpellScript::luaDestroyFields(lua_State *L)
+{
+	Spell* spell = getSpell(L);
+	Player* player = dynamic_cast<Player*>(luaCreatureArg(spell, L, 1));
+	lua_pushboolean(L, spell->game->destroyFields(player, luaPositionArg(L, 2)));
+	return 1;
+}
+
+// desintegrate(cid, pos): removes the moveable items on the tile
+int SpellScript::luaDesintegrate(lua_State *L)
+{
+	Spell* spell = getSpell(L);
+	Player* player = dynamic_cast<Player*>(luaCreatureArg(spell, L, 1));
+	lua_pushboolean(L, spell->game->desintegrate(player, luaPositionArg(L, 2)));
+	return 1;
+}
+
+// animateDead(cid, pos): turns a corpse on the tile into a skeleton summon
+int SpellScript::luaAnimateDead(lua_State *L)
+{
+	Spell* spell = getSpell(L);
+	Player* player = dynamic_cast<Player*>(luaCreatureArg(spell, L, 1));
+#ifdef TR_SUMMONS
+	lua_pushboolean(L, player && spell->game->animateDead(player, luaPositionArg(L, 2)));
+#else
+	lua_pushboolean(L, false);
+#endif
+	return 1;
+}
+
+// convinceCreature(cid, targetcid): makes the monster a summon of the player
+int SpellScript::luaConvinceCreature(lua_State *L)
+{
+	Spell* spell = getSpell(L);
+	Player* player = dynamic_cast<Player*>(luaCreatureArg(spell, L, 1));
+#ifdef TR_SUMMONS
+	lua_pushboolean(L, player && spell->game->convinceCreature(player, luaCreatureArg(spell, L, 2)));
+#else
+	lua_pushboolean(L, false);
+#endif
+	return 1;
+}
+
+// canCastAt(cid, pos): same floor, in range and a clear line to the tile
+int SpellScript::luaCanCastAt(lua_State *L)
+{
+	Spell* spell = getSpell(L);
+	Creature* caster = luaCreatureArg(spell, L, 1);
+	lua_pushboolean(L, caster && spell->game->checkRuneTarget(caster, luaPositionArg(L, 2)));
+	return 1;
+}
+
+// sendMagicEffect(pos, effect): shows an effect to everyone who can see the tile
+int SpellScript::luaSendMagicEffect(lua_State *L)
+{
+	getSpell(L)->game->broadcastMagicEffect(luaPositionArg(L, 1), (unsigned char)lua_tointeger(L, 2));
+	return 0;
+}

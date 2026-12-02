@@ -331,6 +331,21 @@ public:
 	bool placeSummon(Player* p, const std::string& name);
 #endif //TR_SUMMONS
 
+	// rune spell helpers, called from spell scripts after doTargetMagic passed its checks
+	bool checkRuneTarget(Creature* caster, const Position& pos);
+	void broadcastMagicEffect(const Position& pos, unsigned char type);
+	Creature* getTopCreatureAt(const Position& pos);
+	Item* getTopItemAt(const Position& pos);
+	bool curePoison(Creature* creature);
+	bool paralyze(Creature* creature, long ms);
+	void endParalyze(unsigned long id);
+	bool destroyFields(Player* player, const Position& pos);
+	bool desintegrate(Player* player, const Position& pos);
+#ifdef TR_SUMMONS
+	bool animateDead(Player* player, const Position& pos);
+	bool convinceCreature(Player* player, Creature* creature);
+#endif //TR_SUMMONS
+
 #ifdef TRS_GM_INVISIBLE
 	void creatureBroadcastTileUpdated(const Position& pos);
 #endif //TRS_GM_INVISIBLE

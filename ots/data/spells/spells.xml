@@ -39,7 +39,7 @@
 <spell name="o exori" words="o exori" maglv="4000" mana="800" enabled="1"></spell>
 <spell name="o exevo gran vis lux" words="o exevo gran vis lux" maglv="4000" mana="800" enabled="1"></spell>
 <spell name="demondras_firewave" words="demondras_firewave" maglv="4000" mana="800" enabled="1"></spell>
-<spell name="old widow pox" words="old widow pox" maglv="4000" mana="800" enabled="1"></spell>
+<spell name="o firefield" words="o firefield" maglv="4000" mana="800" enabled="1"></spell>
 <spell name="dip atk" words="dip atk" maglv="4000" mana="800" enabled="1"></spell>
 <spell name="as exevo gran mas pox" words="as exevo gran mas pox" maglv="4000" mana="800" enabled="1"></spell>
 <spell name="gs_haste" words="gs_haste" maglv="4000" mana="800" enabled="1"></spell>
@@ -78,7 +78,7 @@
 <rune name="fe fireball" id="5014" charges="1" maglv="4000" mana="0" enabled="1"></rune>
 <rune name="fe explosion" id="5015" charges="1" maglv="4000" mana="0" enabled="1"></rune>
 <rune name="fd explosion" id="5016" charges="1" maglv="4000" mana="0" enabled="1"></rune>
-<rune name="o fire field" id="5017" charges="1" maglv="4000" mana="0" enabled="1"></rune>
+<rune name="old widow pox" id="5017" charges="1" maglv="4000" mana="0" enabled="1"></rune>
 <rune name="orsha fireball" id="5018" charges="1" maglv="4000" mana="0" enabled="1"></rune>
 <rune name="fd fireball" id="5019" charges="1" maglv="4000" mana="0" enabled="1"></rune>
 <rune name="demondras_fireball" id="5020" charges="1" maglv="4000" mana="0" enabled="1"></rune>
@@ -93,6 +93,7 @@
 <rune name="warlock_manadrain" id="5029" charges="1" maglv="4000" mana="0" enabled="1"></rune>
 <rune name="dwarfgeo_manadrain" id="5030" charges="1" maglv="4000" mana="0" enabled="1"></rune>
 <rune name="priestess_manadrain" id="5031" charges="1" maglv="4000" mana="0" enabled="1"></rune>
+<rune name="firefield" id="5032" charges="1" maglv="4000" mana="0" enabled="1"></rune>
 
 <!--// Make arrow and bolt \\-->
 <spell name="Conjure Arrow"	words="exevo con"		maglv="2"	mana="40"	enabled="1"><vocation id="3" /><vocation id="5" /></spell>
@@ -119,7 +120,7 @@
 <spell name="Animate Dead"			words="adana mort"			maglv="7"	mana="300"	enabled="1"><vocation id="1" /><vocation id="2" /></spell>
 <spell name="Envenom"				words="adevo res pox"		maglv="7"	mana="100"	enabled="1"><vocation id="2" /></spell>
 <spell name="Desintegrate"			words="adito tera"			maglv="8"	mana="100"	enabled="1"><vocation id="1" /><vocation id="2" /><vocation id="3" /></spell>
-<spell name="Poisonbomb"			words="adevo max pox"		maglv="8"	mana="130"	enabled="1"><vocation id="2" /></spell>
+<spell name="Poisonbomb"			words="adevo mas pox"		maglv="8"	mana="130"	enabled="1"><vocation id="2" /></spell>
 <spell name="Great Fireball"		words="adori gran flam"		maglv="9"	mana="120"	enabled="1"><vocation id="1" /><vocation id="2" /></spell>
 <spell name="Firebomb" 				words="adevo mas flam"		maglv="9"	mana="150"	enabled="1"><vocation id="1" /><vocation id="2" /></spell>
 <spell name="Convince Creature"		words="adeta sio"			maglv="10"	mana="100"	enabled="1"><vocation id="2" /></spell>
@@ -150,6 +151,7 @@
 <rune name="Fire Field"				id="2301"	charges="3"		maglv="1"	mana="0"	enabled="1"></rune>
 <rune name="Intense Healing"		id="2265"	charges="1"		maglv="1"	mana="0"	enabled="1"></rune>
 <rune name="Fireball"				id="2302"	charges="3"		maglv="2"	mana="0"	enabled="1"></rune>
+<rune name="Destroy Field"			id="2261"	charges="3"		maglv="3"	mana="0"	enabled="1"></rune>
 <rune name="Energy Field"			id="2277"	charges="3"		maglv="3"	mana="0"	enabled="1"></rune>
 <rune name="Antidote"				id="2266"	charges="1"		maglv="0"	mana="0"	enabled="1"></rune>
 <rune name="Animate Dead"			id="2316"	charges="2"		maglv="4"	mana="0"	enabled="1"></rune>
@@ -163,7 +165,7 @@
 <rune name="Chameleon"				id="2291"	charges="1"		maglv="4"	mana="0"	enabled="1"></rune>
 <rune name="Ultimate Healing"		id="2273"	charges="1"		maglv="4"	mana="0"	enabled="1"></rune>
 <rune name="Explosion"				id="2313"	charges="3"		maglv="6"	mana="0"	enabled="1"></rune>
-<rune name="Soulfire"				id="2308"	charges="2"		maglv="7"	mana="0"	enabled="1"></rune>
+<rune name="Soul Fire"				id="2308"	charges="2"		maglv="7"	mana="0"	enabled="1"></rune>
 <rune name="Fire Wall"				id="2303"	charges="4"		maglv="13"	mana="0"	enabled="1"></rune>
 <rune name="Magic Wall"				id="2293"	charges="4"		maglv="9"	mana="0"	enabled="1"></rune>
 <rune name="Energy Bomb"			id="2262"	charges="2"		maglv="10"	mana="0"	enabled="1"></rune>
