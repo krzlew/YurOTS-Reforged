@@ -22,6 +22,7 @@
 
 #include <string>
 #include <iostream>
+#include <cstdlib>
 #include <iomanip>
 #include <fstream>
 #include <atomic>
@@ -612,7 +613,11 @@ int main(int argc, char *argv[])
 	if (argc > 1 && std::string(argv[1]) == "--import-xml")
 	{
 		std::cout << ":: Importing XML accounts and players into the database..." << std::endl;
-		return importXmlToSql() ? 0 : 1;
+		bool imported = importXmlToSql();
+		// the game's scheduler thread is already running: returning from main would run the
+		// static destructors (g_game included) under it and crash, so leave without them
+		std::cout.flush();
+		std::_Exit(imported ? 0 : 1);
 	}
 
 	if (g_config.getGlobalString("sourcedata") == "SQL")
