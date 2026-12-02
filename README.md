@@ -59,7 +59,7 @@ Set it up once:
    Without a browser: `web/install.py --account 1234567 --password ... --email ...`.
 3. Empty `MYAAC_INSTALL_IPS` again. The installer also closes itself when it finishes, and stays closed for new containers (the state is in the `web-config` volume).
 
-After the install the container points MyAAC's server status at `ots:7171`, hides the Guilds and Houses pages (the server keeps those in XML files) and removes the Monk sample character that MyAAC adds for modern clients. The website and the server must use the same `OTS_PASSWORD_TYPE`.
+After the install the container points MyAAC's server status at `ots:7171`, hides the Guilds and Houses pages (the server keeps those in XML files; the guild tables exist but stay empty) and removes the Monk sample character that MyAAC adds for modern clients. The website and the server must use the same `OTS_PASSWORD_TYPE`. A character deleted on the website (`players.deleted = 1`) can no longer log in to the game.
 
 With the website running, turn off the in-game account maker (`accmaker = "none"` in `ots/config.lua`): it has no limit on how many accounts one IP can create.
 

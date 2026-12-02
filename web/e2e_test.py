@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """End-to-end test of the website and the game server together.
 
-1. Creates an account with a character on the website (MyAAC).
+1. Creates an account with a (female) character on the website (MyAAC).
 2. Logs in to the game with them (ots/tools/smoke_login.py) and casts a spell.
 3. Checks the website's character page shows the character.
+4. Deletes the character on the website and checks the game refuses it.
 
 usage: e2e_test.py [--url http://localhost:8080] [--host 127.0.0.1] [--port 7171]
 """
@@ -60,7 +61,7 @@ def main():
         "password_confirm": password,
         "country": "pl",
         "name": name,
-        "sex": "1",
+        "sex": "0",
         "vocation": "1",
         "town": "1",
         "accept_rules": "true",
@@ -77,9 +78,37 @@ def main():
         sys.exit("game login with the website account failed")
 
     page = text_of(request("index.php/characters/" + urllib.parse.quote(name)))
-    if name not in page or "Sorcerer" not in page:
-        sys.exit("character page does not show %s: %s" % (name, page[:600]))
+    if name not in page or "Sorcerer" not in page or "female" not in page.lower():
+        sys.exit("character page does not show %s as a female Sorcerer: %s" % (name, page[:600]))
     print("website: character page shows %s" % name)
+
+    def csrf(page):
+        m = re.search(r'name="csrf_token"\s+value="([^"]+)"', page) or re.search(r'value="([^"]+)"\s+name="csrf_token"', page)
+        if not m:
+            sys.exit("no csrf_token on the page")
+        return m.group(1)
+
+    # log in on the website (unless account creation already did)
+    manage = request("index.php/account/manage")
+    if 'name="account_login"' in manage and account not in text_of(manage):
+        manage = request("index.php/account/manage", {"csrf_token": csrf(manage), "account_login": account,
+                                                       "password_login": password})
+    manage = text_of(manage)
+    if account not in manage or name not in manage:
+        sys.exit("account management page does not show the account: " + manage[:600])
+    print("website: logged in, account management page works")
+
+    # delete the character on the website
+    form = request("index.php/account/characters/delete")
+    page = text_of(request("index.php/account/characters/delete", {
+        "csrf_token": csrf(form), "deletecharactersave": "1", "delete_name": name, "delete_password": password}))
+    if "has been deleted" not in page:
+        sys.exit("deleting the character failed: " + page[:600])
+    result = subprocess.run([sys.executable, SMOKE, "--host", a.host, "--port", str(a.port), "--account", account,
+                             "--password", password, "--character", name], capture_output=True, text=True)
+    if result.returncode == 0:
+        sys.exit("the game still lets the deleted character log in:\n" + result.stdout)
+    print("game: deleted character refused")
 
 
 if __name__ == "__main__":

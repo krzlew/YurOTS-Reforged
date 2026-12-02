@@ -12,7 +12,7 @@ The sample account is `111111` with the password `tibia`. It holds the character
 
 `passwordtype` in `config.lua` (`OTS_PASSWORD_TYPE`) says how passwords are stored: `plain`, `md5` or `sha1` as lowercase hex. In SQL mode each account has a random `salt` that goes in front of the password before hashing, the same way MyAAC does it.
 
-The templates below belong to account 1, whose password is `1` in the sample data. Change it as well, or anyone can log in as a template.
+The templates below belong to account 1. Its sample password is `1`; `--import-xml` replaces it with a random one, so nobody can log in as a template.
 
 ## Accounts on the website
 

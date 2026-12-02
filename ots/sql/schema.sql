@@ -13,7 +13,8 @@ CREATE TABLE IF NOT EXISTS accounts (
   password    VARCHAR(255) NOT NULL DEFAULT '',   -- hash of salt + password (passwordtype in config.lua)
   salt        VARCHAR(40) NOT NULL DEFAULT '',    -- random per account; MyAAC uses it too
   type        INT NOT NULL DEFAULT 0,
-  premdays    INT NOT NULL DEFAULT 0,
+  premdays    INT NOT NULL DEFAULT 0,             -- shown in the character list; premium itself is players.premticks
+  lastday     INT NOT NULL DEFAULT 0,             -- web: when premdays was last counted down (MyAAC)
   email       VARCHAR(255) NOT NULL DEFAULT '',   -- web
   created     INT NOT NULL DEFAULT 0,             -- web
   PRIMARY KEY (id)
@@ -168,4 +169,41 @@ CREATE TABLE IF NOT EXISTS player_depotitems (
   attributes  BLOB NULL,
   PRIMARY KEY (player_id, sid),
   CONSTRAINT fk_player_depotitems_player FOREIGN KEY (player_id) REFERENCES players (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+-- Web only, kept empty: the server keeps guilds in data/guilds.xml. MyAAC
+-- queries these tables (e.g. before deleting a character), so they must exist.
+CREATE TABLE IF NOT EXISTS guilds (
+  id            INT NOT NULL AUTO_INCREMENT,
+  name          VARCHAR(255) NOT NULL,
+  ownerid       INT NOT NULL,
+  creationdata  INT NOT NULL,
+  motd          VARCHAR(255) NOT NULL DEFAULT '',
+  description   VARCHAR(5000) NOT NULL DEFAULT '',
+  logo_name     VARCHAR(255) NOT NULL DEFAULT 'default.gif',
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_guilds_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+CREATE TABLE IF NOT EXISTS guild_ranks (
+  id          INT NOT NULL AUTO_INCREMENT,
+  guild_id    INT NOT NULL,
+  name        VARCHAR(255) NOT NULL,
+  level       INT NOT NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+CREATE TABLE IF NOT EXISTS guild_membership (
+  player_id   INT NOT NULL,
+  guild_id    INT NOT NULL,
+  rank_id     INT NOT NULL,
+  nick        VARCHAR(15) NOT NULL DEFAULT '',
+  PRIMARY KEY (player_id)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+CREATE TABLE IF NOT EXISTS guild_invites (
+  player_id   INT NOT NULL DEFAULT 0,
+  guild_id    INT NOT NULL DEFAULT 0,
+  date        INT NOT NULL,
+  PRIMARY KEY (player_id, guild_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;

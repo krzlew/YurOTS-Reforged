@@ -208,7 +208,7 @@ bool IOPlayerSQL::loadPlayer(Player* player, std::string name)
 	Database& db = Database::instance();
 	std::lock_guard<std::recursive_mutex> guard(db.getLock());
 
-	DBResultPtr result = db.storeQuery("SELECT * FROM players WHERE name = " + db.escape(name));
+	DBResultPtr result = db.storeQuery("SELECT * FROM players WHERE name = " + db.escape(name) + " AND deleted = 0");
 	if (!result || !result->next())
 		return false;
 
@@ -591,6 +591,11 @@ bool IOPlayerSQL::importXml()
 			++failed;
 			continue;
 		}
+		// Account 1 owns the character templates that new characters are copied
+		// from; its sample password is "1". Nobody needs to log in to it.
+		if (accno == 1)
+			account.password = newPasswordSalt() + newPasswordSalt() + newPasswordSalt();
+
 		// XML accounts kept plain passwords unless md5passwords was on
 		if (!isPasswordHashed(account.password))
 		{
