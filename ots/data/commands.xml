@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- commands are described in readme.txt -->
+<!-- commands are described in docs/commands.md -->
 
 <commands>
 <command cmd="/a"			access="3" />
