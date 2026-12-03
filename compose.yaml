@@ -38,8 +38,8 @@ services:
       OTS_LOCAL_IPS: "no"
       OTS_WORLDNAME: ${OTS_WORLDNAME:-YurOTS}
       OTS_SOURCEDATA: ${OTS_SOURCEDATA:-SQL}
-      # plain, md5 or sha1; the website uses the same
-      OTS_PASSWORD_TYPE: ${OTS_PASSWORD_TYPE:-sha1}
+      # pbkdf2, sha1 or md5 (plain: XML mode only); the website uses the same
+      OTS_PASSWORD_TYPE: ${OTS_PASSWORD_TYPE:-pbkdf2}
       OTS_SQL_HOST: db
       OTS_SQL_PORT: "3306"
       OTS_SQL_DB: ${OTS_SQL_DB:-yurots}
@@ -71,7 +71,7 @@ services:
       OTS_SQL_DB: ${OTS_SQL_DB:-yurots}
       OTS_SQL_USER: ${OTS_SQL_USER:-yurots}
       OTS_SQL_PASS: ${OTS_SQL_PASS}
-      OTS_PASSWORD_TYPE: ${OTS_PASSWORD_TYPE:-sha1}
+      OTS_PASSWORD_TYPE: ${OTS_PASSWORD_TYPE:-pbkdf2}
       # IP addresses allowed to run the installer (space separated, * for any).
       # Empty: the installer is closed. It closes for good once it has finished.
       MYAAC_INSTALL_IPS: ${MYAAC_INSTALL_IPS:-}

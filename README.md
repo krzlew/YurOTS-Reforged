@@ -19,7 +19,7 @@ What changed against the 2006 code:
 - **Build**: CMake replaces the Dev-C++/MSVC projects. The feature switches (`YUR_*`, `TLM_*`, ...) from the Dev-C++ project are in `ots/CMakeLists.txt`. Windows-only code is removed.
 - **Lua 5.0 → 5.4**: the C++ binding is ported. Numbers are passed to scripts as integers, so texts show `100`, not `100.0`. `fishing.lua` uses `//` where 5.4 requires integer arguments. Errors in action, spell and NPC scripts are now logged with file and line. Before, failing action and spell scripts stopped working without any message.
 - **Standard library**: threads, locks and timers use `std::thread`/`std::recursive_mutex`/`std::chrono`. Boost (`bind`, `function`, `regex`, `tokenizer`) and `hash_map` are replaced by their `std` counterparts.
-- **64-bit fixes**: the 2006 code assumed a 4-byte `long`. Fixed: reading `items.otb`/OTBM headers, client IP checks, IP bans, `/info`, and `rand()` overflows (Linux `RAND_MAX` is 2^31-1) in hit, defense and loot chances.
+- **64-bit fixes**: the 2006 code assumed a 4-byte `long`. Fixed: reading `items.otb`/OTBM headers, client IP checks, IP bans, MD5 passwords, `/info`, and `rand()` overflows (Linux `RAND_MAX` is 2^31-1) in hit, defense and loot chances.
 - **Linux fixes**: NPC files are lowercase, because the server looks them up in lowercase and Linux file names are case-sensitive (before, no NPC loaded on Linux). SIGTERM/SIGINT log everyone out, save and exit, so `docker compose stop` and Ctrl+C no longer lose progress since the last autosave.
 - **Other fixes**: undefined behaviour and memory errors found with ASan/UBSan, including a stack overwrite in `/info`, a race when handing sockets to connection threads, and unaligned reads.
 - **Spells and runes**: the 2006 release declared spells and runes in `spells.xml` without scripts, so casting them did nothing. Added:
@@ -29,7 +29,7 @@ What changed against the 2006 code:
   New Lua functions for spell scripts (`getCreatureId`, `getTopItemId`, `canCastAt`, `sendMagicEffect`, `curePoison`, `paralyze`, `destroyFields`, `desintegrate`, `animateDead`, `convinceCreature`) back them. Monster attacks that pointed at missing spells (Demon, Witch, Old Widow, Orshabaal, fire devils and others) now work.
 - **MySQL backend** (new): `sourcedata = "SQL"` stores accounts, players, items, depots, storage, deaths, spells and VIP lists in MySQL/MariaDB, in the table layout of OTHire/TFS that MyAAC reads. The XML backend still works.
 - **Website** (new): MyAAC runs next to the server. Players create accounts and characters there; it shows highscores, the online list and character pages.
-- **Passwords**: `passwordtype` stores account passwords as `plain`, `md5` or `sha1` (`md5passwords = "yes"` still works). In SQL mode every account has a random salt, as in MyAAC. MyAAC can't use a slow hash such as bcrypt, so sha1 with a salt is the strongest option both sides share. The built-in account maker now stores the hash too; before, its accounts could not log in with md5 passwords.
+- **Passwords**: `passwordtype` stores account passwords as `pbkdf2` (PBKDF2-SHA256 with 600,000 rounds, the default in SQL mode), `sha1`, `md5` or, in XML mode only, `plain` (`md5passwords = "yes"` still works). In SQL mode every account has a random salt, as in MyAAC. MyAAC has no slow hash of its own, so the website image patches `pbkdf2` in (`web/patch_myaac.php`). The game login refuses an IP after 10 wrong passwords for an account, or 100 in total, within 5 minutes (`logintries` in `config.lua`). The built-in account maker now stores the hash too; before, its accounts could not log in with md5 passwords.
 - **Config**: `config.lua` is read from the working directory, falling back to `~/.otserv/config.lua`. Selected settings can be overridden by environment variables (see below). The new `localips` option is needed behind NAT/Docker.
 
 ## Running with Docker
@@ -68,7 +68,7 @@ With the website running, turn off the in-game account maker (`accmaker = "none"
 Released versions are published to the GitHub Container Registry as `ghcr.io/krzlew/yurots` and `ghcr.io/krzlew/yurots-web` (tags `X.Y.Z`, `X.Y`, `latest`; amd64 and arm64). To run them without building, keep the repository checkout (compose loads `ots/sql/schema.sql` from it) and set the images:
 
 ```sh
-OTS_IMAGE=ghcr.io/krzlew/yurots:0.10.0 OTS_WEB_IMAGE=ghcr.io/krzlew/yurots-web:0.10.0 docker compose up -d --no-build
+OTS_IMAGE=ghcr.io/krzlew/yurots:0.10.1 OTS_WEB_IMAGE=ghcr.io/krzlew/yurots-web:0.10.1 docker compose up -d --no-build
 ```
 
 Connect with a Tibia 7.6 client through an IP changer pointed at `OTS_IP`, or with [YurOTS Client](https://github.com/krzlew/YurOTS-Client) (OTClient preset for this server).
@@ -82,15 +82,15 @@ Connect with a Tibia 7.6 client through an IP changer pointed at `OTS_IP`, or wi
 | `OTS_PORT` | `port` | `7171` |
 | `OTS_WORLDNAME` | `worldname` | `YurOTS` |
 | `OTS_SOURCEDATA` | `sourcedata` | `XML` (`SQL` in compose) |
-| `OTS_PASSWORD_TYPE` | `passwordtype` | `plain` (`sha1` in compose) |
+| `OTS_PASSWORD_TYPE` | `passwordtype` | `pbkdf2` in SQL mode, `plain` in XML mode (`pbkdf2` in compose) |
 | `OTS_SQL_HOST`, `OTS_SQL_PORT`, `OTS_SQL_DB`, `OTS_SQL_USER`, `OTS_SQL_PASS` | `sql_*` | `localhost`, `3306`, `otserv`, `root`, empty |
 
 ## Building locally
 
-Needs CMake ≥ 3.25, a C++20 compiler, and the development packages for Lua 5.4, libxml2 and (for the SQL backend) MariaDB Connector/C. On Debian/Ubuntu:
+Needs CMake ≥ 3.25, a C++20 compiler, and the development packages for Lua 5.4, libxml2, OpenSSL 3 and (for the SQL backend) MariaDB Connector/C. On Debian/Ubuntu:
 
 ```sh
-sudo apt install build-essential cmake pkg-config liblua5.4-dev libxml2-dev libmariadb-dev
+sudo apt install build-essential cmake pkg-config liblua5.4-dev libxml2-dev libmariadb-dev libssl-dev
 cd ots
 cmake -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build
@@ -113,6 +113,8 @@ CMake options: `-DYUROTS_MYSQL=OFF` builds without MySQL (XML only). `-DYUROTS_S
 ## Database
 
 The schema is in `ots/sql/schema.sql` and is loaded automatically by the compose setup. It uses the OTHire/TFS names MyAAC expects (`players.posx`, `player_skills.skillid`, `player_items.pid/sid/itemtype`, `player_depotitems`, TFS 1.x `player_deaths`). Columns only the website uses, and the YurOTS-only ones, are marked in the file. Tables are `latin1`, because the 7.6 client sends names and texts as Windows-1252. Guilds, houses, the map and spawns stay in XML files under `ots/data/`.
+
+0.10.1 hashes passwords with `pbkdf2` by default. To keep a 0.10.0 database, set `OTS_PASSWORD_TYPE=sha1` (its `.env.example` already did); the passwords can't be converted.
 
 0.10.0 changed the schema. A 0.9.5 database can't be upgraded in place: start with an empty database and run `--import-xml` (`docker compose down -v` deletes the old one).
 

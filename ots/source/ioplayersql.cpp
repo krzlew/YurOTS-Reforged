@@ -561,9 +561,9 @@ bool IOPlayerSQL::importXml()
 
 	if (!Database::instance().connect())
 		return false;
-	if (!setPasswordType(g_config.getGlobalString("passwordtype"), g_config.getGlobalString("md5passwords")))
+	if (!setPasswordType(g_config.getGlobalString("passwordtype"), g_config.getGlobalString("md5passwords"), true))
 	{
-		std::cout << "unknown passwordtype (use plain, md5 or sha1)" << std::endl;
+		std::cout << "unknown passwordtype (use pbkdf2, sha1 or md5)" << std::endl;
 		return false;
 	}
 

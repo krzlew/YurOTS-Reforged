@@ -3,7 +3,7 @@
 FROM debian:trixie AS build
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential cmake ninja-build pkg-config \
-        liblua5.4-dev libxml2-dev libmariadb-dev \
+        liblua5.4-dev libxml2-dev libmariadb-dev libssl-dev \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY CMakeLists.txt ./
@@ -17,7 +17,7 @@ RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE} -DYUROTS
 
 FROM debian:trixie-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        liblua5.4-0 libxml2 libmariadb3 \
+        liblua5.4-0 libxml2 libmariadb3 libssl3t64 \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --home-dir /srv/ots --shell /usr/sbin/nologin ots
 WORKDIR /srv/ots
