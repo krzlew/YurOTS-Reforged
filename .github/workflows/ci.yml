@@ -62,6 +62,7 @@ jobs:
           python3 ots/tools/smoke_login.py --create "Ci Tester,secret1,1,1"
           # account 1 owns the character templates; its sample password must not work
           python3 ots/tools/login_limit_test.py
+          python3 ots/tools/connection_test.py
           if python3 ots/tools/smoke_login.py --account 1 --password 1 --character "Sorcerer Sample"; then exit 1; fi
 
       - name: Website and game together

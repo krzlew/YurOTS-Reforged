@@ -51,5 +51,6 @@ private:
 };
 
 extern LoginLimiter g_loginLimiter;
+extern LoginLimiter g_accountLimiter;	// new accounts per IP (built-in account maker)
 
 #endif

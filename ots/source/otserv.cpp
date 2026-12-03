@@ -24,10 +24,12 @@
 #include <iostream>
 #include <cstdlib>
 #include <iomanip>
+#include <memory>
 #include <fstream>
 #include <atomic>
 #include <csignal>
 #include <sstream>
+#include <system_error>
 #include <ctime>
 
 #include "otsystem.h"
@@ -57,6 +59,7 @@
 #include "tools.h"
 #include "passwords.h"
 #include "loginlimiter.h"
+#include "connectionlimiter.h"
 
 #include "summons.h"
 #include "pvparena.h"
@@ -68,6 +71,7 @@
 #endif
 
 	#include <fcntl.h>
+	#include <poll.h>
 	#include <arpa/inet.h>
 	#include <signal.h>
 	#include <errno.h>
@@ -181,6 +185,31 @@ OTSYS_THREAD_RETURN shutdownSignalThread(void *dat)
 	return NULL;
 }
 
+// An accepted connection: holds its place in g_connectionLimiter as long as its
+// thread runs. (When a player reconnects, the old thread takes over the new
+// socket and keeps its own place.)
+struct Connection
+{
+	Connection(SOCKET _s, uint32_t _ip) : s(_s), ip(_ip) {}
+	~Connection() { g_connectionLimiter.release(ip); }
+	Connection(const Connection&) = delete;
+	Connection& operator=(const Connection&) = delete;
+
+	const SOCKET s;
+	const uint32_t ip;
+};
+
+// seconds a client may take to send its first packet
+const int FIRST_PACKET_TIMEOUT = 10;
+
+void setReceiveTimeout(SOCKET s, int seconds)
+{
+	timeval timeout;
+	timeout.tv_sec = seconds;	// 0 = wait forever
+	timeout.tv_usec = 0;
+	setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
+}
+
 OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 {
 #if defined __EXCEPTION_TRACER__
@@ -188,10 +217,9 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 	playerExceptionHandler.InstallHandler();
 #endif
 
-	srand((unsigned)time(NULL));
-
-	SOCKET s = *(SOCKET*)dat;
-	delete (SOCKET*)dat;
+	std::unique_ptr<Connection> connection((Connection*)dat);
+	SOCKET s = connection->s;
+	setReceiveTimeout(s, FIRST_PACKET_TIMEOUT);
 
 	NetworkMessage msg;
 	if (msg.ReadFromSocket(s))
@@ -278,6 +306,7 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 			std::string name     = msg.GetString();
 			std::string password = msg.GetString();
 		
+			OTSYS_SLEEP(1000);	// before g_loginLimiter.begin(): it counts attempts in progress
 			if(version != 760){
 				msg.Reset();
 				msg.AddByte(0x14);
@@ -297,11 +326,11 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 				msg.WriteToSocket(s);
 			}
 			else{
-				OTSYS_SLEEP(1000);
 				std::string acc_pass, acc_salt;
 				if(IOAccount::instance()->getPassword(accnumber, name, acc_pass, acc_salt) && passwordTest(password, acc_pass, acc_salt))
 				{
 					g_loginLimiter.success(getClientIP(s), (uint32_t)accnumber);
+					setReceiveTimeout(s, 0);	// in the game a client may stay silent
 					bool isLocked = true;
 					OTSYS_THREAD_LOCK(g_game.gameLock, "ConnectionHandler()")
 					Player* player = g_game.getPlayerByName(name);
@@ -405,6 +434,8 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 						}
 
 						if(player){
+							if(s)
+								protocol->s = 0;	// refused: closed below, not by the protocol too
 							g_game.FreeThing(player);
 						}
 					}
@@ -441,7 +472,7 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 #ifdef YUR_BUILTIN_AAC
 		else if (protId == 0xFFAC) 
 		{
-			std::string response = AccountCreator::process(msg.GetRaw());
+			std::string response = AccountCreator::process(msg.GetRaw(), connection->ip);
 			msg.Reset();
 			msg.AddString(response);
 			msg.WriteToSocket(s);
@@ -677,6 +708,12 @@ int main(int argc, char *argv[])
 	std::cout << ":: Passwords: " << getPasswordTypeName() << std::endl;
 	g_loginLimiter.configure((int)g_config.getGlobalNumber("logintries", 10), (int)g_config.getGlobalNumber("logintriesperip", 100),
 		(int)g_config.getGlobalNumber("logintriestime", 300));
+	g_connectionLimiter.configure((int)g_config.getGlobalNumber("maxconnections", 500),
+		(int)g_config.getGlobalNumber("maxconnectionsperip", 50));
+#ifdef YUR_BUILTIN_AAC
+	g_accountLimiter.configure(0, (int)g_config.getGlobalNumber("accmakerlimit", 5),
+		(int)g_config.getGlobalNumber("accmakertime", 3600));
+#endif //YUR_BUILTIN_AAC
 
 #ifdef YUR_CVS_MODS
 	timer();
@@ -870,39 +907,57 @@ int main(int argc, char *argv[])
   		} // if (bind(...))
 
 		// now we start listen on the new socket
-		if(listen(listen_socket, 10) == SOCKET_ERROR){
+		if(listen(listen_socket, SOMAXCONN) == SOCKET_ERROR){
     			ErrorMessage("Listen on server socket not possible!");
 			return -1;
 		} // if (listen(*listen_socket, 10) == -1)
 
 
 		std::cout << "[done]" << std::endl << ":: " << g_config.getGlobalString("servername") << " Server Running..." << std::endl;
+		// a client may be gone between poll and accept: don't block on it
+		fcntl(listen_socket, F_SETFL, fcntl(listen_socket, F_GETFL) | O_NONBLOCK);
+
+		std::chrono::steady_clock::time_point lastRefusedLog;
 		accept_errors = 0;
 		while(g_game.getGameState() != GAME_STATE_SHUTDOWN && accept_errors < 100){
-			fd_set listen_set;
-			timeval tv;
-			FD_ZERO(&listen_set);
-			FD_SET(listen_socket, &listen_set);
-			tv.tv_sec = 1;
-			tv.tv_usec = 0;
-
-			int reads = select(1, &listen_set, NULL, NULL, &tv);
-			int errnum;
-			errnum = errno;
-			if(reads == SOCKET_ERROR){
+			pollfd listen_poll = {listen_socket, POLLIN, 0};
+			int ready = poll(&listen_poll, 1, 1000);
+			if(ready < 0 && errno != EINTR)
 				break;
+			if(ready <= 0)
+				continue;
+
+			sockaddr_in client_adress;
+			socklen_t adress_size = sizeof(client_adress);
+			SOCKET s = accept(listen_socket, (sockaddr*)&client_adress, &adress_size);
+			if(s < 0){
+				if(errno == EMFILE || errno == ENFILE || errno == ENOBUFS || errno == ENOMEM)
+					OTSYS_SLEEP(100);	// out of descriptors or memory: wait until connections close
+				else if(errno != EINTR && errno != EAGAIN && errno != ECONNABORTED)
+					accept_errors++;
+				continue;
 			}
-			else if(reads == 0 && errnum == ERROR_EINTR){
-				accept_errors++;
+			accept_errors = 0;
+
+			uint32_t ip = (uint32_t)client_adress.sin_addr.s_addr;
+			if(!g_connectionLimiter.acquire(ip)){
+				closesocket(s);
+				std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+				if(now - lastRefusedLog >= std::chrono::minutes(1)){
+					lastRefusedLog = now;
+					std::cout << ":: too many connections, refused " << inet_ntoa(client_adress.sin_addr)
+						<< " (maxconnections, maxconnectionsperip)" << std::endl;
+				}
 				continue;
 			}
 
-			SOCKET s = accept(listen_socket, NULL, NULL); // accept a new connection
-			if(s > 0){
-				OTSYS_CREATE_THREAD(ConnectionHandler, new SOCKET(s));
+			std::unique_ptr<Connection> connection(new Connection(s, ip));
+			try{
+				OTSYS_CREATE_THREAD(ConnectionHandler, connection.get());
+				connection.release();	// the thread owns it now
 			}
-			else{
-					accept_errors++;
+			catch(const std::system_error&){	// no more threads
+				closesocket(s);
 			}
 		}
 		closesocket(listen_socket);

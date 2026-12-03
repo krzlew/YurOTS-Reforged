@@ -21,6 +21,7 @@
 #ifndef __OTSERV_STATUS_H
 #define __OTSERV_STATUS_H
 
+#include <atomic>
 #include <string>
 #include "otsystem.h"
 #include "definitions.h"
@@ -38,7 +39,7 @@ class Status{
 	bool hasSlot();
 	
 	// vars
-	int playersonline, playersmax, playerspeak;
+	std::atomic<int> playersonline, playersmax, playerspeak;	// shared by all connection threads
 	std::string ownername, owneremail;
 	std::string motd;
 	std::string mapname, mapauthor;

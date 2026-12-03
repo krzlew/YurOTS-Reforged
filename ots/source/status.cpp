@@ -55,7 +55,7 @@ Status::Status(){
 void Status::addPlayer(){
 	this->playersonline++;
 	if(playerspeak < playersonline)
-	  playerspeak = playersonline;
+	  playerspeak = playersonline.load();
 }
 void Status::removePlayer(){
 	this->playersonline--;
