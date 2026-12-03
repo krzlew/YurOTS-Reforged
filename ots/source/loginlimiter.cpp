@@ -12,6 +12,7 @@
 #include <algorithm>
 
 LoginLimiter g_loginLimiter;
+LoginLimiter g_accountLimiter;
 
 void LoginLimiter::configure(int triesPerAccount, int triesPerIp, int seconds)
 {

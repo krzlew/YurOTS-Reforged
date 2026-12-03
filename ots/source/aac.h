@@ -22,6 +22,7 @@
 #ifndef AAC_H
 #define AAC_H
 
+#include <cstdint>
 #include <string>
 
 class AccountCreator
@@ -29,7 +30,7 @@ class AccountCreator
 private:
 	static long uniqueAccountNumber();
 public:
-	static std::string process(std::string request);
+	static std::string process(std::string request, uint32_t ip);
 };
 
 #endif //AAC_H

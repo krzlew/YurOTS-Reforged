@@ -24,6 +24,8 @@
 
 #include <string>
 #include "definitions.h"
+#include <mutex>
+
 extern "C"
 {
 #include <lua.h>
@@ -183,6 +185,7 @@ public:
 protected:
 	std::string luaFile;   // the file we represent
 	lua_State*  luaState;  // our lua state
+	std::recursive_mutex m_lock;	// connection threads read config.lua in parallel
 };
 
 

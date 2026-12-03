@@ -56,6 +56,11 @@ logintries = 10
 logintriesperip = 100
 logintriestime = 300
 
+-- open connections (players in the game included), in total and per IP (0 = no limit)
+-- Docker on Mac/Windows shows all players with one IP: keep the second above maxplayers
+maxconnections = 500
+maxconnectionsperip = 50
+
 -- world type. options: pvp, no-pvp, pvp-enforced
 worldtype = "pvp"
 
@@ -107,6 +112,10 @@ autosave = 10
 
 -- builtin account maker (rook/main/none)
 accmaker = "main"
+
+-- how many accounts one IP can make with it within accmakertime seconds (0 = no limit)
+accmakerlimit = 5
+accmakertime = 3600
 
 -- do you want to enable cap system? (yes/no)
 capsystem = "no"

@@ -40,6 +40,7 @@ LuaScript::~LuaScript()
 
 int LuaScript::OpenFile(const char *filename)
 {
+	std::lock_guard<std::recursive_mutex> guard(m_lock);
 	luaState = newState();
 
 	if (!runFile(luaState, filename))
@@ -214,6 +215,7 @@ int LuaScript::OpenFile(const char *filename)
 
 std::string LuaScript::getGlobalString(std::string var, const std::string &defString)
 {
+	std::lock_guard<std::recursive_mutex> guard(m_lock);
 	lua_getglobal(luaState, var.c_str());
 
   if(!lua_isstring(luaState, -1)){
@@ -231,6 +233,7 @@ std::string LuaScript::getGlobalString(std::string var, const std::string &defSt
 
 int LuaScript::getGlobalNumber(std::string var, const int defNum)
 {
+	std::lock_guard<std::recursive_mutex> guard(m_lock);
 	lua_getglobal(luaState, var.c_str());
 
   if(!lua_isnumber(luaState, -1)){
@@ -251,12 +254,14 @@ int LuaScript::setGlobalString(std::string var, std::string val)
 }
 
 int LuaScript::setGlobalNumber(std::string var, int val){
+	std::lock_guard<std::recursive_mutex> guard(m_lock);
 	lua_pushinteger(luaState, val);
 	lua_setglobal(luaState, var.c_str());
 	return true;
 }
 
 std::string LuaScript::getGlobalStringField (std::string var, const int key, const std::string &defString) {
+	std::lock_guard<std::recursive_mutex> guard(m_lock);
       lua_getglobal(luaState, var.c_str());
 
       if(!lua_istable(luaState, -1)){

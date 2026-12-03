@@ -24,11 +24,14 @@
 #include "ioplayer.h"
 #include "player.h"
 #include "passwords.h"
+#include "loginlimiter.h"
 #include <fstream>
+#include <mutex>
+#include <random>
 #include <sstream>
 #include <regex>
 
-std::string AccountCreator::process(std::string request)
+std::string AccountCreator::process(std::string request, uint32_t ip)
 {
 	if (!g_config.ACCMAKER)
 		return "Sorry, account creator disabled";
@@ -52,9 +55,17 @@ std::string AccountCreator::process(std::string request)
 	if (g_config.ACCMAKER_ROOK)
 		voc = 0;
 
+		// one at a time: two requests must not get the same name or account number
+	static std::mutex lock;
+	std::lock_guard<std::mutex> guard(lock);
+
 		// check if name exists
 	if (IOPlayer::instance()->playerExists(name))
 		return "Sorry, name already in use";
+
+		// counts from here on, even if saving fails
+	if (!g_accountLimiter.begin(ip, 0))
+		return "Sorry, too many new accounts from your address, try again later";
 
 		// create account
 	long accnumber = uniqueAccountNumber();
@@ -86,7 +97,10 @@ std::string AccountCreator::process(std::string request)
 
 		// save all to new files
 	if (!IOAccount::instance()->saveAccount(account))
+	{
+		delete player;
 		return "Sorry, could not create account";
+	}
 
 	if (!IOPlayer::instance()->savePlayer(player)) 
 	{
@@ -100,14 +114,14 @@ std::string AccountCreator::process(std::string request)
 
 long AccountCreator::uniqueAccountNumber()
 {
-	static const long ACCNUM_MIN = 100000L, ACCNUM_MAX = 999999L, ACCNUM_RANGE = ACCNUM_MAX-ACCNUM_MIN+1;
+	static const long ACCNUM_MIN = 100000L, ACCNUM_MAX = 999999L;
+	std::random_device random;
+	std::uniform_int_distribution<long> pick(ACCNUM_MIN, ACCNUM_MAX);
 	int maxAttempts = 10000;
 
 	while (maxAttempts-- > 0)
 	{
-		long a = rand(), b = rand();
-		long num = (a + b*RAND_MAX) % ACCNUM_RANGE + ACCNUM_MIN;
-
+		long num = pick(random);
 		if (!IOAccount::instance()->accountExists(num))
 			return num;
 	}

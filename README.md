@@ -30,6 +30,7 @@ What changed against the 2006 code:
 - **MySQL backend** (new): `sourcedata = "SQL"` stores accounts, players, items, depots, storage, deaths, spells and VIP lists in MySQL/MariaDB, in the table layout of OTHire/TFS that MyAAC reads. The XML backend still works.
 - **Website** (new): MyAAC runs next to the server. Players create accounts and characters there; it shows highscores, the online list and character pages.
 - **Passwords**: `passwordtype` stores account passwords as `pbkdf2` (PBKDF2-SHA256 with 600,000 rounds, the default in SQL mode), `sha1`, `md5` or, in XML mode only, `plain` (`md5passwords = "yes"` still works). In SQL mode every account has a random salt, as in MyAAC. MyAAC has no slow hash of its own, so the website image patches `pbkdf2` in (`web/patch_myaac.php`). The game login refuses an IP after 10 wrong passwords for an account, or 100 in total, within 5 minutes (`logintries` in `config.lua`). The built-in account maker now stores the hash too; before, its accounts could not log in with md5 passwords.
+- **Connections**: on Linux the server accepted one new connection per second (a wrong argument to `select`); now it accepts them right away. Open connections are limited to 500 in total and 50 per IP (`maxconnections`, `maxconnectionsperip`), and a client that sends nothing is dropped after 10 seconds. Behind Docker on Mac or Windows all players share one IP, so keep `maxconnectionsperip` above `maxplayers` there.
 - **Config**: `config.lua` is read from the working directory, falling back to `~/.otserv/config.lua`. Selected settings can be overridden by environment variables (see below). The new `localips` option is needed behind NAT/Docker.
 
 ## Running with Docker
@@ -61,14 +62,14 @@ Set it up once:
 
 After the install the container points MyAAC's server status at `ots:7171`, hides the Guilds and Houses pages (the server keeps those in XML files; the guild tables exist but stay empty) and removes the Monk sample character that MyAAC adds for modern clients. The website and the server must use the same `OTS_PASSWORD_TYPE`. A character deleted on the website (`players.deleted = 1`) can no longer log in to the game.
 
-With the website running, turn off the in-game account maker (`accmaker = "none"` in `ots/config.lua`): it has no limit on how many accounts one IP can create.
+With the website running, turn off the in-game account maker (`accmaker = "none"` in `ots/config.lua`). Otherwise it stays open, limited to 5 new accounts per IP per hour (`accmakerlimit`, `accmakertime`).
 
 ### Prebuilt images
 
 Released versions are published to the GitHub Container Registry as `ghcr.io/krzlew/yurots` and `ghcr.io/krzlew/yurots-web` (tags `X.Y.Z`, `X.Y`, `latest`; amd64 and arm64). To run them without building, keep the repository checkout (compose loads `ots/sql/schema.sql` from it) and set the images:
 
 ```sh
-OTS_IMAGE=ghcr.io/krzlew/yurots:0.10.1 OTS_WEB_IMAGE=ghcr.io/krzlew/yurots-web:0.10.1 docker compose up -d --no-build
+OTS_IMAGE=ghcr.io/krzlew/yurots:0.10.2 OTS_WEB_IMAGE=ghcr.io/krzlew/yurots-web:0.10.2 docker compose up -d --no-build
 ```
 
 Connect with a Tibia 7.6 client through an IP changer pointed at `OTS_IP`, or with [YurOTS Client](https://github.com/krzlew/YurOTS-Client) (OTClient preset for this server).
