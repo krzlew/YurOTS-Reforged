@@ -17,6 +17,8 @@ RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && a2enmod rewrite && docker-php-ext-install gd pdo_mysql zip
 WORKDIR /var/www/html
 COPY --from=npm --chown=www-data:www-data /myaac .
+COPY web/patch_myaac.php /tmp/patch_myaac.php
+RUN php /tmp/patch_myaac.php && php -l system/functions.php && rm /tmp/patch_myaac.php
 COPY --from=docker.io/composer:2 /usr/bin/composer /usr/bin/composer
 RUN composer install --no-dev --no-interaction --no-progress \
     && rm -f install/ip.txt \

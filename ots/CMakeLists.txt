@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(YurOTS VERSION 0.10.0 LANGUAGES CXX)
+project(YurOTS VERSION 0.10.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -16,6 +16,7 @@ option(YUROTS_SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitiz
 find_package(PkgConfig REQUIRED)
 find_package(Threads REQUIRED)
 find_package(LibXml2 REQUIRED)
+pkg_check_modules(CRYPTO REQUIRED IMPORTED_TARGET libcrypto>=3)
 pkg_check_modules(LUA REQUIRED IMPORTED_TARGET lua5.4)
 
 file(GLOB YUROTS_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/source/*.cpp)
@@ -36,7 +37,7 @@ target_compile_definitions(yurots PRIVATE
 )
 
 target_compile_options(yurots PRIVATE -Wall -Wextra -Wno-unused-parameter)
-target_link_libraries(yurots PRIVATE LibXml2::LibXml2 PkgConfig::LUA Threads::Threads)
+target_link_libraries(yurots PRIVATE LibXml2::LibXml2 PkgConfig::LUA PkgConfig::CRYPTO Threads::Threads)
 
 if(YUROTS_MYSQL)
   pkg_check_modules(MARIADB REQUIRED IMPORTED_TARGET libmariadb)

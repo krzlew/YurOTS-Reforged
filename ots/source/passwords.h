@@ -1,5 +1,5 @@
 //////////////////////////////////////////////////////////////////////
-// YurOTS Reforged - account password hashing (plain, md5 or sha1)
+// YurOTS Reforged - account password hashing (plain, md5, sha1 or pbkdf2)
 //////////////////////////////////////////////////////////////////////
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -16,11 +16,12 @@ enum passwordType_t {
 	PASSWORD_TYPE_PLAIN,
 	PASSWORD_TYPE_MD5,
 	PASSWORD_TYPE_SHA1,
+	PASSWORD_TYPE_PBKDF2,
 };
 
-// Reads passwordtype (plain/md5/sha1, or the old md5passwords = "yes") from
-// config.lua. Returns false for an unknown type.
-bool setPasswordType(const std::string& passwordtype, const std::string& md5passwords);
+// Reads passwordtype (plain/md5/sha1/pbkdf2, or the old md5passwords = "yes") from
+// config.lua. Returns false for an unknown type, or for plain in SQL mode.
+bool setPasswordType(const std::string& passwordtype, const std::string& md5passwords, bool sql);
 passwordType_t getPasswordType();
 const char* getPasswordTypeName();
 

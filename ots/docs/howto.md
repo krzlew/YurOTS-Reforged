@@ -7,10 +7,10 @@ Running the server (Docker or a local build) is described in the [main README](.
 The sample account is `111111` with the password `tibia`. It holds the characters "GM Yurez" (a GM) and "Yurez". Change the password before making the server public.
 
 - On the website: log in with the account and change the password there.
-- SQL mode: `UPDATE accounts SET password = SHA1(CONCAT(salt, 'new password')) WHERE id = 111111;` (`MD5(...)`, or just `CONCAT(...)`, for the other `passwordtype`s).
+- SQL mode: run the SQL that `ots/tools/hash_password.py 111111` prints (for `sha1`: `UPDATE accounts SET password = SHA1(CONCAT(salt, 'new password')) WHERE id = 111111;`).
 - XML mode: edit `accounts/111111.xml`. Under Docker it is in the `ots-state` volume (`/srv/ots/state/accounts/`), not in `ots/data/`.
 
-`passwordtype` in `config.lua` (`OTS_PASSWORD_TYPE`) says how passwords are stored: `plain`, `md5` or `sha1` as lowercase hex. In SQL mode each account has a random `salt` that goes in front of the password before hashing, the same way MyAAC does it.
+`passwordtype` in `config.lua` (`OTS_PASSWORD_TYPE`) says how passwords are stored: `pbkdf2` (PBKDF2-SHA256, 600,000 rounds), `sha1` or `md5` as lowercase hex, or `plain` (XML mode only). Changing it makes existing hashes useless, because a hash can't be converted without the password. In SQL mode each account has a random `salt` that goes in front of the password before hashing, the same way MyAAC does it.
 
 The templates below belong to account 1. Its sample password is `1`; `--import-xml` replaces it with a random one, so nobody can log in as a template.
 

@@ -45,9 +45,16 @@ localips = os.getenv("OTS_LOCAL_IPS") or "yes"
 motd = "Welcome to YurOTS"
 motdnum="0"
 
--- how account passwords are stored: plain, md5 or sha1 (hex). The website
+-- how account passwords are stored: pbkdf2 (slow hash, use this one), sha1, md5, or
+-- plain (XML mode only; the sample XML accounts are plain). The website
 -- (MyAAC) must use the same type. The old md5passwords = "yes" still means md5.
-passwordtype = os.getenv("OTS_PASSWORD_TYPE") or "plain"
+passwordtype = os.getenv("OTS_PASSWORD_TYPE") or (sourcedata == "SQL" and "pbkdf2" or "plain")
+
+-- wrong passwords allowed per IP and account, and per IP, within logintriestime
+-- seconds (0 = no limit)
+logintries = 10
+logintriesperip = 100
+logintriestime = 300
 
 -- world type. options: pvp, no-pvp, pvp-enforced
 worldtype = "pvp"

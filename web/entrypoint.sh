@@ -3,6 +3,13 @@
 # and keeps the installer state in /config, so a new container does not reopen it.
 set -e
 
+# plain is for the XML files, which the website doesn't use
+password_type=${OTS_PASSWORD_TYPE:-pbkdf2}
+if [ "$password_type" = plain ]; then
+	echo "yurots-web: plain passwords are not supported, using pbkdf2" >&2
+	password_type=pbkdf2
+fi
+
 lua_string() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
 
 cat > /srv/yurots/config.lua <<LUA
@@ -14,7 +21,7 @@ sqlPort = ${OTS_SQL_PORT:-3306}
 sqlUser = "$(lua_string "${OTS_SQL_USER:-yurots}")"
 sqlPass = "$(lua_string "${OTS_SQL_PASS:-}")"
 sqlDatabase = "$(lua_string "${OTS_SQL_DB:-yurots}")"
-encryptionType = "$(lua_string "${OTS_PASSWORD_TYPE:-sha1}")"
+encryptionType = "$(lua_string "$password_type")"
 statusTimeout = 2000
 freePremium = "no"
 LUA

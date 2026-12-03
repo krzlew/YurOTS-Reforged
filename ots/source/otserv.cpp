@@ -56,6 +56,7 @@
 
 #include "tools.h"
 #include "passwords.h"
+#include "loginlimiter.h"
 
 #include "summons.h"
 #include "pvparena.h"
@@ -101,6 +102,15 @@ Monsters g_monsters;
 #include "exception.h"
 #endif
 #include "networkmessage.h"
+
+const char* const TOO_MANY_TRIES = "Too many wrong passwords. Try again in a few minutes.";
+
+uint32_t getClientIP(SOCKET s)
+{
+	sockaddr_in sain;
+	socklen_t salen = sizeof(sockaddr_in);
+	return getpeername(s, (sockaddr*)&sain, &salen) == 0 ? (uint32_t)sain.sin_addr.s_addr : 0;
+}
 
 bool isclientBanished(SOCKET s)
 {
@@ -216,6 +226,10 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 				msg.AddByte(0x0A);
 				msg.AddString("Your IP is banished!");
 			}
+			else if(!g_loginLimiter.begin(getClientIP(s), accnumber)) {
+				msg.AddByte(0x0A);
+				msg.AddString(TOO_MANY_TRIES);
+			}
 			else {
 				//char accstring[16];
 				//sprintf(accstring, "%i", accnumber);
@@ -223,6 +237,7 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 				Account account = IOAccount::instance()->loadAccount(accnumber);
 				if (account.accnumber == accnumber && passwordTest(password, account.password, account.salt)) // seems to be a successful load
 				{
+					g_loginLimiter.success(getClientIP(s), accnumber);
 					msg.AddByte(0x14);
 					std::stringstream motd;
 					motd << g_config.getGlobalString("motdnum");
@@ -275,11 +290,18 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 				msg.AddString("Your IP is banished!");
 				msg.WriteToSocket(s);
 			}
+			else if(!g_loginLimiter.begin(getClientIP(s), (uint32_t)accnumber)){
+				msg.Reset();
+				msg.AddByte(0x14);
+				msg.AddString(TOO_MANY_TRIES);
+				msg.WriteToSocket(s);
+			}
 			else{
 				OTSYS_SLEEP(1000);
 				std::string acc_pass, acc_salt;
 				if(IOAccount::instance()->getPassword(accnumber, name, acc_pass, acc_salt) && passwordTest(password, acc_pass, acc_salt))
 				{
+					g_loginLimiter.success(getClientIP(s), (uint32_t)accnumber);
 					bool isLocked = true;
 					OTSYS_THREAD_LOCK(g_game.gameLock, "ConnectionHandler()")
 					Player* player = g_game.getPlayerByName(name);
@@ -646,12 +668,15 @@ int main(int argc, char *argv[])
 	}
 	std::cout << ":: World Type: " << worldtype << std::endl;
 
-	if (!setPasswordType(g_config.getGlobalString("passwordtype"), g_config.getGlobalString("md5passwords")))
+	if (!setPasswordType(g_config.getGlobalString("passwordtype"), g_config.getGlobalString("md5passwords"),
+		g_config.getGlobalString("sourcedata") == "SQL"))
 	{
-		ErrorMessage("Unknown passwordtype (use plain, md5 or sha1)!");
+		ErrorMessage("Unknown passwordtype (use pbkdf2, sha1 or md5; plain only in XML mode)!");
 		return -1;
 	}
 	std::cout << ":: Passwords: " << getPasswordTypeName() << std::endl;
+	g_loginLimiter.configure((int)g_config.getGlobalNumber("logintries", 10), (int)g_config.getGlobalNumber("logintriesperip", 100),
+		(int)g_config.getGlobalNumber("logintriestime", 300));
 
 #ifdef YUR_CVS_MODS
 	timer();
