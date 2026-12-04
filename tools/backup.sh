@@ -11,11 +11,15 @@
 # For a daily backup at 4:00, add to the host's crontab (crontab -e):
 #   0 4 * * * cd /path/to/YurOTS-Reforged && tools/backup.sh >> backups/backup.log 2>&1
 set -euo pipefail
+# the backups hold password hashes, emails and the sign-up key: owner only
+umask 077
 compose=${COMPOSE:-docker compose}
 keep=${KEEP:-14}
 dest=${1:-backups/$(date +%Y%m%d-%H%M%S)}
 
 mkdir -p "$dest"
+chmod 700 "$dest"
+[ -d backups ] && chmod 700 backups
 echo "backup to $dest"
 
 # the dump runs in the db container, with its own credentials
