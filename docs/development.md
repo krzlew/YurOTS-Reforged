@@ -71,6 +71,23 @@ Every pull request and every push to `main` runs `.github/workflows/ci.yml`:
 
 The job fails if a server log contains a Lua error.
 
+## MyAAC updates
+
+The website follows MyAAC's `develop` branch, where MyAAC's own Docker support lives, pinned to one commit (`MYAAC_COMMIT` in `web/Dockerfile`).
+
+Every Monday `.github/workflows/myaac-update.yml` compares the pin with the newest `develop` commit. If they differ, it:
+1. pushes the branch `myaac-update` with the new commit;
+2. opens a pull request, or updates the open one. The PR lists the upstream commits and links the comparison;
+3. starts CI on the branch. A push made with the workflow's own token does not start CI by itself.
+
+CI decides whether the update is safe:
+- the image build fails if `web/patch_myaac.php` no longer applies;
+- the install and the end-to-end test check the rest.
+
+Read the upstream changes before merging. You can also start the workflow by hand: Actions → MyAAC update → Run workflow.
+
+It needs "Allow GitHub Actions to create and approve pull requests" under Settings → Actions → General, so it can open the pull request.
+
 ## Releases
 
 Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`:

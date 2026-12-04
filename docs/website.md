@@ -1,6 +1,6 @@
 # Website
 
-The `web` service runs [MyAAC](https://github.com/slawkens/myaac) on `http://localhost:8080` (`OTS_WEB_PORT`). The image downloads MyAAC at a pinned commit of its develop branch (`MYAAC_COMMIT` in `web/Dockerfile`).
+The `web` service runs [MyAAC](https://github.com/slawkens/myaac) on `http://localhost:8080` (`OTS_WEB_PORT`). The image downloads MyAAC at a pinned commit of its develop branch (`MYAAC_COMMIT` in `web/Dockerfile`). A weekly workflow proposes moving the pin forward, see [Development](development.md#myaac-updates).
 
 In normal mode it offers:
 - accounts and characters;
