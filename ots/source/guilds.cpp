@@ -23,6 +23,9 @@
 #include "luascript.h"
 #include <algorithm>
 #include <locale>
+#ifdef __USE_MYSQL__
+#include "ioguildsql.h"
+#endif
 
 extern LuaScript g_config;
 extern xmlMutexPtr xmlmutex;
@@ -127,15 +130,32 @@ void Guilds::Guild::save(xmlNodePtr guildNode)
 	}
 }
 
+bool Guilds::OnWebsite()
+{
+#ifdef __USE_MYSQL__
+	return g_config.getGlobalString("sourcedata") == "SQL";
+#else
+	return false;
+#endif
+}
+
 bool Guilds::Load()
 {
+#ifdef __USE_MYSQL__
+	if (OnWebsite())
+		return IOGuildSQL::importIfNew();
+#endif
+
 	std::string file = g_config.getGlobalString("datadir") + "guilds.xml";
 	xmlDocPtr doc;
 	xmlMutexLock(xmlmutex);
 
 	doc = xmlParseFile(file.c_str());
 	if (!doc)
+	{
+		xmlMutexUnlock(xmlmutex);
 		return false;
+	}
 
 	xmlNodePtr root, guildNode, memberNode;
 	root = xmlDocGetRootElement(doc);
@@ -187,6 +207,9 @@ bool Guilds::Load()
 
 bool Guilds::Save()
 {
+	if (OnWebsite())
+		return true;
+
 	std::string file = g_config.getGlobalString("datadir") + "guilds.xml";
 	xmlDocPtr doc;
 	xmlMutexLock(xmlmutex);
@@ -300,6 +323,13 @@ void Guilds::SetGuildNick(std::string name, std::string nick)
 
 void Guilds::ReloadGuildInfo(Player* player)
 {
+#ifdef __USE_MYSQL__
+	if (OnWebsite())
+	{
+		IOGuildSQL::loadPlayerGuild(player);
+		return;
+	}
+#endif
 	for (size_t i = 0; i < guilds.size(); i++)
 		if (guilds[i]->reloadGuildInfo(player))
 			return;

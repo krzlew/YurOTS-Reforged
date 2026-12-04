@@ -76,6 +76,7 @@ public:
 #endif //YUR_NPC_EXT
 
 #ifdef YUR_GUILD_SYSTEM
+	static int luaGuildsOnWebsite(lua_State* L);
 	static int luaFoundNewGuild(lua_State* L);
 	static int luaGetPlayerGuildStatus(lua_State* L);
 	static int luaSetPlayerGuildStatus(lua_State* L);

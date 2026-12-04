@@ -44,8 +44,8 @@ docker compose run --rm ots --import-xml   # once: copy data/ accounts, players 
 Then set up the website once (see [Website](#website)).
 
 - `OTS_IP` is the address the server hands out in the character list. Use your LAN or public IP so the client can reach it (`127.0.0.1` only works for a client on the same machine). Keep the host port at 7171, because the character list advertises port 7171.
-- `--import-xml` copies `ots/data/accounts`, `players`, `vip` and the house owners, access lists and items (`houses/`, `houseitems.xml`) into the database: the sample account `111111` / `tibia` and the character templates (`Rook Sample`, `Sorcerer Sample`, `Druid Sample`, `Paladin Sample`, `Knight Sample`) that new characters are copied from, on the website and in the built-in account maker. Plain passwords from the XML files are hashed on the way in. Run it once on an empty database. It updates players that already exist.
-- The image holds the game data (map, items, scripts, monsters, NPCs), so `docker compose up -d --build` applies changes to them. What the server writes lives in the volume `ots-state` (`/srv/ots/state`): `guilds.xml`, `queue.xml`, `report.log`, and in XML mode also `players`, `accounts`, `vip`, `houses` and `houseitems.xml`. These start as copies of the files in `ots/data/` on the first run. The database lives in the volume `db-data`.
+- `--import-xml` copies `ots/data/accounts`, `players`, `vip`, `guilds.xml` and the house owners, access lists and items (`houses/`, `houseitems.xml`) into the database: the sample account `111111` / `tibia` and the character templates (`Rook Sample`, `Sorcerer Sample`, `Druid Sample`, `Paladin Sample`, `Knight Sample`) that new characters are copied from, on the website and in the built-in account maker. Plain passwords from the XML files are hashed on the way in. Run it once on an empty database. It updates players that already exist.
+- The image holds the game data (map, items, scripts, monsters, NPCs), so `docker compose up -d --build` applies changes to them. What the server writes lives in the volume `ots-state` (`/srv/ots/state`): `queue.xml`, `report.log`, and in XML mode also `players`, `accounts`, `vip`, `houses`, `houseitems.xml` and `guilds.xml`. These start as copies of the files in `ots/data/` on the first run. The database lives in the volume `db-data`.
 - `docker compose stop` logs online players out and saves before the server exits.
 - Set `OTS_SOURCEDATA=XML` to use the XML files instead of MySQL. The MariaDB service still starts, but the server doesn't use it. The sample XML accounts have plain passwords, so also set `OTS_PASSWORD_TYPE=plain`.
 
@@ -60,7 +60,7 @@ Set it up once:
    Without a browser: `web/install.py --account 1234567 --password ... --email ...`.
 3. Empty `MYAAC_INSTALL_IPS` again. The installer also closes itself when it finishes, and stays closed for new containers (the state is in the `web-config` volume).
 
-After the install the container points MyAAC's server status at `ots:7171`, hides the Guilds page (the server keeps guilds in an XML file; the guild tables exist but stay empty) and removes the Monk sample character that MyAAC adds for modern clients. The website and the server must use the same `OTS_PASSWORD_TYPE`. A character deleted on the website (`players.deleted = 1`) can no longer log in to the game.
+After the install the container points MyAAC's server status at `ots:7171` and removes the Monk sample character that MyAAC adds for modern clients. The website and the server must use the same `OTS_PASSWORD_TYPE`. A character deleted on the website (`players.deleted = 1`) can no longer log in to the game.
 
 With the website running, turn off the in-game account maker (`accmaker = "none"` in `ots/config.lua`). Otherwise it stays open, limited to 5 new accounts per IP per hour (`accmakerlimit`, `accmakertime`).
 
@@ -113,11 +113,13 @@ CMake options: `-DYUROTS_MYSQL=OFF` builds without MySQL (XML only). `-DYUROTS_S
 
 ## Database
 
-The schema is in `ots/sql/schema.sql` and is loaded automatically by the compose setup. It uses the OTHire/TFS names MyAAC expects (`players.posx`, `player_skills.skillid`, `player_items.pid/sid/itemtype`, `player_depotitems`, TFS 1.x `player_deaths`). Columns only the website uses, and the YurOTS-only ones, are marked in the file. Tables are `latin1`, because the 7.6 client sends names and texts as Windows-1252. Guilds, the map and spawns stay in XML files under `ots/data/`.
+The schema is in `ots/sql/schema.sql` and is loaded automatically by the compose setup. It uses the OTHire/TFS names MyAAC expects (`players.posx`, `player_skills.skillid`, `player_items.pid/sid/itemtype`, `player_depotitems`, TFS 1.x `player_deaths`). Columns only the website uses, and the YurOTS-only ones, are marked in the file. Tables are `latin1`, because the 7.6 client sends names and texts as Windows-1252. The map and spawns stay in XML files under `ots/data/`.
+
+Guilds are managed on the website: founding, invitations, ranks, nicks and leaving all happen there, and the Guild Master NPC only points players to the website. The server reads a character's guild, rank and nick from the database when the character logs in and at every server save (`autosave` minutes), so changes reach online players within that time. MyAAC requires a premium account and level 1 to found a guild by default; change `Guild Need Premium` and `Guild Need Level` in the admin panel's settings. In XML mode the Guild Master manages guilds in `guilds.xml` as before.
 
 Houses are defined in `ots/data/houses.xml`: each `<house>` has a unique `houseid`, a `townid` (from the `towns` table), the entrance (`entryx`, `entryy`, `entryz`) and its tiles. In SQL mode the server keeps the owner, the access lists and the items left in houses in `houses`, `house_lists` and `house_items`, and writes each house's name, town and size (number of tiles) for the website's Houses page. A house's owner must be an existing character. Houses are free: there is no rent and no auction.
 
-0.11.0 adds the house tables. An older database gets them on the server's first start, which also copies the owners, lists and items from the XML files in `ots-state`.
+0.11.0 adds the house tables and moves guilds to the database. An older database gets the house tables on the server's first start, which also copies the house owners, lists and items and the guilds from the XML files in `ots-state` (guilds only while no guild was ever created in the database).
 
 0.10.1 hashes passwords with `pbkdf2` by default. To keep a 0.10.0 database, set `OTS_PASSWORD_TYPE=sha1` (its `.env.example` already did); the passwords can't be converted.
 

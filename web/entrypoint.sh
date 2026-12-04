@@ -42,22 +42,24 @@ fi
 (
 	until [ -e /config/install.lock ]; do sleep 3; done
 	for setting in "core.status_ip=${OTS_STATUS_HOST:-ots}" "core.status_port=${OTS_STATUS_PORT:-7171}" \
-			"core.guild_management=false"; do
+			"core.guild_management=true"; do
 		su www-data -s /bin/sh -c "php /var/www/html/aac settings:set '${setting%%=*}' '${setting#*=}'" >/dev/null \
 			|| echo "yurots-web: could not set ${setting%%=*}" >&2
 	done
 	# The installer adds a sample for the Monk vocation, which 7.6 doesn't have.
-	# Guilds live in the server's XML files, so hide that page. Houses are in the
-	# database since 0.11.0: bring their menu entry back on sites set up before that.
+	# Houses and guilds are in the database since 0.11.0: bring their menu entries
+	# back on sites set up before that (they were hidden then).
 	php -r '
 		$db = new PDO("mysql:host=" . getenv("OTS_SQL_HOST") . ";port=" . getenv("OTS_SQL_PORT") . ";dbname=" . getenv("OTS_SQL_DB"),
 			getenv("OTS_SQL_USER"), getenv("OTS_SQL_PASS"));
 		$db->exec("DELETE FROM players WHERE name = '"'"'Monk Sample'"'"' AND vocation = 9");
-		$db->exec("DELETE FROM myaac_menu WHERE link = '"'"'guilds'"'"'");
-		$db->exec("INSERT INTO myaac_menu (template, name, link, category, ordering)
-			SELECT k.template, '"'"'Houses'"'"', '"'"'houses'"'"', k.category, k.ordering + 1 FROM myaac_menu k
-			WHERE k.link = '"'"'last-kills'"'"' AND NOT EXISTS
-				(SELECT 1 FROM myaac_menu h WHERE h.template = k.template AND h.link = '"'"'houses'"'"')");
+		foreach (["Houses" => 1, "Guilds" => 2] as $name => $after) {
+			$link = strtolower($name);
+			$db->exec("INSERT INTO myaac_menu (template, name, link, category, ordering)
+				SELECT k.template, '"'"'$name'"'"', '"'"'$link'"'"', k.category, k.ordering + $after FROM myaac_menu k
+				WHERE k.link = '"'"'last-kills'"'"' AND NOT EXISTS
+					(SELECT 1 FROM myaac_menu h WHERE h.template = k.template AND h.link = '"'"'$link'"'"')");
+		}
 		// a database from before 0.11.0 gets the houses table on the server'"'"'s first start;
 		// clear the cache after that, or MyAAC remembers it is missing for an hour
 		for ($i = 0; $i < 60 && !$db->query("SHOW TABLES LIKE '"'"'houses'"'"'")->fetch(); $i++)

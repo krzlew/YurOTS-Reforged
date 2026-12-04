@@ -31,7 +31,7 @@ class IOPlayerSQL : protected IOPlayer {
 	virtual ~IOPlayerSQL(){};
 };
 
-// Copies every account, player, VIP list and house from data/ (XML) into the database.
+// Copies every account, player, VIP list, house and guild from data/ (XML) into the database.
 // Used by `yurots --import-xml`; needs items.otb/items.xml loaded.
 bool importXmlToSql();
 

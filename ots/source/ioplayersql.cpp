@@ -21,6 +21,7 @@
 #include "passwords.h"
 #include "itemrows.h"
 #include "iohousesql.h"
+#include "ioguildsql.h"
 
 #include <algorithm>
 #include <ctime>
@@ -508,8 +509,14 @@ bool IOPlayerSQL::importXml()
 	if (!IOHouseSQL::importXml(houses))
 		++failed;
 #endif //TLM_HOUSE_SYSTEM
+	int guilds = 0;
+#ifdef YUR_GUILD_SYSTEM
+	if (!IOGuildSQL::importXml(guilds))
+		++failed;
+#endif //YUR_GUILD_SYSTEM
 
-	std::cout << ":: Imported " << accounts << " accounts, " << players << " players and " << houses << " houses";
+	std::cout << ":: Imported " << accounts << " accounts, " << players << " players, " << houses << " houses and "
+	          << guilds << " guilds";
 	if (failed)
 		std::cout << ", " << failed << " skipped";
 	std::cout << std::endl;
