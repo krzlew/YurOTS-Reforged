@@ -304,6 +304,26 @@ void House::setGuests(std::string members)
 		guests.push_back(*tok);
 }
 
+void House::clearAccess()
+{
+	subOwners.clear();
+	guests.clear();
+	doorOwners.clear();
+}
+
+long House::getPrice() const
+{
+	return (long)tiles.size() * g_config.getGlobalNumber("housepricepertile", 1000);
+}
+
+House* Houses::FindByOwner(const std::string& name)
+{
+	for (House* house : houses)
+		if (!name.empty() && house->getOwner() == name)
+			return house;
+	return NULL;
+}
+
 bool Houses::ReadDefinitions(std::vector<House*>& out)
 {
 	std::string file = g_config.DATA_DIR + "houses.xml";

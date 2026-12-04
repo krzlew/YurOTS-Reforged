@@ -48,6 +48,8 @@ Commands and the access level they need are set in `data/commands.xml`. A charac
 | `!mana` | Mana needed for the next magic level |
 | `!online` | Players online |
 | `!house` | Reload house rights |
+| `!buyhouse` | Buy the free house whose door you face (see `housepricepertile` and `houselevel` in `config.lua`) |
+| `!leavehouse` | Give up the house you stand in (no refund; items stay) |
 | `!frags` | Unjustified kills |
 | `!report message` | Send a bug report to the server owner (saved in `report.log`) |
 | `!uptime` | Server uptime |

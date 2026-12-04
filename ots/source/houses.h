@@ -77,6 +77,10 @@ public:
 	void setSubOwners(std::string members);
 	void setDoorOwners(std::string members, const Position& pos);
 	void setGuests(std::string members);
+	// a new owner starts with empty guest, subowner and door lists
+	void clearAccess();
+	// what !buyhouse costs: tiles x housepricepertile (config.lua)
+	long getPrice() const;
 };
 
 class Houses
@@ -95,6 +99,8 @@ public:
 	static bool ReadDefinitions(std::vector<House*>& out);
 	static bool Load(Game* game);
 	static bool Save(Game* game);
+	// the house this character owns, or NULL
+	static House* FindByOwner(const std::string& name);
 };
 
 #endif //HOUSES_H

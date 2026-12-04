@@ -111,8 +111,10 @@ bool IOHouseSQL::save(const std::vector<House*>& houses, const ItemRows& itemRow
 				std::cout << "House " << house->getName() << ": owner " << owner << " is not a character" << std::endl;
 		}
 
+		// rent: the website shows it, relabelled as the price (see web/patch_myaac.php)
 		houseRows.push_back("(" + id + "," + db.escape(house->getName()) + "," + std::to_string(house->getTownId()) +
-		                    "," + std::to_string(house->tiles.size()) + "," + std::to_string(ownerId) + ")");
+		                    "," + std::to_string(house->tiles.size()) + "," + std::to_string(ownerId) + "," +
+		                    std::to_string(house->getPrice()) + ")");
 
 		if (!house->getGuests().empty())
 			listRows.push_back(listRow(db, house->getId(), LIST_GUESTS, Position(0, 0, 0), house->getGuests()));
@@ -129,9 +131,9 @@ bool IOHouseSQL::save(const std::vector<House*>& houses, const ItemRows& itemRow
 	}
 
 	if (!db.execute(ids.empty() ? std::string("DELETE FROM houses") : "DELETE FROM houses WHERE id NOT IN (" + ids + ")") ||
-	    !itemrows::insertRows(db, "INSERT INTO houses (id, name, town_id, size, owner) VALUES ", houseRows,
+	    !itemrows::insertRows(db, "INSERT INTO houses (id, name, town_id, size, owner, rent) VALUES ", houseRows,
 	                          " ON DUPLICATE KEY UPDATE name = VALUES(name), town_id = VALUES(town_id),"
-	                          " size = VALUES(size), owner = VALUES(owner)") ||
+	                          " size = VALUES(size), owner = VALUES(owner), rent = VALUES(rent)") ||
 	    !db.execute("DELETE FROM house_lists") ||
 	    !itemrows::insertRows(db, "INSERT INTO house_lists (house_id, listid, posx, posy, posz, list) VALUES ", listRows) ||
 	    !db.execute("DELETE FROM house_items") ||

@@ -150,6 +150,12 @@ maxdepotitems = 1000
 -- maximum number of items on a house tile (including those in containers)
 maxhousetileitems = 10
 
+-- !buyhouse (facing the door of a free house): the price is the number of the
+-- house's tiles times housepricepertile gold; only premium accounts of at least
+-- houselevel can buy, one house per account
+housepricepertile = 1000
+houselevel = 20
+
 -- how much death entries are saved in players file (old are deleted)
 maxdeathentries = 10
 
