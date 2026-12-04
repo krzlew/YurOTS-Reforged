@@ -93,6 +93,18 @@ jobs:
           python3 web/e2e_test.py --url http://127.0.0.1:8080
           python3 ots/tools/smoke_login.py --account 7654321 --password Admin1234 --character Admin
 
+      - name: Backup and restore
+        run: |
+          tools/backup.sh backups/ci
+          sql() { docker compose exec -T db mariadb -uyurots -p"$OTS_SQL_PASS" yurots -N -e "$1"; }
+          sql "DELETE FROM players WHERE name = 'Yurez'"
+          test "$(sql "SELECT COUNT(*) FROM players WHERE name = 'Yurez'")" = 0
+          tools/restore.sh backups/ci --yes
+          test "$(sql "SELECT COUNT(*) FROM players WHERE name = 'Yurez'")" = 1
+          python3 ots/tools/wait_server.py
+          python3 ots/tools/smoke_login.py
+          timeout 60 sh -c 'until curl -sf -o /dev/null http://127.0.0.1:8080/; do sleep 1; done'
+
       - name: Smoke test (XML)
         env:
           OTS_SOURCEDATA: XML

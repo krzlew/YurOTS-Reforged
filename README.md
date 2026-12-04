@@ -133,6 +133,25 @@ CMake options: `-DYUROTS_MYSQL=OFF` builds without MySQL (XML only). `-DYUROTS_S
   The job fails if the server log contains a Lua error.
 - Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`: it checks the tag matches the version in `ots/CMakeLists.txt`, pushes both amd64/arm64 images and creates a GitHub release with generated notes. To release, bump `project(YurOTS VERSION ...)`, merge, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
+## Backups
+
+`tools/backup.sh` backs up a running stack into `backups/<date>/`, as three files:
+- `db.sql.gz`: a `mariadb-dump` of the game database. It is taken in one transaction, so it is consistent while players are online.
+- `ots-state.tar.gz` and `web-config.tar.gz`: the two volumes. The second holds the installer lock and the sign-up key.
+
+It keeps the newest 14 backups (`KEEP=...`). Run it in the repository, next to `.env`. For a daily backup, add this line to the host's crontab:
+
+```sh
+0 4 * * * cd /path/to/YurOTS-Reforged && tools/backup.sh >> backups/backup.log 2>&1
+```
+
+`tools/restore.sh backups/<date>` puts one back:
+1. It stops the server and the website.
+2. It replaces the database and the two volumes.
+3. It starts the server and the website again.
+
+It asks first, unless you add `--yes`. For another compose project, set `COMPOSE`, for example `COMPOSE="docker compose -p yurots-war" tools/backup.sh`. Copy `backups/` off the machine too: a backup on the same disk does not survive the disk. CI tests a backup, a deleted character and its restore.
+
 ## Database
 
 The schema is in `ots/sql/schema.sql` and is loaded automatically by the compose setup. It uses the OTHire/TFS names MyAAC expects (`players.posx`, `player_skills.skillid`, `player_items.pid/sid/itemtype`, `player_depotitems`, TFS 1.x `player_deaths`). Columns only the website uses, and the YurOTS-only ones, are marked in the file. Tables are `latin1`, because the 7.6 client sends names and texts as Windows-1252. The map and spawns stay in XML files under `ots/data/`.
@@ -162,6 +181,7 @@ The `ots/perl/` scripts read `data/players/*.xml` and only work in XML mode.
 | `ots/source/` | C++ source (unpacked from the `source/otserv.rar` in the original release) |
 | `ots/sql/` | MySQL schema |
 | `ots/tools/` | Smoke test, the wait-for-server helper used by CI, the item list generator and the war equipment generator (`war_gear.html`, built by `make_war_gear.py` from `war_gear.template.html`) |
+| `tools/` | `backup.sh` and `restore.sh` for the compose stack |
 | `web/` | The website image (MyAAC) and its install and end-to-end test scripts |
 | `.github/workflows/` | CI and release pipelines |
 
