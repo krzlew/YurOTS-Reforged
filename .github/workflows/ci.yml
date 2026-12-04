@@ -56,6 +56,8 @@ jobs:
         run: |
           docker compose up -d --no-build --wait db
           docker compose run --rm -T --no-deps ots --import-xml
+          houses() { docker compose exec -T db mariadb -uyurots -p"$OTS_SQL_PASS" yurots -N -e 'SELECT COUNT(*) FROM houses'; }
+          test "$(houses)" = 39
           docker compose up -d --no-build ots
           python3 ots/tools/wait_server.py
           python3 ots/tools/smoke_login.py --say "exura" --use-slot 10
@@ -64,6 +66,10 @@ jobs:
           python3 ots/tools/login_limit_test.py
           python3 ots/tools/connection_test.py
           if python3 ots/tools/smoke_login.py --account 1 --password 1 --character "Sorcerer Sample"; then exit 1; fi
+          # a restart saves the houses to the database and loads them back
+          docker compose restart ots
+          python3 ots/tools/wait_server.py
+          test "$(houses)" = 39
 
       - name: Website and game together
         env:

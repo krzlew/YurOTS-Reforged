@@ -1,7 +1,7 @@
 # YurOTS Reforged: game server + MariaDB
 #   cp .env.example .env   (set OTS_IP and the passwords)
 #   docker compose up -d --build
-#   docker compose run --rm ots --import-xml   (once: copy data/ accounts and players into the database)
+#   docker compose run --rm ots --import-xml   (once: copy data/ accounts, players and houses into the database)
 
 name: yurots
 
@@ -46,7 +46,7 @@ services:
       OTS_SQL_USER: ${OTS_SQL_USER:-yurots}
       OTS_SQL_PASS: ${OTS_SQL_PASS}
     volumes:
-      # houses, guilds and (in XML mode) accounts/players; game data stays in the image
+      # guilds and (in XML mode) accounts, players and houses; game data stays in the image
       - ots-state:/srv/ots/state
     # on stop the server logs everyone out and saves before exiting
     stop_grace_period: 30s

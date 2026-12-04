@@ -25,14 +25,54 @@
 #include <libxml/parser.h>
 #include <sstream>
 #include <algorithm>
+#include <set>
+#ifdef __USE_MYSQL__
+#include "iohousesql.h"
+#endif
 
 extern LuaScript g_config;
 extern xmlMutexPtr xmlmutex;
 std::vector<House*> Houses::houses;
 
-House::House(std::string name)
+namespace {
+
+bool hasProp(xmlNodePtr node, const char* name)
 {
+	return xmlHasProp(node, (const xmlChar*)name) != NULL;
+}
+
+std::string strProp(xmlNodePtr node, const char* name)
+{
+	std::string out;
+	char* value = (char*)xmlGetProp(node, (const xmlChar*)name);
+	if (value)
+	{
+		out = value;
+		xmlFree(value);
+	}
+	return out;
+}
+
+int intProp(xmlNodePtr node, const char* name)
+{
+	return atoi(strProp(node, name).c_str());
+}
+
+#ifdef __USE_MYSQL__
+bool useSql()
+{
+	return g_config.getGlobalString("sourcedata") == "SQL";
+}
+#endif
+
+} // namespace
+
+House::House(int id, std::string name, int townId, const Position& entry)
+{
+	this->id = id;
 	this->name = name;
+	this->townId = townId;
+	frontDoor = entry;
 	file = g_config.DATA_DIR + "houses/" + name + ".xml";
 }
 
@@ -44,9 +84,9 @@ bool House::load()
 	if (doc)
 	{
 		xmlNodePtr root, tmp;
-		root = xmlDocGetRootElement(doc); 
+		root = xmlDocGetRootElement(doc);
 
-		if (xmlStrcmp(root->name, (const xmlChar*)"house"))
+		if (!root || xmlStrcmp(root->name, (const xmlChar*)"house"))
 		{
 			xmlFreeDoc(doc);
 			return false;
@@ -55,31 +95,28 @@ bool House::load()
 		tmp = root->children;
 		while (tmp)
 		{
+			// the entrance in houses.xml wins over the one saved here
 			if (!strcmp((const char*)tmp->name, "frontdoor"))
 			{
-				frontDoor.x = atoi((const char*)xmlGetProp(tmp, (const xmlChar *)"x"));
-				frontDoor.y = atoi((const char*)xmlGetProp(tmp, (const xmlChar *)"y"));
-				frontDoor.z = atoi((const char*)xmlGetProp(tmp, (const xmlChar *)"z"));
+				if (frontDoor.x == 0 && frontDoor.y == 0 && frontDoor.z == 0)
+					frontDoor = Position(intProp(tmp, "x"), intProp(tmp, "y"), intProp(tmp, "z"));
 			}
 			else if (!strcmp((const char*)tmp->name, "owner"))
 			{
-				owner = (const char*)xmlGetProp(tmp, (const xmlChar *)"name");
+				owner = strProp(tmp, "name");
 			}
 			else if (!strcmp((const char*)tmp->name, "subowner"))
 			{
-				subOwners.push_back((const char*)xmlGetProp(tmp, (const xmlChar *)"name"));
+				subOwners.push_back(strProp(tmp, "name"));
 			}
 			else if (!strcmp((const char*)tmp->name, "guest"))
 			{
-				guests.push_back((const char*)xmlGetProp(tmp, (const xmlChar *)"name"));
+				guests.push_back(strProp(tmp, "name"));
 			}
 			else if (!strcmp((const char*)tmp->name, "doorowner"))
 			{
-				Position pos;
-				pos.x = atoi((const char*)xmlGetProp(tmp, (const xmlChar *)"x"));
-				pos.y = atoi((const char*)xmlGetProp(tmp, (const xmlChar *)"y"));
-				pos.z = atoi((const char*)xmlGetProp(tmp, (const xmlChar *)"z"));
-				doorOwners[pos].push_back((const char*)xmlGetProp(tmp, (const xmlChar *)"name"));
+				Position pos(intProp(tmp, "x"), intProp(tmp, "y"), intProp(tmp, "z"));
+				doorOwners[pos].push_back(strProp(tmp, "name"));
 			}
 			tmp = tmp->next;
 		}
@@ -267,95 +304,115 @@ void House::setGuests(std::string members)
 		guests.push_back(*tok);
 }
 
-bool Houses::Load(Game* game)
+bool Houses::ReadDefinitions(std::vector<House*>& out)
 {
-	if (!LoadHouseItems(game))
+	std::string file = g_config.DATA_DIR + "houses.xml";
+	xmlDocPtr doc = xmlParseFile(file.c_str());
+	if (!doc)
 		return false;
 
-	std::string file = g_config.DATA_DIR + "houses.xml";
-	xmlDocPtr doc;
-	doc = xmlParseFile(file.c_str());
-
-	if (doc)
+	xmlNodePtr root = xmlDocGetRootElement(doc);
+	if (!root || xmlStrcmp(root->name, (const xmlChar*)"houses"))
 	{
-		xmlNodePtr root, houseNode, tileNode;
-		root = xmlDocGetRootElement(doc);
-		if (xmlStrcmp(root->name, (const xmlChar*)"houses")) 
-		{
-			xmlFreeDoc(doc);
-			return false;
-		}
-
-		houseNode = root->children;
-		while (houseNode)
-		{
-			if (strcmp((char*) houseNode->name, "house") == 0)
-			{
-				std::string name = (const char*)xmlGetProp(houseNode, (const xmlChar *) "name");
-				House* house = new House(name);
-
-				if (!house->load())
-				{
-					xmlFreeDoc(doc);
-					return false;
-				}
-
-				houses.push_back(house);
-				tileNode = houseNode->children;
-
-				while (tileNode)
-				{            
-					if (strcmp((const char*) tileNode->name, "tile") == 0)
-					{          
-						int tx = atoi((const char*) xmlGetProp(tileNode, (const xmlChar*) "x"));
-						int ty = atoi((const char*) xmlGetProp(tileNode, (const xmlChar*) "y"));
-						int tz = atoi((const char*) xmlGetProp(tileNode, (const xmlChar*) "z"));	
-
-						if (!AddHouseTile(game, house, Position(tx, ty, tz)))
-						{
-							xmlFreeDoc(doc);
-							return false;
-						}
-					}
-					else if (strcmp((const char*) tileNode->name, "tiles") == 0)
-					{
-						int fromx = atoi((const char*) xmlGetProp(tileNode, (const xmlChar*) "fromx"));
-						int fromy = atoi((const char*) xmlGetProp(tileNode, (const xmlChar*) "fromy"));
-						int fromz = atoi((const char*) xmlGetProp(tileNode, (const xmlChar*) "fromz"));
-						int tox = atoi((const char*) xmlGetProp(tileNode, (const xmlChar*) "tox"));
-						int toy = atoi((const char*) xmlGetProp(tileNode, (const xmlChar*) "toy"));
-						int toz = atoi((const char*) xmlGetProp(tileNode, (const xmlChar*) "toz"));
-
-						if (fromx > tox) std::swap(fromx, tox);
-						if (fromy > toy) std::swap(fromy, toy);
-						if (fromz > toz) std::swap(fromz, toz);
-
-						for (int x = fromx; x <= tox; x++)
-							for (int y = fromy; y <= toy; y++)
-								for (int z = fromz; z <= toz; z++)
-									if (!AddHouseTile(game, house, Position(x,y,z)))
-									{
-										xmlFreeDoc(doc);
-										return false;
-									}								
-					}
-					tileNode = tileNode->next;
-				}
-
-				Tile* doorTile = game->getTile(house->getFrontDoor());		// include front door
-				if (doorTile && !doorTile->isHouse())
-					doorTile->setHouse(house);
-			}
-			houseNode = houseNode->next;
-		}
 		xmlFreeDoc(doc);
-		return true;
+		return false;
 	}
 
-	return false;
+	bool ok = true;
+	std::set<int> ids;
+	for (xmlNodePtr houseNode = root->children; houseNode && ok; houseNode = houseNode->next)
+	{
+		if (strcmp((const char*)houseNode->name, "house") != 0)
+			continue;
+
+		std::string name = strProp(houseNode, "name");
+		int id = intProp(houseNode, "houseid");
+		if (name.empty() || id <= 0 || !ids.insert(id).second)
+		{
+			std::cout << "\nHouse '" << name << "' needs a name and a unique houseid > 0!";
+			ok = false;
+			break;
+		}
+		Position entry(0, 0, 0);
+		if (hasProp(houseNode, "entryx"))
+			entry = Position(intProp(houseNode, "entryx"), intProp(houseNode, "entryy"), intProp(houseNode, "entryz"));
+		House* house = new House(id, name, intProp(houseNode, "townid"), entry);
+		out.push_back(house);
+
+		for (xmlNodePtr tileNode = houseNode->children; tileNode; tileNode = tileNode->next)
+		{
+			if (strcmp((const char*)tileNode->name, "tile") == 0)
+				house->tiles.push_back(Position(intProp(tileNode, "x"), intProp(tileNode, "y"), intProp(tileNode, "z")));
+			else if (strcmp((const char*)tileNode->name, "tiles") == 0)
+			{
+				int fromx = intProp(tileNode, "fromx"), tox = intProp(tileNode, "tox");
+				int fromy = intProp(tileNode, "fromy"), toy = intProp(tileNode, "toy");
+				int fromz = intProp(tileNode, "fromz"), toz = intProp(tileNode, "toz");
+
+				if (fromx > tox) std::swap(fromx, tox);
+				if (fromy > toy) std::swap(fromy, toy);
+				if (fromz > toz) std::swap(fromz, toz);
+
+				for (int x = fromx; x <= tox; x++)
+					for (int y = fromy; y <= toy; y++)
+						for (int z = fromz; z <= toz; z++)
+							house->tiles.push_back(Position(x, y, z));
+			}
+		}
+	}
+
+	xmlFreeDoc(doc);
+	return ok;
 }
 
-bool Houses::AddHouseTile(Game* game, House* house, const Position& pos)
+bool Houses::Load(Game* game)
+{
+	if (!ReadDefinitions(houses))
+		return false;
+
+	for (House* house : houses)
+	{
+		for (const Position& pos : house->tiles)
+		{
+			if (!AssignTile(game, house, pos))
+				return false;
+		}
+		Tile* doorTile = game->getTile(house->getFrontDoor());		// include front door
+		if (doorTile && !doorTile->isHouse())
+			doorTile->setHouse(house);
+	}
+
+#ifdef __USE_MYSQL__
+	if (useSql())
+	{
+		if (!IOHouseSQL::ensureTables())
+			return false;
+		if (!IOHouseSQL::isEmpty())
+			return IOHouseSQL::load(houses, game);
+
+		// first start with houses in the database: take them over from the XML files
+		std::cout << "\nCopying houses from XML to the database...";
+		for (House* house : houses)
+			house->load();		// a house without a file has no owner yet
+		LoadHouseItems(game);	// no houseitems.xml = no items
+		return Save(game);
+	}
+#endif
+
+	if (!LoadHouseItems(game))
+		return false;
+	for (House* house : houses)
+	{
+		if (!house->load())
+		{
+			std::cout << "\nCould not load data/houses/" << house->getName() << ".xml!";
+			return false;
+		}
+	}
+	return true;
+}
+
+bool Houses::AssignTile(Game* game, House* house, const Position& pos)
 {
 	Tile* tile = game->getTile(pos);
 	if (!tile)
@@ -369,13 +426,35 @@ bool Houses::AddHouseTile(Game* game, House* house, const Position& pos)
 		std::cout << "\nTile " << pos << " is already assigned to a house!";
 		return false;
 	}
-
-	house->tiles.push_back(pos);
 	return true;
 }
 
 bool Houses::Save(Game* game)
 {
+#ifdef __USE_MYSQL__
+	if (useSql())
+	{
+		return IOHouseSQL::save(houses, [game](House* house, std::vector<std::string>& rows) {
+			int sid = itemrows::FIRST_SID;
+			for (const Position& pos : house->tiles)
+			{
+				Tile* tile = game->getTile(pos.x, pos.y, pos.z);
+				if (!tile)
+					continue;
+				std::string owner = std::to_string(house->getId()) + "," + std::to_string(pos.x) + "," +
+				                    std::to_string(pos.y) + "," + std::to_string(pos.z);
+				// same order as SaveHouseItems, so loading restores the stack
+				for (int i = (int)tile->getThingCount() - 1; i >= 0; i--)
+				{
+					Item* item = dynamic_cast<Item*>(tile->getThingByStackPos(i));
+					if (item && !item->isNotMoveable())
+						itemrows::addItemRows(rows, owner, item, sid, 0);
+				}
+			}
+		});
+	}
+#endif
+
 	for (size_t i = 0; i < houses.size(); i++)
 		if (!houses[i]->save())
 			return false;
@@ -392,7 +471,7 @@ bool Houses::LoadHouseItems(Game* game)
 	{
 		xmlNodePtr root, tileNode, itemNode;
 		root = xmlDocGetRootElement(doc);
-		if (xmlStrcmp(root->name, (const xmlChar*)"houseitems"))
+		if (!root || xmlStrcmp(root->name, (const xmlChar*)"houseitems"))
 		{
 			xmlFreeDoc(doc);
 			return false;
@@ -403,9 +482,9 @@ bool Houses::LoadHouseItems(Game* game)
 		{
 			if (strcmp((const char*)tileNode->name, "tile") == 0)
 			{
-				int x = atoi((const char*) xmlGetProp(tileNode, (const xmlChar*) "x"));
-				int y = atoi((const char*) xmlGetProp(tileNode, (const xmlChar*) "y"));
-				char z = atoi((const char*) xmlGetProp(tileNode, (const xmlChar*) "z"));
+				int x = intProp(tileNode, "x");
+				int y = intProp(tileNode, "y");
+				char z = intProp(tileNode, "z");
 
 				Tile *tile = game->getTile(x, y, z);
 				if (tile)
@@ -415,7 +494,7 @@ bool Houses::LoadHouseItems(Game* game)
 					{
 						if (strcmp((const char*)itemNode->name, "item") == 0)
 						{
-							int itemid = atoi((const char*) xmlGetProp(itemNode, (const xmlChar*) "id"));
+							int itemid = intProp(itemNode, "id");
 							Item* item = Item::CreateItem(itemid);
 
 							if (item)
@@ -457,9 +536,14 @@ bool Houses::LoadContainer(xmlNodePtr nodeitem, Container* ccontainer)
 		p=tmp->children;
 		while(p)
 		{  
-			int id = atoi((const char*)xmlGetProp(p, (const xmlChar *)"id"));
+			int id = intProp(p, "id");
 			Item* myitem = Item::CreateItem(id);
-			myitem->unserialize(p);  
+			if (!myitem)
+			{
+				p = p->next;
+				continue;
+			}
+			myitem->unserialize(p);
 			ccontainer->addItem(myitem);
 			 
 			Container* in_container = dynamic_cast<Container*>(myitem);
@@ -493,9 +577,12 @@ bool Houses::SaveHouseItems(Game* game)
 			Tile *housetile = game->getTile(pos.x, pos.y, pos.z);
 			bool firstItem = true;
 					
-			for (int i = housetile->getThingCount(); i >= 0; i--)
+			if (!housetile)
+				continue;
+
+			for (int k = (int)housetile->getThingCount() - 1; k >= 0; k--)
 			{
-				Item* item = dynamic_cast<Item*>(housetile->getThingByStackPos(i));
+				Item* item = dynamic_cast<Item*>(housetile->getThingByStackPos(k));
 				if (item && !item->isNotMoveable()) 
 				{
 					if (firstItem)

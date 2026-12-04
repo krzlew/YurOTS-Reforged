@@ -42,6 +42,8 @@ typedef std::map<Position, MembersList> DoorOwnersMap;
 class House
 {
 private:
+	int id;
+	int townId;
 	std::string name;
 	std::string file;
 	std::string owner;
@@ -51,10 +53,16 @@ private:
 	DoorOwnersMap doorOwners;
 
 public:
-	std::vector<Position> tiles;
-	House(std::string name);
-	bool load();	
+	std::vector<Position> tiles;	// without the front door
+	House(int id, std::string name, int townId, const Position& entry);
+	// owner and lists from data/houses/<name>.xml; false if it can't be read
+	bool load();
 	bool save();
+
+	int getId() const { return id; }
+	int getTownId() const { return townId; }
+	const std::string& getName() const { return name; }
+	const DoorOwnersMap& getDoorOwnersMap() const { return doorOwners; }
 
 	std::string getOwner() const;
 	std::string getSubOwners() const;
@@ -76,13 +84,15 @@ class Houses
 private:
 	static std::vector<House*> houses;
 
-	static bool AddHouseTile(Game* game, House* house, const Position& pos);
+	static bool AssignTile(Game* game, House* house, const Position& pos);
 	static bool LoadHouseItems(Game* game);
 	static bool LoadContainer(xmlNodePtr nodeitem, Container* ccontainer);
 	static bool SaveHouseItems(Game* game);
 	static bool SaveContainer(xmlNodePtr nodeitem, Container* ccontainer);
 
 public:
+	// Reads data/houses.xml (ids, towns, entrances and tiles); needs no map.
+	static bool ReadDefinitions(std::vector<House*>& out);
 	static bool Load(Game* game);
 	static bool Save(Game* game);
 };

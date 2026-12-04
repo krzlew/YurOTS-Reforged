@@ -5,8 +5,9 @@
 -- website; the server never writes them. Columns marked "server" are YurOTS-only.
 --
 -- Text columns are latin1: names, texts and descriptions come from the Tibia 7.6
--- client as Windows-1252 (latin1 in MySQL). Guilds, houses, the map and spawns
--- stay in XML files under data/.
+-- client as Windows-1252 (latin1 in MySQL). Guilds, the map and spawns stay in
+-- XML files under data/. House definitions (tiles, entrance) stay in
+-- data/houses.xml; their owners, access lists and items are stored here.
 
 CREATE TABLE IF NOT EXISTS accounts (
   id          INT UNSIGNED NOT NULL,              -- account number
@@ -169,6 +170,57 @@ CREATE TABLE IF NOT EXISTS player_depotitems (
   attributes  BLOB NULL,
   PRIMARY KEY (player_id, sid),
   CONSTRAINT fk_player_depotitems_player FOREIGN KEY (player_id) REFERENCES players (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+-- Houses. The server writes one row per house in data/houses.xml (id, name,
+-- town_id, size = number of tiles) and the owner; rows of houses no longer in
+-- houses.xml are deleted. The server also creates these three tables when
+-- they are missing (iohousesql.cpp); keep both in sync.
+CREATE TABLE IF NOT EXISTS houses (
+  id              INT UNSIGNED NOT NULL,              -- houseid in data/houses.xml
+  owner           INT NOT NULL DEFAULT 0,             -- players.id, 0 = nobody
+  paid            INT UNSIGNED NOT NULL DEFAULT 0,    -- web (no rent in 7.6)
+  warnings        INT NOT NULL DEFAULT 0,             -- web
+  name            VARCHAR(255) NOT NULL,
+  rent            INT NOT NULL DEFAULT 0,             -- web
+  town_id         INT NOT NULL DEFAULT 0,
+  bid             INT NOT NULL DEFAULT 0,             -- web (auctions)
+  bid_end         INT NOT NULL DEFAULT 0,             -- web
+  last_bid        INT NOT NULL DEFAULT 0,             -- web
+  highest_bidder  INT NOT NULL DEFAULT 0,             -- web
+  size            INT NOT NULL DEFAULT 0,
+  beds            INT NOT NULL DEFAULT 0,             -- web (no beds in 7.6)
+  PRIMARY KEY (id),
+  KEY idx_houses_owner (owner)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+-- Access lists, one name per line. listid 256 = guests, 257 = subowners, 0 = the
+-- owners of the door at posx/posy/posz.
+CREATE TABLE IF NOT EXISTS house_lists (
+  house_id    INT UNSIGNED NOT NULL,
+  listid      INT NOT NULL,
+  posx        INT NOT NULL DEFAULT 0,
+  posy        INT NOT NULL DEFAULT 0,
+  posz        INT NOT NULL DEFAULT 0,
+  list        TEXT NOT NULL,
+  PRIMARY KEY (house_id, listid, posx, posy, posz),
+  CONSTRAINT fk_house_lists_house FOREIGN KEY (house_id) REFERENCES houses (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+-- Movable items in houses, like player_items: pid 0 = lying on the tile at
+-- posx/posy/posz (stacked in sid order), a larger pid is the sid of the container.
+CREATE TABLE IF NOT EXISTS house_items (
+  house_id    INT UNSIGNED NOT NULL,
+  posx        INT NOT NULL,
+  posy        INT NOT NULL,
+  posz        INT NOT NULL,
+  sid         INT NOT NULL,
+  pid         INT NOT NULL DEFAULT 0,
+  itemtype    INT NOT NULL,
+  count       INT NOT NULL DEFAULT 0,
+  attributes  BLOB NULL,
+  PRIMARY KEY (house_id, sid),
+  CONSTRAINT fk_house_items_house FOREIGN KEY (house_id) REFERENCES houses (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 -- Web only, kept empty: the server keeps guilds in data/guilds.xml. MyAAC

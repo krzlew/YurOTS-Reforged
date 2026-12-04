@@ -29,12 +29,9 @@ class IOPlayerSQL : protected IOPlayer {
 	static bool importXml();
 	IOPlayerSQL();
 	virtual ~IOPlayerSQL(){};
-
-  private:
-	void addItemRows(std::vector<std::string>& rows, unsigned long playerId, Item* item, int& sid, int parentId);
 };
 
-// Copies every account, player and VIP list from data/ (XML) into the database.
+// Copies every account, player, VIP list and house from data/ (XML) into the database.
 // Used by `yurots --import-xml`; needs items.otb/items.xml loaded.
 bool importXmlToSql();
 
