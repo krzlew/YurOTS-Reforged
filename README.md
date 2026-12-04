@@ -117,7 +117,7 @@ The schema is in `ots/sql/schema.sql` and is loaded automatically by the compose
 
 Houses are defined in `ots/data/houses.xml`: each `<house>` has a unique `houseid`, a `townid` (from the `towns` table), the entrance (`entryx`, `entryy`, `entryz`) and its tiles. In SQL mode the server keeps the owner, the access lists and the items left in houses in `houses`, `house_lists` and `house_items`, and writes each house's name, town and size (number of tiles) for the website's Houses page. A house's owner must be an existing character. Houses are free: there is no rent and no auction.
 
-0.10.3 adds the house tables. An older database gets them on the server's first start, which also copies the owners, lists and items from the XML files in `ots-state`.
+0.11.0 adds the house tables. An older database gets them on the server's first start, which also copies the owners, lists and items from the XML files in `ots-state`.
 
 0.10.1 hashes passwords with `pbkdf2` by default. To keep a 0.10.0 database, set `OTS_PASSWORD_TYPE=sha1` (its `.env.example` already did); the passwords can't be converted.
 
