@@ -13,6 +13,7 @@
 | `web/` | The website image: `Dockerfile`, entrypoint, MyAAC patch, PHP guards, install and end-to-end test scripts |
 | `tools/` | `backup.sh` and `restore.sh` |
 | `docs/` | This documentation and the item list |
+| `compose.yml`, `compose.dev.yml` | The stack from the released images; the overlay that builds them from the checkout |
 | `.github/workflows/` | CI and release pipelines |
 
 Left out of the import:
@@ -75,7 +76,9 @@ The job fails if a server log contains a Lua error.
 Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`:
 1. it checks that the tag matches the version in `ots/CMakeLists.txt`;
 2. it pushes both images for amd64 and arm64 to `ghcr.io/krzlew/yurots` and `ghcr.io/krzlew/yurots-web` (tags `X.Y.Z`, `X.Y`, `latest`);
-3. it creates a GitHub release with generated notes.
+3. it creates a GitHub release with generated notes, and attaches what a server needs without a checkout: `compose.yml`, `env.example` (`.env.example`, renamed because release files can't start with a dot), `backup.sh` and `restore.sh`.
+
+`compose.yml` pulls the released images (`OTS_VERSION`, default `latest`). `compose.dev.yml` adds the build sections for a checkout, and CI uses both (`COMPOSE_FILE=compose.yml:compose.dev.yml`). CI also runs a server from `compose.yml` alone, in an empty folder, to check a release works without the repository.
 
 To release:
 1. bump `project(YurOTS VERSION ...)`;

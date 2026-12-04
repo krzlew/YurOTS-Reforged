@@ -25,11 +25,15 @@ See [Changes](docs/changes.md) for everything that differs from the 2006 code.
 
 ## Quick start
 
+Download `compose.yml` and `env.example` from the [latest release](https://github.com/krzlew/YurOTS-Reforged/releases/latest) into an empty folder, then:
+
 ```sh
-cp .env.example .env                        # set OTS_IP and the two passwords
-docker compose up -d --build
+mv env.example .env                         # set OTS_IP and the two passwords
+docker compose up -d                        # pulls the released images
 docker compose run --rm ots --import-xml    # once: fill the database
 ```
+
+To build from this repository instead, copy `.env.example` to `.env` and uncomment `COMPOSE_FILE=compose.yml:compose.dev.yml` there.
 
 Then install the website once:
 1. Put your IP in `MYAAC_INSTALL_IPS` in `.env`.
@@ -43,7 +47,7 @@ Players connect with a Tibia 7.6 client through an IP changer pointed at `OTS_IP
 
 | Page | Content |
 | --- | --- |
-| [Installation](docs/install.md) | Docker, prebuilt images, XML mode, building locally |
+| [Installation](docs/install.md) | Docker from the released images or a checkout, XML mode, building locally |
 | [Configuration](docs/configuration.md) | Environment variables and every `config.lua` setting |
 | [Website](docs/website.md) | MyAAC setup, accounts, sign-up protection, war mode |
 | [Game modes](docs/game-modes.md) | Normal and war, the war equipment generator |

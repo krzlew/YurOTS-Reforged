@@ -4,7 +4,7 @@ Start with [Installation](install.md). The other pages go into one topic each.
 
 | Page | Content |
 | --- | --- |
-| [Installation](install.md) | Docker quick start, the first run, connecting a client, prebuilt images, XML mode, building and running without Docker |
+| [Installation](install.md) | Docker from the released images or a checkout, the first run, connecting a client, XML mode, building and running without Docker |
 | [Configuration](configuration.md) | Every environment variable and every `config.lua` setting |
 | [Website](website.md) | Setting up MyAAC, accounts and characters, sign-up protection, what the container sets up |
 | [Game modes](game-modes.md) | Normal and war mode, the war characters and the equipment generator |

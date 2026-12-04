@@ -37,7 +37,7 @@ See [Configuration](configuration.md#accounts-and-security) for these limits.
 | `web-config.tar.gz` | The `web-config` volume: the installer lock and the sign-up key |
 
 Usage:
-- **Where to run it:** in the repository, next to `.env`.
+- **Where to run it:** next to `compose.yml` and `.env`. The scripts come with every release and are in `tools/` in the repository.
 - **Privacy:** the files are readable by their owner only, because they hold password hashes and emails.
 - **Retention:** it keeps the newest 14 dated backups (`KEEP=...`, 0 keeps all).
 - **Daily backup:** add this line to the host's crontab (`crontab -e`):
@@ -78,8 +78,8 @@ docker compose exec ots cat /srv/ots/state/report.log
 
 1. Back up: `tools/backup.sh`.
 2. Get the new version:
-   - **From the repository:** `git pull`, then `docker compose up -d --build`.
-   - **Prebuilt images:** check out the matching tag, set `OTS_IMAGE` and `OTS_WEB_IMAGE` to the new version, then `docker compose up -d --no-build`.
+   - **Released images:** set `OTS_VERSION` in `.env` to the new release (or keep `latest`), take the new `compose.yml` from the release page if it changed, then `docker compose pull && docker compose up -d`.
+   - **From a checkout:** `git pull`, then `docker compose up -d --build` (with `compose.dev.yml`).
 3. Watch `docker compose logs -f ots`. The server upgrades the database on its first start (see [Database](database.md#upgrades)).
 
 Read the upgrade notes for your version in [Database](database.md#upgrades) first.

@@ -12,23 +12,27 @@ You need Docker with the compose plugin. The stack has three services:
 
 ### First run
 
+You need two files: `compose.yml` and `.env`. They come either from the release page or from a checkout.
+
+- **From a release:** download `compose.yml` and `env.example` from the [release page](https://github.com/krzlew/YurOTS-Reforged/releases) into an empty folder. Rename `env.example` to `.env`. The images are pulled from the GitHub Container Registry for amd64 and arm64 (`ghcr.io/krzlew/yurots` and `ghcr.io/krzlew/yurots-web`). `OTS_VERSION` in `.env` picks the release, for example `0.11.0`; `latest` is the newest.
+- **From a checkout,** to build the images yourself: `cp .env.example .env`, and uncomment `COMPOSE_FILE=compose.yml:compose.dev.yml` there. `compose.dev.yml` adds the build sections, so `docker compose up -d --build` builds both images from the checkout.
+
+Then:
+
 ```sh
-cp .env.example .env                        # set OTS_IP and the two passwords
-docker compose up -d --build                # builds both images and starts everything
-docker compose run --rm ots --import-xml    # once: fill the database from ots/data/
+docker compose up -d                        # pulls (or builds) the images and starts everything
+docker compose run --rm ots --import-xml    # once: fill the database
 ```
 
 1. **`.env`**: set at least these three values. [Configuration](configuration.md#environment-variables) lists every variable.
    - `OTS_IP`: the address the server hands to clients in the character list. Use your LAN or public IP. `127.0.0.1` only works for a client on the same machine.
    - `OTS_SQL_PASS`: the database user's password.
    - `OTS_SQL_ROOT_PASS`: the database root password.
-2. **`docker compose up -d --build`**:
-   - creates the database from `ots/sql/schema.sql`. This runs only when the `db-data` volume is new.
-   - starts the server and the website.
+2. **`docker compose up -d`** starts the database, the server and the website. On its first start, the server creates the tables in the empty database from the schema in its image (`ots/sql/schema.sql`).
 3. **`--import-xml`** copies these into the database:
    - the sample account `111111` (password `tibia`, characters "GM Yurez" and "Yurez");
    - the character templates that new characters are copied from (`Rook Sample`, `Sorcerer Sample`, ...);
-   - the house owners and the guilds from `ots/data/`.
+   - the house owners and the guilds from the game data.
 
    Run it once, on an empty database. Running it again overwrites what it imports: the accounts and players of the same number or name, the houses, and guilds of the same name. Other accounts and characters stay.
 4. **Set up the website** once, as described in [Website](website.md#setting-it-up).
@@ -42,28 +46,14 @@ Change the password of `111111` before the server goes public (see [Operations](
 
 ### Where things are
 
-The image holds the game data: map, items, scripts, monsters and NPCs. `docker compose up -d --build` applies changes to them.
+The server image holds the game data: map, items, scripts, monsters and NPCs. To change it, work in a checkout with `compose.dev.yml` and rebuild (`docker compose up -d --build`).
 
-What the server writes is kept in volumes, so it survives rebuilds:
-- **`ots-state`** (`/srv/ots/state`) holds `queue.xml` and `report.log` (bug reports from `!report`). In XML mode it also holds `players/`, `accounts/`, `vip/`, `houses/`, `houseitems.xml` and `guilds.xml`. On the first start these are copied from `ots/data/`.
+What the server writes is kept in volumes, so it survives new images:
+- **`ots-state`** (`/srv/ots/state`) holds `queue.xml` and `report.log` (bug reports from `!report`). In XML mode it also holds `players/`, `accounts/`, `vip/`, `houses/`, `houseitems.xml` and `guilds.xml`. On the first start these are copied from the image.
 - **`db-data`** holds the database.
 - **`web-config`** holds the website's install state and its sign-up key.
 
 `docker compose stop` (and Ctrl+C) logs every player out and saves before the server exits.
-
-### Prebuilt images
-
-Released versions are on the GitHub Container Registry for amd64 and arm64:
-- `ghcr.io/krzlew/yurots` and `ghcr.io/krzlew/yurots-web`;
-- tags `X.Y.Z`, `X.Y` and `latest`.
-
-To use them instead of building, keep a checkout of the same version (compose loads `ots/sql/schema.sql` from it) and set the images:
-
-```sh
-OTS_IMAGE=ghcr.io/krzlew/yurots:0.11.0 OTS_WEB_IMAGE=ghcr.io/krzlew/yurots-web:0.11.0 docker compose up -d --no-build
-```
-
-You can put `OTS_IMAGE` and `OTS_WEB_IMAGE` in `.env` too.
 
 ### XML mode
 

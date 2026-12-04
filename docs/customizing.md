@@ -1,6 +1,6 @@
 # Customizing
 
-The game data is in `ots/data/`. Under Docker it is part of the server image, so rebuild after a change (`docker compose up -d --build`). Item ids are listed in [items.tsv](items.tsv).
+The game data is in `ots/data/`. Under Docker it is part of the server image, so rebuild after a change from a checkout with `compose.dev.yml` (`docker compose up -d --build`). Item ids are listed in [items.tsv](items.tsv).
 
 ## Character templates
 

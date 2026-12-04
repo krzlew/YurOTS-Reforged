@@ -79,4 +79,10 @@ jobs:
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "YurOTS Reforged ${GITHUB_REF_NAME#v}"
+        # what a server needs without a checkout: compose.yml and .env (env.example:
+        # release assets can't start with a dot), plus the backup scripts
+        run: |
+          mkdir dist
+          cp compose.yml tools/backup.sh tools/restore.sh dist/
+          cp .env.example dist/env.example
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "YurOTS Reforged ${GITHUB_REF_NAME#v}" dist/*
