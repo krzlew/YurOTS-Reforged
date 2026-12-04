@@ -62,7 +62,9 @@ Set it up once:
 
 After the install the container points MyAAC's server status at `ots:7171` and removes the Monk sample character that MyAAC adds for modern clients. The website and the server must use the same `OTS_PASSWORD_TYPE`. A character deleted on the website (`players.deleted = 1`) can no longer log in to the game.
 
-With the website running, turn off the in-game account maker (`accmaker = "none"` in `ots/config.lua`). Otherwise it stays open, limited to 5 new accounts per IP per hour (`accmakerlimit`, `accmakertime`).
+Accounts and characters are made on the website only: the in-game account maker (the client's "create account") is off (`accmaker = "none"` in `ots/config.lua`; when turned on, it allows 5 new accounts per IP per hour, `accmakerlimit` and `accmakertime`).
+
+Against sign-up spam, the website asks for a proof of work before it creates an account (`web/pow-guard.php`). The sign-up form gets a challenge, signed with a key kept in the `web-config` volume and bound to the visitor's IP, and the browser searches for a nonce whose SHA-256 starts with `OTS_WEB_POW_BITS` zero bits (default 20: about a second or two). A sign-up without it is refused. It needs no third-party service, and it comes on top of MyAAC's limit of one account per IP every few minutes. Raise `OTS_WEB_POW_BITS` by 1 to double the work.
 
 ### Prebuilt images
 
@@ -119,13 +121,13 @@ cmake --build build
 
 CMake options: `-DYUROTS_MYSQL=OFF` builds without MySQL (XML only). `-DYUROTS_SANITIZE=ON` adds ASan and UBSan.
 
-`ots/tools/smoke_login.py` checks a running server: it queries the status, logs in to account and game, and logs out. With `--create "Name,password,sex,vocation"` it also creates an account through the built-in account maker.
+`ots/tools/smoke_login.py` checks a running server: it queries the status, logs in to account and game, and logs out. With `--create "Name,password,sex,vocation"` it creates an account through the built-in account maker (when `accmaker` is on); `--expect-look TEXT` looks at the character and checks its description.
 
 ## CI and releases
 
 - Every pull request and push to `main` runs `.github/workflows/ci.yml`: Lua syntax check, both image builds, then against the compose stack:
-  - the smoke test in SQL mode (after `--import-xml`, including the built-in account maker);
-  - the website: `web/install.py` installs MyAAC, `web/e2e_test.py` creates an account and a character on the website and logs in to the game with them, and the installer's admin account logs in too;
+  - the smoke test in SQL mode (after `--import-xml`; the built-in account maker must refuse);
+  - the website: `web/install.py` installs MyAAC, `web/e2e_test.py` creates an account and a character on the website (solving the proof of work, after checking a sign-up without it is refused) and logs in to the game with them, and the installer's admin account logs in too;
   - the smoke test in XML mode;
   - war mode in a second compose project: the public account, two people on one character at once.
   The job fails if the server log contains a Lua error.

@@ -118,8 +118,10 @@ worldname = os.getenv("OTS_WORLDNAME") or "YurOTS"
 -- how often do server saves it's state (0 = off, 5 = 5min, 60 = hour)
 autosave = 10
 
--- builtin account maker (rook/main/none)
-accmaker = "main"
+-- builtin account maker in the client's "create account" (rook/main/none). Off:
+-- accounts and characters are made on the website, which limits them per IP and
+-- asks for a proof of work
+accmaker = "none"
 
 -- how many accounts one IP can make with it within accmakertime seconds (0 = no limit)
 accmakerlimit = 5

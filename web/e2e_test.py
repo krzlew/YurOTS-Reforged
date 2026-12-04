@@ -4,6 +4,7 @@
 1. Creates an account with a (female) character on the website (MyAAC).
 2. Logs in to the game with them (ots/tools/smoke_login.py) and casts a spell.
 3. Checks the website's character page shows the character.
+   The sign-up needs the proof of work (web/pow-guard.php); without it, it is refused.
 4. Founds a guild on the website and checks the game shows the character in it,
    then deletes the guild.
 5. Deletes the character on the website and checks the game refuses it.
@@ -14,13 +15,16 @@ The Guilds step needs core.guild_need_premium off (the test account is free).
 usage: e2e_test.py [--url http://localhost:8080] [--host 127.0.0.1] [--port 7171]
 """
 import argparse
+import hashlib
 import html
+import json
 import http.cookiejar
 import os
 import random
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -30,6 +34,19 @@ SMOKE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ots", "t
 def text_of(page):
     page = re.sub(r"<(script|style)\b.*?</\1>", " ", page, flags=re.S)
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", page)))
+
+
+def solve_pow(page):
+    """The sign-up proof of work (web/pow-guard.php), as the browser solves it."""
+    m = re.search(r"window\.YUROTS_POW = (\{.*?\});", page)
+    if not m:
+        sys.exit("create account: no proof-of-work challenge on the form")
+    pow_ = json.loads(m.group(1))
+    limit = 1 << (256 - pow_["bits"])
+    nonce = 0
+    while int.from_bytes(hashlib.sha256(("%s:%d" % (pow_["challenge"], nonce)).encode()).digest(), "big") >= limit:
+        nonce += 1
+    return {"pow_challenge": pow_["challenge"], "pow_nonce": str(nonce)}
 
 
 def main():
@@ -57,7 +74,7 @@ def main():
     token = re.search(r'name="csrf_token"\s+value="([^"]+)"', form) or re.search(r'value="([^"]+)"\s+name="csrf_token"', form)
     if not token:
         sys.exit("create account: no csrf_token in the form")
-    page = request("index.php/account/create", {
+    fields = {
         "csrf_token": token.group(1),
         "save": "1",
         "account": account,
@@ -70,7 +87,15 @@ def main():
         "vocation": "1",
         "town": "1",
         "accept_rules": "true",
-    })
+    }
+    # without the proof of work the website refuses the sign-up
+    try:
+        request("index.php/account/create", fields)
+        sys.exit("create account: accepted without the proof of work")
+    except urllib.error.HTTPError as e:
+        if e.code != 400:
+            raise
+    page = request("index.php/account/create", dict(fields, **solve_pow(form)))
     text = text_of(page)
     if "Errors Have Occurred" in text or "error" in text.lower() and "has been created" not in text:
         m = re.search(r"Errors Have Occurred:(.{0,400})", text)

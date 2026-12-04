@@ -33,12 +33,22 @@ LUA
 # and nobody makes accounts or characters. A PHP file that runs before every page
 # enforces this; checking addresses in Apache is easy to get around with another
 # spelling (case, %-encoding).
+#
+# Normal mode: account creation asks for a proof of work (web/pow-guard.php),
+# signed with a key kept in the /config volume.
+rm -f /usr/local/etc/php/conf.d/yurots-war.ini /var/www/war-guard.php	# before 0.11.0 releases
 if [ "${OTS_GAMEMODE:-normal}" = war ]; then
-	cp /usr/local/share/yurots/war-guard.php /var/www/war-guard.php
-	echo "auto_prepend_file = /var/www/war-guard.php" > /usr/local/etc/php/conf.d/yurots-war.ini
+	guard=war-guard.php
 else
-	rm -f /usr/local/etc/php/conf.d/yurots-war.ini /var/www/war-guard.php
+	guard=pow-guard.php
+	if [ ! -s /config/pow.key ]; then
+		(umask 077 && od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > /config/pow.key)
+	fi
+	chown root:www-data /config/pow.key && chmod 640 /config/pow.key
+	cp /usr/local/share/yurots/pow-solver.js /var/www/pow-solver.js
 fi
+cp "/usr/local/share/yurots/$guard" "/var/www/$guard"
+echo "auto_prepend_file = /var/www/$guard" > /usr/local/etc/php/conf.d/yurots-guard.ini
 rm -f /etc/apache2/conf-enabled/yurots-war.conf	# the 0.11 test builds used Apache rules
 
 # install.lock lives in the volume; the installer writes it through this link

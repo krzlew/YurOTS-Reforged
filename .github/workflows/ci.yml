@@ -68,7 +68,8 @@ jobs:
           docker compose up -d --no-build ots
           python3 ots/tools/wait_server.py
           python3 ots/tools/smoke_login.py --say "exura" --use-slot 10
-          python3 ots/tools/smoke_login.py --create "Ci Tester,secret1,1,1"
+          # the in-game account maker is off (accounts come from the website)
+          if python3 ots/tools/smoke_login.py --create "Ci Tester,secret1,1,1"; then exit 1; fi
           # account 1 owns the character templates; its sample password must not work
           python3 ots/tools/login_limit_test.py
           python3 ots/tools/connection_test.py
