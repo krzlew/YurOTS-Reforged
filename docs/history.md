@@ -2,7 +2,7 @@
 
 From the readme of the last original release, YurOTS 0.9.4f by Yurez: a server for Tibia 7.6, based on the OTServ CVS from 2006-01-14.
 Names in brackets are the authors of each feature; "me" is Yurez.
-The commands that were listed here are in [commands.md](commands.md). What YurOTS Reforged changed is in the [main README](../../README.md).
+The commands that were listed here are in [commands.md](commands.md). What YurOTS Reforged changed is in [Changes](changes.md).
 
 ## Features and credits
 

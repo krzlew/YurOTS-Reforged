@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the item list (server id, client id, group, name) from items.otb as TSV.
 
-usage: list_items.py [data dir] > docs/items.tsv
+usage: list_items.py [data dir] > ../docs/items.tsv   (run from ots/)
 
 items.otb names runes by their conjuring words; the rune names come from spells.xml.
 """

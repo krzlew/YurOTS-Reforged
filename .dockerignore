@@ -1,4 +1,4 @@
 # Build context of web/Dockerfile (the repository root): only what it copies
 *
 !web/
-!ots/docs/items.tsv
+!docs/items.tsv

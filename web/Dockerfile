@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # MyAAC (https://github.com/slawkens/myaac, develop branch) as the YurOTS website.
-# Build context: the repository root (the item list comes from ots/docs/items.tsv).
+# Build context: the repository root (the item list comes from docs/items.tsv).
 
 ARG MYAAC_COMMIT=ee2701ccde72dfac43f65757ec02b0dba1e2b22f
 
@@ -27,7 +27,7 @@ RUN composer install --no-dev --no-interaction --no-progress \
 # The "server directory" MyAAC reads: config.lua (written by the entrypoint from
 # the environment), vocations, groups and the item names of YurOTS.
 COPY web/server /srv/yurots
-COPY ots/docs/items.tsv /tmp/items.tsv
+COPY docs/items.tsv /tmp/items.tsv
 RUN mkdir -p /srv/yurots/data/items \
     && awk -F'\t' 'NR > 1 && $4 != "" { \
             name = $4; gsub(/&/, "\\&amp;", name); gsub(/</, "\\&lt;", name); gsub(/"/, "\\&quot;", name); \

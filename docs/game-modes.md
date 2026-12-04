@@ -1,0 +1,71 @@
+# Game modes
+
+`OTS_GAMEMODE` (`gamemode` in `config.lua`) chooses one of two modes. `OTS_WORLDTYPE` sets the world type independently: `pvp`, `no-pvp` or `pvp-enforced`.
+
+## Normal
+
+The usual game:
+- players make accounts and characters on the website;
+- they level up, buy houses, form guilds and hunt together;
+- everything is saved.
+
+## War
+
+A ready-to-fight server:
+- **Characters:** the public account **1, password 1** holds four characters, one per vocation (Knight, Paladin, Sorcerer, Druid). They are level 100, promoted, and carry full gear, runes, fluids and tools.
+- **Clones:** several people can play the same character at once (`allowclones`).
+- **Spells:** every spell of the vocation works without learning it (`learnspells = "no"`). Everybody is premium (`freepremmy`).
+- **Nothing is saved:** after dying or logging out, a character comes back as it was. Kills and deaths are not recorded. In the database the server only updates the online flag the website shows.
+- **One temple:** everyone starts and respawns in the same temple, the one set in the character files.
+- **Houses are closed:** no owners, and `!buyhouse` is refused.
+- **Website:** it only informs, see [Website](website.md#war-mode).
+
+### Setting up a war server
+
+A war server needs its own database:
+- either a separate compose project, for example `docker compose -p yurots-war ...`;
+- or a fresh `db-data` volume.
+
+```sh
+# in .env: OTS_GAMEMODE=war
+docker compose up -d --build
+docker compose run --rm ots --import-xml    # imports ots/data/war/ instead of ots/data/
+```
+
+Account 1 keeps the password `1` in war mode. In a database that also holds the normal-mode templates on account 1, those stay out of reach: hidden characters cannot log in and are not listed.
+
+### The war characters
+
+The characters are XML player files in `ots/data/war/players/`. The public account is `ots/data/war/accounts/1.xml`. They are part of the image, so after changing them:
+1. rebuild the image (`docker compose up -d --build`);
+2. run `--import-xml` again.
+
+#### Equipment generator
+
+`ots/tools/war_gear.html` is a single page that works offline: open it in a browser.
+
+- **Starting point:** it starts from the current war characters and lists the items a character can carry. For each item it shows the slot, attack, defence, armor, the rune's magic level and the charges.
+- **Character:** set name, vocation, sex, level, magic level, promotion, skills, outfit colours and temple. Health, mana, capacity and experience follow from the level and the gains in `config.lua`.
+- **Equipment:** pick an item for every slot. Fill the backpacks with:
+  - runes with charges;
+  - stacks with counts;
+  - vials with mana or life fluid;
+  - tools;
+  - more backpacks.
+
+  Quick-add buttons cover the usual runes, fluids and tools.
+- **Checks:** it warns about:
+  - runes above the character's magic level;
+  - a wand or rod on the wrong vocation;
+  - a two-handed weapon with something in the other hand;
+  - containers over capacity;
+  - a missing backpack.
+- **Saving:** it keeps your edits in the browser. "Download all four" saves the files for `ots/data/war/players/`. "Import XML…" loads existing files.
+
+The page is built by `ots/tools/make_war_gear.py` from:
+- `war_gear.template.html`;
+- `items.otb`, `items.xml` and `spells.xml`;
+- the gains in `config.lua`;
+- the war characters.
+
+After changing any of these, rebuild the page with `cd ots && python3 tools/make_war_gear.py`. CI fails when the committed page is out of date.
