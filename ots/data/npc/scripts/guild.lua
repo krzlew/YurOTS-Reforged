@@ -42,7 +42,8 @@ end
 function onCreatureTurn(creature)
 
 end
-function msgcontains(txt, str)
+
+function msgcontains(txt, str)
   	return (string.find(txt, str) and not string.find(txt, '(%w+)' .. str) and not string.find(txt, str .. '(%w+)'))
 end
 
@@ -54,7 +55,9 @@ function onCreatureSay(cid, type, msg)
   		selfSay('Hello ' .. cname .. '! How can I help you?')
   		talk_state = 0
   		focus = cid
-  		talk_start = os.clock()	elseif msgcontains(msg, 'hi') and (focus ~= cid) and getDistanceToCreature(cid) < 4 then
+  		talk_start = os.clock()
+
+	elseif msgcontains(msg, 'hi') and (focus ~= cid) and getDistanceToCreature(cid) < 4 then
   		selfSay('Sorry, ' .. cname .. '! I talk to you in a minute.')
 
   	elseif msgcontains(msg, 'bye') and (focus == cid) and getDistanceToCreature(cid) < 4 then
@@ -62,9 +65,14 @@ function onCreatureSay(cid, type, msg)
   			talk_state = 0
   			focus = 0
   			talk_start = 0
+  	elseif focus == cid and guildsOnWebsite() then	-- SQL mode: the website manages guilds
+  		selfSay('Guilds are founded and managed on our website now.')
+  		talk_start = os.clock()
   	elseif focus == cid then
   		if talk_state == 0 then
-  			msg = string.lower(msg)			if msgcontains(msg, 'found') then	-- found a new guild
+  			msg = string.lower(msg)
+
+			if msgcontains(msg, 'found') then	-- found a new guild
   				level = getPlayerLevel(cname)
 
   				if level >= leaderlevel then
@@ -153,7 +161,10 @@ function onCreatureSay(cid, type, msg)
   				end
 
   			elseif msgcontains(msg, 'vice') then		-- set vice leader
-  				gstat = getPlayerGuildStatus(cname)				if gstat == LEADER then					selfSay('Which member do you want to promote to vice-leader?')
+  				gstat = getPlayerGuildStatus(cname)
+
+				if gstat == LEADER then
+					selfSay('Which member do you want to promote to vice-leader?')
   					talk_state = 9
   				else
   					selfSay('Sorry, only leader can promote member to vice-leader.')
@@ -191,7 +202,8 @@ function onCreatureSay(cid, type, msg)
 
   				if string.len(gname) <= maxnamelen then
  					if string.find(gname, allow_pattern) then
- 						if foundNewGuild(gname) == 0 then							selfSay('Sorry, there is already a guild with that name.')
+ 						if foundNewGuild(gname) == 0 then
+							selfSay('Sorry, there is already a guild with that name.')
  							talk_state = 0
  						else
  							selfSay('And what rank do you wish to have?')
@@ -214,7 +226,8 @@ function onCreatureSay(cid, type, msg)
  						setPlayerGuild(cname,LEADER,grank,gname)
  						selfSay('You are now leader of your new guild.')
  						talk_state = 0
- 					else						selfSay('Sorry, rank name contains illegal characters.')
+ 					else
+						selfSay('Sorry, rank name contains illegal characters.')
  						talk_state = 0
  					end
   				else
@@ -281,7 +294,8 @@ function onCreatureSay(cid, type, msg)
  						selfSay('Sorry, rank name contains illegal characters.')
  						talk_state = 0
  					end
-  				else					selfSay('Sorry, rank name cannot be longer than ' .. maxranklen .. ' characters.')
+  				else
+					selfSay('Sorry, rank name cannot be longer than ' .. maxranklen .. ' characters.')
   					talk_state = 0
   				end
 
@@ -290,7 +304,8 @@ function onCreatureSay(cid, type, msg)
   					clearPlayerGuild(cname)
   					selfSay('You have left your guild.')
   					talk_state = 0
-  				else					selfSay('What else can I do for you?')
+  				else
+					selfSay('What else can I do for you?')
   					talk_state = 0
   				end
 
@@ -328,12 +343,16 @@ function onCreatureSay(cid, type, msg)
   				elseif gname == gname2 then
   					gstat = getPlayerGuildStatus(pname)
 
-  					if gstat == INVITED then						selfSay('Sorry, ' .. pname .. ' hasn\'t joined your guild yet.');						talk_state = 0
+  					if gstat == INVITED then
+						selfSay('Sorry, ' .. pname .. ' hasn\'t joined your guild yet.');
+						talk_state = 0
   					elseif gstat == VICE then
-  						selfSay(pname .. ' is already a vice-leader.')						talk_state = 0
+  						selfSay(pname .. ' is already a vice-leader.')
+						talk_state = 0
   					elseif gstat == MEMBER then
   						setPlayerGuildStatus(pname, VICE)
-  						selfSay(pname .. ' is now a vice-leader of your guild.')						talk_state = 0
+  						selfSay(pname .. ' is now a vice-leader of your guild.')
+						talk_state = 0
   					end
   				else
   					selfSay('Sorry, ' .. pname .. ' is not in your guild.')
@@ -368,7 +387,8 @@ function onCreatureSay(cid, type, msg)
   				end
 
   			elseif talk_state == 11 then	-- get name of player to change nick
-  				pname = msg				gname = getPlayerGuildName(cname)
+  				pname = msg
+				gname = getPlayerGuildName(cname)
   				gname2 = getPlayerGuildName(pname)
 
   				if gname == gname2 then
@@ -390,7 +410,8 @@ function onCreatureSay(cid, type, msg)
  							setPlayerGuildNick(pname, msg)
  							selfSay('You have changed ' .. pname .. '\'s nick.')
  							talk_state = 0
- 						else							selfSay('Sorry, nick contains illegal characters.')
+ 						else
+							selfSay('Sorry, nick contains illegal characters.')
  							talk_state = 0
  						end
   					else

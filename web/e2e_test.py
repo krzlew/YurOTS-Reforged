@@ -4,8 +4,12 @@
 1. Creates an account with a (female) character on the website (MyAAC).
 2. Logs in to the game with them (ots/tools/smoke_login.py) and casts a spell.
 3. Checks the website's character page shows the character.
-4. Deletes the character on the website and checks the game refuses it.
-5. Checks the Houses page lists the server's houses (from the database).
+4. Founds a guild on the website and checks the game shows the character in it,
+   then deletes the guild.
+5. Deletes the character on the website and checks the game refuses it.
+6. Checks the Houses page lists the server's houses (from the database).
+
+The Guilds step needs core.guild_need_premium off (the test account is free).
 
 usage: e2e_test.py [--url http://localhost:8080] [--host 127.0.0.1] [--port 7171]
 """
@@ -98,6 +102,33 @@ def main():
     if account not in manage or name not in manage:
         sys.exit("account management page does not show the account: " + manage[:600])
     print("website: logged in, account management page works")
+
+    # guilds: founded on the website, read by the game at login
+    guild = "Guild " + "".join(rnd.choice("bdfgklmnprstvz") + rnd.choice("aeiou") for _ in range(3)).capitalize()
+    form = request("index.php/guilds?action=create")
+    page = text_of(request("index.php/guilds?action=create", {
+        "csrf_token": csrf(form), "todo": "save", "guild": guild, "name": name}))
+    if "Errors" in page or guild not in page:
+        sys.exit("founding guild %s failed: %s" % (guild, page[:600]))
+    page = text_of(request("index.php/guilds?" + urllib.parse.urlencode({"action": "show", "guild": guild})))
+    if name not in page:
+        sys.exit("guild page does not list %s: %s" % (name, page[:600]))
+    page = text_of(request("index.php/characters/" + urllib.parse.quote(name)))
+    if guild not in page:
+        sys.exit("character page does not show guild %s: %s" % (guild, page[:600]))
+    print("website: founded guild %s" % guild)
+    result = subprocess.run([sys.executable, SMOKE, "--host", a.host, "--port", str(a.port), "--account", account,
+                             "--password", password, "--character", name,
+                             "--expect-look", "You are the Leader of %s." % guild])
+    if result.returncode != 0:
+        sys.exit("the game does not show %s as the leader of %s" % (name, guild))
+    print("game: %s is the leader of %s" % (name, guild))
+    form = request("index.php/guilds?" + urllib.parse.urlencode({"action": "delete_guild", "guild": guild}))
+    page = text_of(request("index.php/guilds?" + urllib.parse.urlencode({"action": "delete_guild", "guild": guild}),
+                           {"csrf_token": csrf(form), "todo": "save"}))
+    if "has been deleted" not in page:
+        sys.exit("deleting guild %s failed: %s" % (guild, page[:600]))
+    print("website: deleted guild %s" % guild)
 
     # delete the character on the website
     form = request("index.php/account/characters/delete")

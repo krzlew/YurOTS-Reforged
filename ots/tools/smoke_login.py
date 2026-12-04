@@ -5,6 +5,7 @@ Steps: status query, account login (character list), game login, logout.
 Exit code 0 when every step passes.
 
 usage: smoke_login.py [--host H] [--port P] [--account N] [--password PW] [--character NAME]
+                      [--say TEXT] [--use-slot N] [--expect-look TEXT]
        smoke_login.py --create "Name,password,sex,vocation"   (built-in account maker, then log in)
 """
 import argparse
@@ -120,7 +121,7 @@ def account_login(host, port, account, password):
     return chars
 
 
-def game_login(host, port, account, password, character, say=(), use_slot=None):
+def game_login(host, port, account, password, character, say=(), use_slot=None, expect_look=None):
     # 0x0A = game protocol; then OS (u16), version, GM flag, account, name, password
     payload = (b"\x0a" + struct.pack("<HHB", 2, 760, 0) + struct.pack("<I", account)
                + tstr(character) + tstr(password))
@@ -151,6 +152,37 @@ def game_login(host, port, account, password, character, say=(), use_slot=None):
             # use item: position (0xFFFF, slot, 0), item id, stackpos, index
             s.sendall(frame(b"\x82" + struct.pack("<HHBHBB", 0xFFFF, use_slot, 0, client_id, 0, 0)))
             time.sleep(1)
+        if expect_look is not None:
+            # look at our own tile (0x8C: position, item id, stackpos); the map
+            # description after the login header (0x64 at byte 8) gives the position
+            if first[8] != 0x64:
+                raise AssertionError("no position after the login header")
+            x, y, z = struct.unpack_from("<HHB", first, 9)
+            s.settimeout(0.5)
+            try:  # drop what is queued, so the reply is easy to find
+                while recv_frame(s):
+                    pass
+            except (socket.timeout, ConnectionError):
+                pass
+            s.settimeout(10)
+            s.sendall(frame(b"\x8c" + struct.pack("<HHBHB", x, y, z, 0x63, 1)))
+            text, deadline = None, time.time() + 5
+            while text is None and time.time() < deadline:
+                data = recv_frame(s)
+                i = data.find(b"\xb4")
+                while i >= 0 and text is None:
+                    try:
+                        candidate = Reader(data[i + 2:]).str()
+                        if candidate.startswith("You see"):
+                            text = candidate
+                    except (IndexError, struct.error):
+                        pass
+                    i = data.find(b"\xb4", i + 1)
+            if text is None:
+                raise AssertionError("no reply to looking at ourselves")
+            print("look: " + text)
+            if expect_look not in text:
+                raise AssertionError("look text has no %r: %r" % (expect_look, text))
         s.settimeout(0.5)
         try:  # drain whatever the server sent meanwhile
             while recv_frame(s):
@@ -173,6 +205,7 @@ def main():
     ap.add_argument("--create", metavar="NAME,PASS,SEX,VOC")
     ap.add_argument("--say", action="append", default=[], help="text to say after login (repeatable)")
     ap.add_argument("--use-slot", type=int, help="use the item in this inventory slot (1-10)")
+    ap.add_argument("--expect-look", metavar="TEXT", help="look at the character; the description must contain TEXT")
     a = ap.parse_args()
 
     try:
@@ -184,7 +217,8 @@ def main():
             print("account created:", a.account)
         chars = account_login(a.host, a.port, a.account, a.password)
         print("account login ok:", ", ".join("%s @ %s:%d" % (c[0], c[2], c[3]) for c in chars))
-        pid, size = game_login(a.host, a.port, a.account, a.password, a.character, a.say, a.use_slot)
+        pid, size = game_login(a.host, a.port, a.account, a.password, a.character, a.say, a.use_slot,
+                               a.expect_look)
         print("game login ok: %s (id %d, first frame %d bytes), logged out" % (a.character, pid, size))
     except Exception as e:  # noqa: BLE001 - report any failure as a test failure
         print("FAIL:", e)

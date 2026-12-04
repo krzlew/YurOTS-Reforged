@@ -5331,6 +5331,11 @@ void Game::serverSave()
 	while (it != Player::listPlayer.list.end())
 	{
 		IOPlayer::instance()->savePlayer(it->second);
+#ifdef YUR_GUILD_SYSTEM
+		// guilds changed on the website reach online players here
+		if (Guilds::OnWebsite())
+			Guilds::ReloadGuildInfo(it->second);
+#endif //YUR_GUILD_SYSTEM
 		++it;
 	}
 

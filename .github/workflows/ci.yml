@@ -80,6 +80,8 @@ jobs:
           python3 web/install.py --url http://127.0.0.1:8080 --account 7654321 --password Admin1234 --email admin@example.com
           # the installer's admin account counts against the one-account-per-10-minutes limit
           timeout 60 sh -c 'until docker compose exec -T -u www-data web php aac settings:set core.account_create_ip_block_cooldown 0; do sleep 2; done'
+          # the e2e test founds a guild with a free account
+          docker compose exec -T -u www-data web php aac settings:set core.guild_need_premium false
           python3 web/e2e_test.py --url http://127.0.0.1:8080
           python3 ots/tools/smoke_login.py --account 7654321 --password Admin1234 --character Admin
 

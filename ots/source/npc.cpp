@@ -436,6 +436,7 @@ int NpcScript::registerFunctions()
 	lua_register(luaState, "clearPlayerGuild", NpcScript::luaClearPlayerGuild);
 	lua_register(luaState, "setPlayerGuildNick", NpcScript::luaSetPlayerGuildNick);
 	lua_register(luaState, "setPlayerGuildTitle", NpcScript::luaSetPlayerGuildNick);	// old
+	lua_register(luaState, "guildsOnWebsite", NpcScript::luaGuildsOnWebsite);
 #endif //YUR_GUILD_SYSTEM
 
 #ifdef YUR_PREMIUM_PROMOTION
@@ -756,6 +757,12 @@ int NpcScript::luaSetPlayerMasterPos(lua_State* L)
 
 
 #ifdef YUR_GUILD_SYSTEM
+int NpcScript::luaGuildsOnWebsite(lua_State* L)
+{
+	lua_pushboolean(L, Guilds::OnWebsite());
+	return 1;
+}
+
 int NpcScript::luaFoundNewGuild(lua_State* L)
 {
 	const char* gname = lua_tostring(L, -1);

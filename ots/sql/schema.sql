@@ -5,8 +5,8 @@
 -- website; the server never writes them. Columns marked "server" are YurOTS-only.
 --
 -- Text columns are latin1: names, texts and descriptions come from the Tibia 7.6
--- client as Windows-1252 (latin1 in MySQL). Guilds, the map and spawns stay in
--- XML files under data/. House definitions (tiles, entrance) stay in
+-- client as Windows-1252 (latin1 in MySQL). The map and spawns stay in XML
+-- files under data/. House definitions (tiles, entrance) stay in
 -- data/houses.xml; their owners, access lists and items are stored here.
 
 CREATE TABLE IF NOT EXISTS accounts (
@@ -223,8 +223,9 @@ CREATE TABLE IF NOT EXISTS house_items (
   CONSTRAINT fk_house_items_house FOREIGN KEY (house_id) REFERENCES houses (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
--- Web only, kept empty: the server keeps guilds in data/guilds.xml. MyAAC
--- queries these tables (e.g. before deleting a character), so they must exist.
+-- Guilds are managed on the website (MyAAC). The server reads a player's guild,
+-- rank (level 3 leader, 2 vice-leader, 1 member) and nick from here at login
+-- and at each server save; guild invites are website only.
 CREATE TABLE IF NOT EXISTS guilds (
   id            INT NOT NULL AUTO_INCREMENT,
   name          VARCHAR(255) NOT NULL,
