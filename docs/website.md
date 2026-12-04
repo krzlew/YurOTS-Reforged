@@ -23,6 +23,51 @@ Do this once, after the first `docker compose up`.
 
 The installer also closes itself when it finishes. It stays closed for new containers, because its state (`install.lock`) is in the `web-config` volume.
 
+## HTTPS with nginx
+
+The website speaks plain HTTP, so logins and sign-ups send passwords unencrypted. A server reachable from the internet needs HTTPS in front of it. The compose setup has no proxy of its own. Use the one you already run, or nginx with a free Let's Encrypt certificate as below. The game port 7171 is not affected: the 7.6 client speaks its own protocol, which a web proxy can't carry.
+
+1. **Publish the website on the host only**, so that only nginx reaches it. In `.env`:
+
+   ```sh
+   OTS_WEB_PORT=127.0.0.1:8080
+   ```
+
+   Then `docker compose up -d web`.
+2. **Point a domain at the machine** (`play.example.com` below) and install nginx and certbot. On Debian or Ubuntu: `sudo apt install nginx certbot python3-certbot-nginx`.
+3. **Add the site**, as `/etc/nginx/sites-available/yurots` linked from `sites-enabled/`:
+
+   ```nginx
+   server {
+       listen 80;
+       server_name play.example.com;
+
+       client_max_body_size 10m;    # guild logos and other uploads
+
+       location / {
+           proxy_pass http://127.0.0.1:8080;
+           proxy_set_header Host $host;
+           proxy_set_header X-Real-IP $remote_addr;
+           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+           proxy_set_header X-Forwarded-Proto $scheme;
+       }
+   }
+   ```
+
+4. **Get the certificate:** `sudo nginx -t && sudo systemctl reload nginx`, then `sudo certbot --nginx -d play.example.com`. Certbot adds the `listen 443 ssl` lines and a redirect from HTTP, and renews the certificate on its own.
+5. **Tell MyAAC its address:** use `https://play.example.com/` as the site URL in the installer (`web/install.py --site-url https://play.example.com/`), or later in Admin Panel → Settings → General → Website URL. Otherwise its pages link back to plain HTTP.
+
+### What changes behind a proxy
+
+The website sees nginx's address as the visitor's IP, for every visitor. This has two consequences:
+
+- **The sign-up limit:** MyAAC's limit of one new account per IP every few minutes applies to all visitors together. Lower it in Admin Panel → Settings, or set it to 0 and rely on the proof of work.
+- **The proof of work:** the challenge is bound to the proxy's address instead of the visitor's. It still makes every sign-up cost work, but one solved challenge could be reused from another address within its 15 minutes.
+
+Making Apache trust nginx's `X-Forwarded-For` header (Apache's `mod_remoteip`) would fix both. The image leaves it out on purpose, to keep its Apache configuration simple.
+
+The game server sees every player's own address: players connect to it directly, not through nginx.
+
 ## What the container sets up
 
 On every start, `web/entrypoint.sh` does the following:
