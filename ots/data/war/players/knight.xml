@@ -24,7 +24,7 @@
 <slot slotid="7"><item id="2470"/></slot>
 <slot slotid="8"><item id="2195"/></slot>
 <slot slotid="9"><item id="2164" count="20"/></slot>
-<slot slotid="3"><item id="1988"><inside><item id="2273" count="100"/><item id="2273" count="100"/><item id="2273" count="100"/><item id="2268" count="100"/><item id="2304" count="100"/><item id="2006" count="10"/><item id="2006" count="10"/><item id="2006" count="10"/><item id="2006" count="10"/><item id="2006" count="7"/><item id="2006" count="7"/><item id="2006" count="7"/><item id="2120"/><item id="2554"/></inside></item></slot>
+<slot slotid="3"><item id="1988"><inside><item id="2273" count="100"/><item id="2273" count="100"/><item id="2273" count="100"/><item id="2313" count="100"/><item id="2304" count="100"/><item id="2006" count="10"/><item id="2006" count="10"/><item id="2006" count="10"/><item id="2006" count="10"/><item id="2006" count="7"/><item id="2006" count="7"/><item id="2006" count="7"/><item id="2120"/><item id="2554"/></inside></item></slot>
 </inventory>
 <depots/>
 <storage/>
