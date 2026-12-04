@@ -45,6 +45,7 @@
 #ifdef __USE_MYSQL__
 #include "database.h"
 #include "ioplayersql.h"
+#include "sqlupgrade.h"
 #endif
 
 #include "status.h"
@@ -285,7 +286,7 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 						msg.AddU16(atoi(g_config.getGlobalString("port").c_str()));
 					}
 
-					msg.AddU16(account.premDays);
+					msg.AddU16(g_config.FREE_PREMMY ? 0xFFFF : account.premiumDays());
 				}
 				else
 				{
@@ -634,6 +635,11 @@ int main(int argc, char *argv[])
 		if (!Database::instance().connect())
 		{
 			ErrorMessage("Could not connect to the database!");
+			return -1;
+		}
+		if (!upgradeDatabase())
+		{
+			ErrorMessage("Could not upgrade the database!");
 			return -1;
 		}
 		// nobody is online yet (the website shows this flag)

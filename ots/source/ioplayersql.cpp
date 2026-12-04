@@ -22,6 +22,7 @@
 #include "itemrows.h"
 #include "iohousesql.h"
 #include "ioguildsql.h"
+#include "sqlupgrade.h"
 
 #include <algorithm>
 #include <ctime>
@@ -96,7 +97,7 @@ bool IOPlayerSQL::loadPlayer(Player* player, std::string name)
 	player->vocation = (playervoc_t)result->getInt("vocation");
 	player->access = (int)result->getInt("access");
 #ifdef YUR_PREMIUM_PROMOTION
-	player->premiumTicks = (int)result->getInt("premticks");
+	player->premiumEnds = account.premiumEnds;
 	player->promoted = result->getInt("promotion") != 0;
 #endif //YUR_PREMIUM_PROMOTION
 #ifdef TLM_SKULLS_PARTY
@@ -262,7 +263,6 @@ bool IOPlayerSQL::savePlayer(Player* player)
 	       << ", lastip = " << ntohl((uint32_t)player->lastip)
 	       << ", online = " << (online ? 1 : 0)
 #ifdef YUR_PREMIUM_PROMOTION
-	       << ", premticks = " << player->premiumTicks
 	       << ", promotion = " << (player->promoted ? 1 : 0)
 #endif //YUR_PREMIUM_PROMOTION
 #ifdef TLM_SKULLS_PARTY
@@ -400,7 +400,7 @@ bool IOPlayerSQL::importXml()
 {
 	namespace fs = std::filesystem;
 
-	if (!Database::instance().connect())
+	if (!Database::instance().connect() || !upgradeDatabase())
 		return false;
 	if (!setPasswordType(g_config.getGlobalString("passwordtype"), g_config.getGlobalString("md5passwords"), true))
 	{

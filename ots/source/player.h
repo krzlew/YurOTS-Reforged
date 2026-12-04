@@ -403,8 +403,7 @@ public:
 #endif //YUR_MULTIPLIERS
 
 #ifdef YUR_PREMIUM_PROMOTION
-	bool isPremium() const { return g_config.FREE_PREMMY || premiumTicks > 0; }
-	void checkPremium(int);
+	bool isPremium() const { return g_config.FREE_PREMMY || premiumEnds > time(NULL); }
 	bool isPromoted() const { return promoted && isPremium(); }
 	void promote() { promoted = true; }
 #endif //YUR_PREMIUM_PROMOTION
@@ -540,7 +539,7 @@ protected:
 
 #ifdef YUR_PREMIUM_PROMOTION
 	bool promoted;
-	int premiumTicks;
+	time_t premiumEnds;	// of the account, see Account::premiumEnds
 #endif //YUR_PREMIUM_PROMOTION
 
 #ifdef JD_DEATH_LIST

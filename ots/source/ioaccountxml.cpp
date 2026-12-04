@@ -71,9 +71,13 @@ Account IOAccountXML::loadAccount(unsigned long accno){
 		acc.accType  = atoi(nodeValue);
 		xmlFreeOTSERV(nodeValue);
 
-		nodeValue = (char*)xmlGetProp(root, (xmlChar*)"premDays");
-		acc.premDays  = atoi(nodeValue);
-		xmlFreeOTSERV(nodeValue);
+		// premDays (before 0.11.0) was only what the character list showed
+		nodeValue = (char*)xmlGetProp(root, (xmlChar*)"premiumEnds");
+		if (nodeValue)
+		{
+			acc.premiumEnds = (time_t)strtoll(nodeValue, NULL, 10);
+			xmlFreeOTSERV(nodeValue);
+		}
 
 		// now load in characters.
 		while (p)
@@ -181,6 +185,19 @@ bool IOAccountXML::getPassword(unsigned long accno, const std::string &name, std
 	return false;
 }
 
+bool IOAccountXML::setPremiumEnds(unsigned long accno, time_t ends)
+{
+#ifdef YUR_BUILTIN_AAC
+	Account account = loadAccount(accno);
+	if (account.accnumber != accno)
+		return false;
+	account.premiumEnds = ends;
+	return saveAccount(account);
+#else
+	return false;
+#endif //YUR_BUILTIN_AAC
+}
+
 bool IOAccountXML::accountExists(unsigned long accno)
 {
 	std::ostringstream filename;
@@ -200,7 +217,7 @@ bool IOAccountXML::saveAccount(const Account& account)
 
 	xmlSetProp(root, (const xmlChar*)"pass", (const xmlChar*)account.password.c_str());
 	xmlSetProp(root, (const xmlChar*)"type", (const xmlChar*)str(account.accType).c_str());
-	xmlSetProp(root, (const xmlChar*)"premDays", (const xmlChar*)str(account.premDays).c_str());
+	xmlSetProp(root, (const xmlChar*)"premiumEnds", (const xmlChar*)std::to_string((long long)account.premiumEnds).c_str());
 
 	charsNode = xmlNewNode(NULL, (const xmlChar*)"characters");
 	xmlAddChild(root, charsNode);

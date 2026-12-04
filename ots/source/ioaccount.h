@@ -39,6 +39,9 @@ class IOAccount {
 	virtual bool saveAccount(const Account& account);
 #endif //YUR_BUILTIN_AAC
 	
+	// sets when the account's premium ends (all its characters)
+	virtual bool setPremiumEnds(unsigned long accno, time_t ends);
+
 	virtual bool getPassword(unsigned long accno, const std::string &name, std::string &password, std::string &salt);
 	virtual bool accountExists(unsigned long accno);
 

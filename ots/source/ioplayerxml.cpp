@@ -50,6 +50,7 @@ bool IOPlayerXML::loadPlayer(Player* player, std::string name){
 	if (doc)
 	{
 		bool isLoaded = true;
+		long long oldPremiumTicks = 0;
 		xmlNodePtr root, tmp, p, slot;
 		char* nodeValue = NULL;
 		root=xmlDocGetRootElement(doc);
@@ -145,13 +146,14 @@ bool IOPlayerXML::loadPlayer(Player* player, std::string name){
 			isLoaded = false;
 
 #ifdef YUR_PREMIUM_PROMOTION
+		// premium belongs to the account since 0.11.0; premticks is what was left
+		// of this character's old premium time (counted down while online)
+		player->premiumEnds = a.premiumEnds;
 		nodeValue = (char*)xmlGetProp(root, (const xmlChar *) "premticks");
 		if(nodeValue) {
-			player->premiumTicks = atoi(nodeValue);
+			oldPremiumTicks = atoll(nodeValue);
 			xmlFreeOTSERV(nodeValue);
 		}
-		else
-			isLoaded = false;
 
 		nodeValue = (char*)xmlGetProp(root, (const xmlChar *) "promoted");
 		if(nodeValue) {
@@ -645,6 +647,14 @@ bool IOPlayerXML::loadPlayer(Player* player, std::string name){
 		xmlFreeDoc(doc);
 		xmlMutexUnlock(xmlmutex);
 
+#ifdef YUR_PREMIUM_PROMOTION
+		// move the old premium time to the account (the account's mutex is free now)
+		time_t oldPremiumEnds = time(NULL) + (time_t)(oldPremiumTicks / 1000);
+		if (oldPremiumTicks > 0 && oldPremiumEnds > player->premiumEnds &&
+		    IOAccount::instance()->setPremiumEnds(player->accountNumber, oldPremiumEnds))
+			player->premiumEnds = oldPremiumEnds;
+#endif //YUR_PREMIUM_PROMOTION
+
 #ifdef ELEM_VIP_LIST
 		if (!LoadVIP(player))
 			return false;
@@ -765,7 +775,6 @@ bool IOPlayerXML::savePlayer(Player* player){
 	sb << (long)player->lastlogin;	        xmlSetProp(root, (const xmlChar*) "lastlogin", (const xmlChar*)sb.str().c_str());  sb.str("");
 
 #ifdef YUR_PREMIUM_PROMOTION
-	sb << player->premiumTicks;  xmlSetProp(root, (const xmlChar*) "premticks", (const xmlChar*)sb.str().c_str()); sb.str("");
 	sb << player->promoted;  xmlSetProp(root, (const xmlChar*) "promoted", (const xmlChar*)sb.str().c_str()); sb.str("");
 #endif //YUR_PREMIUM_PROMOTION
 #ifdef TLM_SKULLS_PARTY

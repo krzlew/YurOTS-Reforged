@@ -44,6 +44,7 @@ class IOAccountXML : protected IOAccount {
 
 	virtual bool getPassword(unsigned long accno, const std::string &name, std::string &password, std::string &salt);
 	virtual bool accountExists(unsigned long accno);
+	virtual bool setPremiumEnds(unsigned long accno, time_t ends);
 	IOAccountXML();
 	virtual ~IOAccountXML(){};
 };
