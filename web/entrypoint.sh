@@ -28,22 +28,18 @@ freePremium = "no"
 houseRentPeriod = "never"
 LUA
 
-# War mode (OTS_GAMEMODE=war): the site only informs. Nobody makes accounts or
-# characters, and the account pages would offer the public account 1, so send
-# those addresses to the front page (old ?subtopic= links get a 403: a redirect
-# would keep the query and loop).
+# War mode (OTS_GAMEMODE=war): the site only informs. Account 1 (password 1) is
+# public, so the website must never log it in (anyone could change its password),
+# and nobody makes accounts or characters. A PHP file that runs before every page
+# enforces this; checking addresses in Apache is easy to get around with another
+# spelling (case, %-encoding).
 if [ "${OTS_GAMEMODE:-normal}" = war ]; then
-	cat > /etc/apache2/conf-enabled/yurots-war.conf <<'APACHE'
-<LocationMatch "^/(index\.php/)?(account|characters/create|houses|guilds|highscores|last-kills|forum)(/|$)">
-	Redirect 302 /
-</LocationMatch>
-<If "%{QUERY_STRING} =~ /(^|&)(subtopic|p)=(createaccount|accountmanagement|lostaccount|account|houses|guilds|highscores|killstatistics|last-kills|forum)/">
-	Require all denied
-</If>
-APACHE
+	cp /usr/local/share/yurots/war-guard.php /var/www/war-guard.php
+	echo "auto_prepend_file = /var/www/war-guard.php" > /usr/local/etc/php/conf.d/yurots-war.ini
 else
-	rm -f /etc/apache2/conf-enabled/yurots-war.conf
+	rm -f /usr/local/etc/php/conf.d/yurots-war.ini /var/www/war-guard.php
 fi
+rm -f /etc/apache2/conf-enabled/yurots-war.conf	# the 0.11 test builds used Apache rules
 
 # install.lock lives in the volume; the installer writes it through this link
 ln -sf /config/install.lock /var/www/html/install/install.lock

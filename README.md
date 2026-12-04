@@ -95,7 +95,7 @@ Connect with a Tibia 7.6 client through an IP changer pointed at `OTS_IP`, or wi
   - Several people can play the same character at once (`allowclones`), and spells need no learning.
   - Nothing is saved: after dying or logging out, a character comes back as it was. Kills are not recorded.
   - Everyone starts in the same temple, and houses are closed.
-  - The website only informs. It shows news (including how to log in), downloads, server info and the online list. It has no account or character pages, and no houses, guilds, highscores, kills or forum.
+  - The website only informs. It shows news (including how to log in), downloads, server info and the online list. It has no account or character pages, and no houses, guilds, highscores, kills or forum. A PHP guard (`web/war-guard.php`, installed by the web container in war mode) sends those addresses to the front page and refuses any website login as account 1, so nobody can change the public account's password.
 
   A war server needs its own database. Set `OTS_GAMEMODE=war` in `.env` before the first `docker compose run --rm ots --import-xml`, which then imports `ots/data/war/`. To change the war characters, edit their files in `ots/data/war/players/`, rebuild the image and run `--import-xml` again.
 

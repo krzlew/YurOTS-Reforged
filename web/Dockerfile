@@ -39,6 +39,8 @@ RUN mkdir -p /srv/yurots/data/items \
 
 ENV MYAAC_CONFIG_DIR=/config \
     MYAAC_INSTALL_SERVER_PATH=/srv/yurots
+# installed by the entrypoint in war mode only
+COPY web/war-guard.php /usr/local/share/yurots/war-guard.php
 COPY --chmod=755 web/entrypoint.sh /usr/local/bin/yurots-web-entrypoint
 VOLUME ["/config"]
 ENTRYPOINT ["yurots-web-entrypoint"]
