@@ -12,9 +12,75 @@
 #include "sqlupgrade.h"
 #include "database.h"
 
+#include <fstream>
 #include <iostream>
+#include <sstream>
+#include <vector>
 
 namespace {
+
+bool hasTable(Database& db, const std::string& table)
+{
+	DBResultPtr result = db.storeQuery("SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()"
+	                                   " AND TABLE_NAME = " + db.escape(table));
+	return result && result->next();
+}
+
+// The statements of an SQL file: "--" comments dropped, split at ";" (both
+// outside quoted strings). Enough for sql/schema.sql.
+std::vector<std::string> sqlStatements(const std::string& text)
+{
+	std::vector<std::string> out;
+	std::string current;
+	bool quoted = false;
+	for (size_t i = 0; i < text.size(); ++i)
+	{
+		char c = text[i];
+		if (!quoted && c == '-' && i + 1 < text.size() && text[i + 1] == '-')
+		{
+			while (i < text.size() && text[i] != '\n')
+				++i;
+			current += '\n';
+			continue;
+		}
+		if (c == '\'')
+			quoted = !quoted;	// '' inside a string toggles twice
+		if (!quoted && c == ';')
+		{
+			if (current.find_first_not_of(" \t\r\n") != std::string::npos)
+				out.push_back(current);
+			current.clear();
+			continue;
+		}
+		current += c;
+	}
+	if (current.find_first_not_of(" \t\r\n") != std::string::npos)
+		out.push_back(current);
+	return out;
+}
+
+// An empty database (no accounts table) gets sql/schema.sql, which the server
+// image carries, so a database needs no setup of its own.
+bool createSchema(Database& db)
+{
+	if (hasTable(db, "accounts"))
+		return true;
+	std::ifstream file("sql/schema.sql");
+	if (!file)
+	{
+		std::cout << "\nThe database is empty and sql/schema.sql was not found (run the server from ots/)" << std::endl;
+		return false;
+	}
+	std::stringstream text;
+	text << file.rdbuf();
+	std::cout << "\nCreating the tables from sql/schema.sql...";
+	for (const std::string& statement : sqlStatements(text.str()))
+	{
+		if (!db.execute(statement))
+			return false;
+	}
+	return true;
+}
 
 bool hasColumn(Database& db, const std::string& table, const std::string& column)
 {
@@ -57,7 +123,7 @@ bool upgradeDatabase()
 {
 	Database& db = Database::instance();
 	std::lock_guard<std::recursive_mutex> guard(db.getLock());
-	return accountPremium(db);
+	return createSchema(db) && accountPremium(db);
 }
 
 #endif // __USE_MYSQL__

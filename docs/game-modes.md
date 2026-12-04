@@ -28,8 +28,8 @@ A war server needs its own database:
 
 ```sh
 # in .env: OTS_GAMEMODE=war
-docker compose up -d --build
-docker compose run --rm ots --import-xml    # imports ots/data/war/ instead of ots/data/
+docker compose up -d
+docker compose run --rm ots --import-xml    # imports data/war/ instead of data/
 ```
 
 Account 1 keeps the password `1` in war mode. In a database that also holds the normal-mode templates on account 1, those stay out of reach: hidden characters cannot log in and are not listed.
@@ -37,7 +37,7 @@ Account 1 keeps the password `1` in war mode. In a database that also holds the 
 ### The war characters
 
 The characters are XML player files in `ots/data/war/players/`. The public account is `ots/data/war/accounts/1.xml`. They are part of the image, so after changing them:
-1. rebuild the image (`docker compose up -d --build`);
+1. rebuild the image from a checkout (`docker compose up -d --build` with `compose.dev.yml`);
 2. run `--import-xml` again.
 
 #### Equipment generator

@@ -1,7 +1,9 @@
-# YurOTS Reforged: game server + MariaDB
-#   cp .env.example .env   (set OTS_IP and the passwords)
-#   docker compose up -d --build
-#   docker compose run --rm ots --import-xml   (once: copy data/ accounts, players and houses into the database)
+# YurOTS Reforged: database, game server and website, from the released images.
+# This file and .env are all a server needs (no repository checkout):
+#   cp .env.example .env   (set OTS_IP and the passwords; OTS_VERSION pins a release)
+#   docker compose up -d
+#   docker compose run --rm ots --import-xml   (once: fill the database)
+# To build the images from a checkout instead, add compose.dev.yml (see there).
 
 name: yurots
 
@@ -15,8 +17,8 @@ services:
       MARIADB_PASSWORD: ${OTS_SQL_PASS:?set OTS_SQL_PASS in .env}
       MARIADB_ROOT_PASSWORD: ${OTS_SQL_ROOT_PASS:?set OTS_SQL_ROOT_PASS in .env}
     volumes:
+      # the server creates the tables on its first start (ots/sql/schema.sql is in its image)
       - db-data:/var/lib/mysql
-      - ./ots/sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
@@ -24,8 +26,7 @@ services:
       retries: 30
 
   ots:
-    build: ./ots
-    image: ${OTS_IMAGE:-yurots:latest}
+    image: ghcr.io/krzlew/yurots:${OTS_VERSION:-latest}
     restart: unless-stopped
     depends_on:
       db:
@@ -59,10 +60,7 @@ services:
   # The website (MyAAC): accounts, characters, highscores, online list.
   # Open http://localhost:${OTS_WEB_PORT:-8080}/install once to set it up (see README).
   web:
-    build:
-      context: .
-      dockerfile: web/Dockerfile
-    image: ${OTS_WEB_IMAGE:-yurots-web:latest}
+    image: ghcr.io/krzlew/yurots-web:${OTS_VERSION:-latest}
     restart: unless-stopped
     depends_on:
       db:

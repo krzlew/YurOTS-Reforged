@@ -1,7 +1,7 @@
 -- YurOTS Reforged: accounts and players for sourcedata = "SQL" (MySQL 8 / MariaDB 10.5+)
 --
 -- Table and column names follow the OTHire / TFS layout that MyAAC (the website,
--- see compose.yaml) reads and writes. Columns marked "web" are used only by the
+-- see compose.yml) reads and writes. Columns marked "web" are used only by the
 -- website; the server never writes them. Columns marked "server" are YurOTS-only.
 --
 -- Text columns are latin1: names, texts and descriptions come from the Tibia 7.6

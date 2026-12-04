@@ -1,0 +1,16 @@
+# Build the images from this checkout instead of pulling the released ones.
+# Use it on top of compose.yml, e.g. in .env:
+#   COMPOSE_FILE=compose.yml:compose.dev.yml
+# then: docker compose up -d --build
+# OTS_IMAGE / OTS_WEB_IMAGE name the built images (CI uses yurots:ci).
+
+services:
+  ots:
+    build: ./ots
+    image: ${OTS_IMAGE:-yurots:dev}
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    image: ${OTS_WEB_IMAGE:-yurots-web:dev}

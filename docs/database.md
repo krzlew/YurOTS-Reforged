@@ -70,6 +70,10 @@ On its first start, 0.11.0 makes these changes:
 
 The website waits for these tables before it clears MyAAC's cache.
 
+Compose changes to know:
+- **`compose.yaml` is now `compose.yml`, and it runs the released images** (`OTS_VERSION`, default `latest`). To keep building from your checkout, add `COMPOSE_FILE=compose.yml:compose.dev.yml` to `.env`. The project name and the volumes stay the same.
+- **The database needs no schema mount any more:** the server creates the tables in an empty database itself.
+
 Behaviour changes to know:
 - **Guilds:** they are now managed on the website.
 - **Premium:** it counts down in real time, and `/premmy` takes days instead of hours.

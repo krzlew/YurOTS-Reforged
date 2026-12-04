@@ -1,6 +1,6 @@
 # Configuration
 
-The server reads `ots/config.lua`, a Lua file. The settings that differ between installations can be set from the environment, and compose passes them from `.env`. Changes to `config.lua` need a rebuild of the image (`docker compose up -d --build`), because the file is part of it.
+The server reads `ots/config.lua`, a Lua file. The settings that differ between installations can be set from the environment, and compose passes them from `.env`. Changes to `config.lua` need a rebuild of the image from a checkout (with `compose.dev.yml`, `docker compose up -d --build`), because the file is part of it.
 
 ## Environment variables
 
@@ -30,7 +30,9 @@ The server reads `ots/config.lua`, a Lua file. The settings that differ between 
 | `MYAAC_INSTALL_IPS` | web | empty | IPs allowed to run the website installer (space separated, `*` for any). Empty after the install |
 | `OTS_WEB_POW_BITS` | web | `20` | Proof of work for a new website account, see [Website](website.md#sign-up-protection) |
 | `OTS_STATUS_HOST`, `OTS_STATUS_PORT` | web | `ots`, `7171` | Where the website asks the game server for its status |
-| `OTS_IMAGE`, `OTS_WEB_IMAGE` | compose | `yurots:latest`, `yurots-web:latest` | Images to run, e.g. the [prebuilt ones](install.md#prebuilt-images) |
+| `OTS_VERSION` | compose | `latest` | The release to run: the tag of `ghcr.io/krzlew/yurots` and `yurots-web`, e.g. `0.11.0` |
+| `COMPOSE_FILE` | compose | `compose.yml` | `compose.yml:compose.dev.yml` builds the images from a checkout instead of pulling them, see [Installation](install.md#first-run) |
+| `OTS_IMAGE`, `OTS_WEB_IMAGE` | compose.dev.yml | `yurots:dev`, `yurots-web:dev` | Names of the images built from a checkout |
 
 ## config.lua
 

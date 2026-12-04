@@ -12,8 +12,8 @@
 
 #ifdef __USE_MYSQL__
 
-// sql/schema.sql only runs on an empty database. Each change to it since
-// 0.10.0 that an existing database needs is made here, once, at startup.
+// An empty database gets sql/schema.sql. Each change to the schema since 0.10.0
+// that an existing database needs is made here, once, at startup.
 bool upgradeDatabase();
 
 #endif // __USE_MYSQL__

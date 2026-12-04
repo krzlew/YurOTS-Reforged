@@ -4,7 +4,7 @@
 #   ots-state.tar.gz     the ots-state volume (report.log, queue, XML-mode saves)
 #   web-config.tar.gz    the web-config volume (installer lock, sign-up key)
 #
-# usage: tools/backup.sh [backup dir]     (run in the repository, next to compose.yaml and .env)
+# usage: tools/backup.sh [backup dir]     (run next to compose.yml and .env)
 #   KEEP=14     how many dated backups to keep in backups/ (older ones are deleted; 0 keeps all)
 #   COMPOSE     the compose command, e.g. "docker compose -p yurots-war" (default: docker compose)
 #

@@ -26,6 +26,8 @@ COPY --from=build /src/build/yurots /usr/local/bin/yurots
 COPY docker-entrypoint.sh /usr/local/bin/
 COPY config.lua ./
 COPY data ./data
+# an empty database gets this schema on the first start
+COPY sql ./sql
 # state the server writes moves to seed/ (first-start copy) and is linked from state/
 RUN mkdir -p seed state \
     && for path in players accounts vip houses houseitems.xml guilds.xml queue.xml; do \

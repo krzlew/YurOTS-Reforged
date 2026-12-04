@@ -3,7 +3,7 @@
 # replaces the game database and the ots-state and web-config volumes with the
 # backup's, then starts them again. The db service must be running.
 #
-# usage: tools/restore.sh backups/<date> [--yes]   (run in the repository, next to compose.yaml and .env)
+# usage: tools/restore.sh backups/<date> [--yes]   (run next to compose.yml and .env)
 #   COMPOSE     the compose command, e.g. "docker compose -p yurots-war" (default: docker compose)
 set -euo pipefail
 compose=${COMPOSE:-docker compose}
