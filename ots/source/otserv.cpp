@@ -300,9 +300,9 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 		// gameworld connection tibia 7.6
 		else if (protId == 0x020A)
 		{
-			unsigned char  clientos = msg.GetByte();
+			msg.GetByte();	// client OS
 			unsigned short version  = msg.GetU16();
-			unsigned char  unknown = msg.GetByte();
+			msg.GetByte();	// unknown
 			unsigned long accnumber = msg.GetU32();
 			std::string name     = msg.GetString();
 			std::string password = msg.GetString();
@@ -453,9 +453,8 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 			if (msg.GetRaw() == "info"){
 				Status* status = Status::instance();
 
-				uint64_t running = (OTSYS_TIME() - status->start)/1000;
 				#ifdef __DEBUG__
-				std::cout << ":: Uptime: " << running << std::endl;
+				std::cout << ":: Uptime: " << (OTSYS_TIME() - status->start)/1000 << std::endl;
 				#endif
 				std::string str = status->getStatusString();
 				send(s, str.c_str(), (int)str.size(), 0);

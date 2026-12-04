@@ -335,7 +335,7 @@ void Spawn::idle(int t)
 	for(SpawnMap::iterator sit = spawnmap.begin(); sit != spawnmap.end(); ++sit) {
 
 		if(spawnedmap.count(sit->first) == 0) {
-			if((OTSYS_TIME() - sit->second.lastspawn) >= sit->second.spawntime) {
+			if((int64_t)(OTSYS_TIME() - sit->second.lastspawn) >= sit->second.spawntime) {
 
 				SpectatorVec list;
 				SpectatorVec::iterator it;

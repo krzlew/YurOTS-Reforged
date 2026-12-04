@@ -35,7 +35,7 @@
 bool readXMLInteger(xmlNodePtr p, const char *tag, int &value);
 
 Actions::Actions(Game* igame)
-:game(igame)
+:game(igame), loaded(false)
 {
 	//                   
 }

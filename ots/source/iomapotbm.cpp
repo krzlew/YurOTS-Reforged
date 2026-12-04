@@ -396,7 +396,7 @@ Item* IOMapOTBM::unserializaItemNode(FileLoader* f, NODE node)
 		}
 		
 		Container* container;
-		if(container = dynamic_cast<Container*>(item)){
+		if((container = dynamic_cast<Container*>(item))){
 			uint32_t type;
 			NODE item_node = f->getChildNode(node, type);
 			while(item_node){

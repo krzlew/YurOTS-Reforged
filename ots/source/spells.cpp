@@ -33,7 +33,7 @@
 
 #include "spells.h"
 
-Spells::Spells(Game* igame): game(igame){
+Spells::Spells(Game* igame): game(igame), loaded(false), maxVoc(0){
                    
                    }
 
@@ -564,6 +564,7 @@ int SpellScript::luaActionDoAreaSpell(lua_State *L)
 			case WEST: magicArea.direction = 2; break;
 			case EAST: magicArea.direction = 3; break;
 			case SOUTH: magicArea.direction = 4; break;
+			default: break;
 		};
 	}
   else {
@@ -571,10 +572,10 @@ int SpellScript::luaActionDoAreaSpell(lua_State *L)
 	}
     RuneSpell* runeSpell = dynamic_cast<RuneSpell*>(spell);
     bool isSuccess;
-    if(runeSpell)
-    isSuccess = spell->game->creatureThrowRune(creature, centerpos, magicArea);
-    else
-	isSuccess = spell->game->creatureCastSpell(creature, centerpos, magicArea);
+	if(runeSpell)
+		isSuccess = spell->game->creatureThrowRune(creature, centerpos, magicArea);
+	else
+		isSuccess = spell->game->creatureCastSpell(creature, centerpos, magicArea);
 	lua_pushboolean(L, isSuccess);
 	return 1;
 }
@@ -618,6 +619,7 @@ int SpellScript::luaActionDoAreaExSpell(lua_State *L)
 			case WEST: magicAreaEx.direction = 2; break;
 			case EAST: magicAreaEx.direction = 3; break;
 			case SOUTH: magicAreaEx.direction = 4; break;
+			default: break;
 		};
 	}
   else {
@@ -626,10 +628,10 @@ int SpellScript::luaActionDoAreaExSpell(lua_State *L)
 	
     RuneSpell* runeSpell = dynamic_cast<RuneSpell*>(spell);
     bool isSuccess;
-    if(runeSpell)
-    isSuccess = spell->game->creatureThrowRune(creature, centerpos, magicAreaEx);
-    else
-	isSuccess = spell->game->creatureCastSpell(creature, centerpos, magicAreaEx);
+	if(runeSpell)
+		isSuccess = spell->game->creatureThrowRune(creature, centerpos, magicAreaEx);
+	else
+		isSuccess = spell->game->creatureCastSpell(creature, centerpos, magicAreaEx);
 	
 	lua_pushboolean(L, isSuccess);
 	return 1;
@@ -669,6 +671,7 @@ int SpellScript::luaActionDoAreaGroundSpell(lua_State *L)
 			case WEST: magicGroundEx.direction = 2; break;
 			case EAST: magicGroundEx.direction = 3; break;
 			case SOUTH: magicGroundEx.direction = 4; break;
+			default: break;
 		};
 	}
   else {
@@ -911,7 +914,7 @@ int SpellScript::luaActionMakeRune(lua_State *L){
 			}
 		}*/
 
-		bool isSuccess = spell->game->creatureThrowRune(player, player->pos, magicTarget);
+		spell->game->creatureThrowRune(player, player->pos, magicTarget);
 
 		lua_pushinteger(L, 1);
 		return 1;

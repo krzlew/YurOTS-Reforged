@@ -55,8 +55,8 @@ public:
 	bool openFile(const char* filename, bool write, bool caching = false);
 	const unsigned char* getProps(const NODE, uint32_t &size);
 	bool getProps(const NODE, PropStream& props);
-	const NODE getChildNode(const NODE parent, uint32_t &type);
-	const NODE getNextNode(const NODE prev, uint32_t &type);
+	NODE getChildNode(const NODE parent, uint32_t &type);
+	NODE getNextNode(const NODE prev, uint32_t &type);
 
 	void startNode(unsigned char type);
 	void endNode();
@@ -133,7 +133,7 @@ public:
 
 	template <typename T>
 	inline bool GET_STRUCT(T* &ret){
-		if(size() < sizeof(T)){
+		if(size() < (int32_t)sizeof(T)){
 			ret = NULL;
 			return false;
 		}
@@ -144,7 +144,7 @@ public:
 	
 	template <typename T>
 	inline bool GET_VALUE(T &ret){
-		if(size() < sizeof(T)){
+		if(size() < (int32_t)sizeof(T)){
 			return false;
 		}
 		memcpy(&ret, p, sizeof(T));

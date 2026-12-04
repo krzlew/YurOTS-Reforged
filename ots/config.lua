@@ -6,7 +6,7 @@ datadir = "data/"
 -- sets what map to load
 map = "data/world/test.otbm"
 
--- OTBM for binary, SQL for SQL map, XML for OTX maps
+-- OTBM for binary maps, XML for OTX maps
 mapkind = "OTBM"
 
 -- SQL for acc/player info from SQL, XML for acc/player info from XML
@@ -102,13 +102,6 @@ sql_user = os.getenv("OTS_SQL_USER") or "root"
 sql_pass = os.getenv("OTS_SQL_PASS") or ""
 sql_db   = os.getenv("OTS_SQL_DB") or "otserv"
 
-
---- SQL MAP part
-sqlmap = "test_map"
-map_host = "localhost"
-map_user = "root"
-map_pass = ""
-map_db   = ""
 
 ------------------------- YurOTS basic configuration ---------------------------
 

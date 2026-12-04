@@ -873,7 +873,7 @@ bool Player::removeItem(Item* item, bool test /*=false*/)
 			}
 			return true;
 		}
-		else if(tmpcontainer = dynamic_cast<Container*>(items[i])){
+		else if((tmpcontainer = dynamic_cast<Container*>(items[i]))){
 			if(internalRemoveItemContainer(tmpcontainer,item, test) == true){
 				return true;
 			}
@@ -902,7 +902,7 @@ bool Player::internalRemoveItemContainer(Container *parent, Item* item, bool tes
 				return false;
 			}
 		}
-		else if(temp_container = dynamic_cast<Container*>(*cit)){
+		else if((temp_container = dynamic_cast<Container*>(*cit))){
 			if(internalRemoveItemContainer(temp_container, item, test))
 				return true;
 		}
@@ -1126,7 +1126,7 @@ void Player::addSkillTryInternal(int skilltry,int skill){
 	 //update percent
 	 int new_percent = (unsigned int)(100*(skills[skill][SKILL_TRIES])/(1.*getReqSkillTries(skill, (skills[skill][SKILL_LEVEL]+1), vocation)));
 
-	 	if(skills[skill][SKILL_PERCENT] != new_percent){
+	 	if(skills[skill][SKILL_PERCENT] != (unsigned int)new_percent){
 			skills[skill][SKILL_PERCENT] = new_percent;
 			client->sendSkills();
 	 	}
@@ -1320,7 +1320,7 @@ fight_t Player::getFightType()
 
 void Player::removeDistItem(){
 	Item *DistItem = GetDistWeapon();
-	unsigned char sl_id;
+	unsigned char sl_id = 0;
 	if(DistItem){
 		if(DistItem->isStackable() == false)
 			return;
@@ -1339,6 +1339,8 @@ void Player::removeDistItem(){
 		else if(DistItem == items[SLOT_AMMO]){
 			sl_id = SLOT_AMMO;
 		}
+		else
+			return;	// not worn: nothing to remove from the inventory
 
 		if(n > 1){
 			DistItem->setItemCountOrSubtype(n-1);

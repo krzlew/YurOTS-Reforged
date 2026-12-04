@@ -1289,13 +1289,6 @@ bool Monster::monsterMoveItem(Item* item, int radius)
 	Position centerPos = item->pos;
 	Position tryPos;
 
-	int itemCount;
-	if(item->isStackable()){
-		itemCount = item->getItemCountOrSubtype();
-	}
-	else{
-		itemCount = 1;
-	}
 	//try random position in radius
 	tryPos.z = item->pos.z;
 	for(int i = 0; i < 4*radius; i++){

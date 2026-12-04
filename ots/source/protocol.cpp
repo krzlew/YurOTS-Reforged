@@ -36,6 +36,7 @@ Protocol::Protocol()
 {
 	player = NULL;
 	game = NULL;
+	s = 0;
 	pendingLogout = false;
 }
 

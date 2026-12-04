@@ -47,6 +47,7 @@ OTSYS_THREAD_LOCKVAR maploadlock;
 
 ExceptionHandler::ExceptionHandler(){
 	installed = false;
+	chain = SEHChain();
 }
 
 ExceptionHandler::~ExceptionHandler(){
@@ -102,8 +103,8 @@ bool ExceptionHandler::LoadMap(){
     std::string lib = ".a(";
     while (getline(input,line,'\n')) {
 		std::string::size_type pos = line.find(lib,0);
-        if(pos != std::string::npos)
-        	break;	//not load libs
+		if(pos != std::string::npos)
+			break;	//not load libs
 		pos = line.find(tofind,0);
         if(pos != std::string::npos){
 			//read hex offset

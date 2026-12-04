@@ -64,9 +64,6 @@ bool NetworkMessage::ReadFromSocket(SOCKET socket)
 	// for now we expect 2 bytes at once, it should not be splitted
 	int datasize = m_MsgBuf[0] | m_MsgBuf[1] << 8;
 	if((m_MsgSize != 2) || (datasize > NETWORKMESSAGE_MAXSIZE-2)){
-		int errnum;
-		errnum = errno;
-
 		Reset();
 		return false;
 	}
@@ -101,7 +98,6 @@ bool NetworkMessage::WriteToSocket(SOCKET socket)
 	int flags;
 
 	flags = MSG_DONTWAIT;
-	int retry = 0;
   	do{
     	int b = send(socket, (char*)m_MsgBuf+sendBytes, std::min(m_MsgSize-sendBytes+2, 1000), flags);
 		if(b <= 0){

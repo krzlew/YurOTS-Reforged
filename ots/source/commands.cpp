@@ -119,11 +119,11 @@ s_defcommands Commands::defined_commands[] = {
 
 
 Commands::Commands(Game* igame):
-game(igame),
-loaded(false)
+loaded(false),
+game(igame)
 {
 	//setup command map
-	for(int i = 0;i< sizeof(defined_commands)/sizeof(defined_commands[0]); i++){
+	for(size_t i = 0;i< sizeof(defined_commands)/sizeof(defined_commands[0]); i++){
 		Command *tmp = new Command;
 		tmp->loaded = false;
 		tmp->accesslevel = 1;
@@ -219,8 +219,9 @@ bool Commands::exeCommand(Creature *creature, const std::string &cmd){
 	std::string str_command;
 	std::string str_param;
 
-	unsigned int loc = (uint32_t)cmd.find( ' ', 0 );
-	if( loc != std::string::npos && loc >= 0){
+	// size_t: a 32-bit copy of npos never equals npos on 64-bit systems
+	size_t loc = cmd.find( ' ', 0 );
+	if( loc != std::string::npos){
 		str_command = std::string(cmd, 0, loc);
 		str_param = std::string(cmd, (loc+1), cmd.size()-loc-1);
 	}
@@ -701,6 +702,7 @@ bool Commands::teleportNTiles(Creature* c, const std::string &cmd, const std::st
 		case WEST:
 			new_pos.x = new_pos.x - ntiles;
 			break;
+			default: break;
 		}
 		game->teleport(c, new_pos);
 	}
@@ -1091,9 +1093,7 @@ bool Commands::gmInvisible(Creature* c, const std::string &cmd, const std::strin
 	else
 	{
 		player->gmInvisible = false;
-		Tile* tilee = game->getTile(player->pos.x,player->pos.y,player->pos.z);
 
-		int osp = tilee->getThingStackPos(player);
 		SpectatorVec list;
 		game->getSpectators(Range(player->pos, true), list);
 
@@ -1248,7 +1248,6 @@ bool Commands::showPremmy(Creature* c, const std::string &cmd, const std::string
 
 bool Commands::promote(Creature* c, const std::string &cmd, const std::string &param)
 {
-	Player* player = dynamic_cast<Player*>(c);
 	Creature* creature = game->getCreatureByName(param);
 	Player* target = dynamic_cast<Player*>(creature);
 

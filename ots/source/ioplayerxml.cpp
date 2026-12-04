@@ -48,7 +48,7 @@ bool IOPlayerXML::loadPlayer(Player* player, std::string name){
 
 	if (doc)
 	{
-		bool isLoaded = true;
+		[[maybe_unused]] bool isLoaded = true;	// only checked without YUR_BUILTIN_AAC
 		long long oldPremiumTicks = 0;
 		xmlNodePtr root, tmp, p, slot;
 		char* nodeValue = NULL;

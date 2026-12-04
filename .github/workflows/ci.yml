@@ -44,6 +44,8 @@ jobs:
           context: ots
           load: true
           tags: yurots:ci
+          # the server builds without warnings: keep it that way
+          build-args: YUROTS_WERROR=ON
           cache-from: type=gha,scope=server
           cache-to: type=gha,mode=max,scope=server
 

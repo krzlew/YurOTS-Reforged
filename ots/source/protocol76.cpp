@@ -384,7 +384,7 @@ void Protocol76::GetTileDescription(const Tile* tile, NetworkMessage &msg
 			Player* player = dynamic_cast<Player*>((*itc));
 			if(player)
 			{
-				if(!player->gmInvisible || player->gmInvisible && player == p || p->access >= player->access)
+				if(!player->gmInvisible || (player->gmInvisible && player == p) || p->access >= player->access)
 				{
 					bool known;
 					unsigned long removedKnown;
@@ -1281,7 +1281,7 @@ void Protocol76::parseThrow(NetworkMessage &msg)
 void Protocol76::parseLookAt(NetworkMessage &msg){
 	Position LookPos = msg.GetPosition();
 	unsigned short ItemNum = msg.GetU16();
-	unsigned char stackpos = msg.GetByte();
+	msg.GetByte();	// stackpos: the server looks at the top thing
 	
 #ifdef __DEBUG__
 	std::cout << "look at: " << LookPos << std::endl;
@@ -1419,6 +1419,7 @@ void Protocol76::parseSay(NetworkMessage &msg)
 	case SPEAK_BROADCAST:
 		game->creatureBroadcastMessage(player, text);
 		break;
+		default: break;
 	}
 }
 
@@ -2875,6 +2876,7 @@ void Protocol76::AddCreatureSpeak(NetworkMessage &msg,const Creature *creature, 
 	case SPEAK_CHANNEL_R2:
 		msg.AddU16(channelId);
 		break;	
+		default: break;
 	}
 	msg.AddString(text);
 }
@@ -3007,8 +3009,8 @@ void Protocol76::sendHouseWindow(std::string members)
 
 void Protocol76::parseHouseWindow(NetworkMessage& msg)
 {
-	unsigned long id     = msg.GetU32();
-	unsigned short size  = msg.GetU16();
+	msg.GetU32();	// id
+	msg.GetU16();	// size
 	msg.GetByte();
 	std::string new_text = msg.GetRaw();
 	player->receiveHouseWindow(new_text);
@@ -3206,7 +3208,7 @@ void Protocol76::parsePassLeadership(NetworkMessage &msg)
 
 	for(AutoList<Player>::listiterator it = Player::listPlayer.list.begin(); it != Player::listPlayer.list.end(); ++it)
 	{
-		if((*it).second->party == oldpartyid)
+		if((*it).second->party == (unsigned long)oldpartyid)
 		{
 			if((*it).second->getID() != target->getID())
 				(*it).second->sendTextMessage(MSG_INFO, bericht.str().c_str());

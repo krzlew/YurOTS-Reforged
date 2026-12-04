@@ -28,6 +28,12 @@
 LuaScript::LuaScript()
 {
   luaState = NULL;
+  // set when config.lua is read; defaults until then
+  ACCESS_HOUSE = 3;
+  MAX_HOUSE_TILE_ITEMS = 10;
+  FREE_PREMMY = false;
+  QUEUE_PREMMY = true;
+  WAR_MODE = false;
 }
 
 
@@ -170,7 +176,7 @@ int LuaScript::OpenFile(const char *filename)
 	EXHAUSTED_HEAL = getGlobalNumber("exhaustedheal",0);
 
 	PZ_LOCKED = getGlobalNumber("pzlocked",0);
-	MAX_DEPOT_ITEMS = getGlobalNumber("maxdepotitem",1000);
+	MAX_DEPOT_ITEMS = getGlobalNumber("maxdepotitems",1000);
 	DATA_DIR = getGlobalString("datadir");
 #endif //YUR_CVS_MODS
 
