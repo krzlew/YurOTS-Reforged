@@ -793,7 +793,6 @@ bool Monsters::loadLootItem(xmlNodePtr node, LootBlock& lootBlock)
 bool Monsters::loadLootContainer(xmlNodePtr node, LootBlock& lBlock)
 {
 	xmlNodePtr tmp,p;
-	char* nodeValue = NULL;
 	
 	if(node == NULL){
 		return false;

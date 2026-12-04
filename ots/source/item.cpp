@@ -154,6 +154,7 @@ Item::Item(const Item &i){
 	id = i.id;
 	count = i.count;
 	chargecount = i.chargecount;
+	fluid = i.fluid;
 	throwRange = i.throwRange;
 	useCount = 0;
 	isDecaying  = 0;
@@ -287,6 +288,7 @@ Item::Item()
 	id = 0;
 	count = 0;
 	chargecount = 0;
+	fluid = 0;
 	throwRange = 6;
 	useCount = 0;
 	isDecaying  = 0;

@@ -30,7 +30,7 @@ class Map;
 /** Map-Loader implementation based on binary formats */
 class IOMapBin : public IOMap {
   public:
-	IOMapBin(){};
+	IOMapBin() : fh(NULL) {};
 	~IOMapBin(){};
 	virtual const char* getSourceDescription(){ return "Binary file (OpenTibia Map, revision 1.1.2)"; };
 	/** Load the map from an binary file

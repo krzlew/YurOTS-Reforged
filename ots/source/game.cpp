@@ -1385,7 +1385,9 @@ bool Game::onPrepareMoveThing(Player* player,
 		else
 			itemsToadd = 1;
 
-		if(topContainer->depot != 0 && player->max_depot_items != 0 && topContainer->getItemHoldingCount() >= player->max_depot_items){
+		// the moved item counts with everything inside it
+		if(topContainer->depot != 0 && player->max_depot_items != 0 &&
+			topContainer->getItemHoldingCount() + itemsToadd > player->max_depot_items){
 			player->sendCancel("You can not put more items in this depot.");
 			return false;
 		}
@@ -1580,6 +1582,7 @@ bool Game::onPrepareMoveThing(Player *player, const Item *item,
 		if(item->getSlotPosition() & SLOTP_AMMO)
 			return true;
 		break;
+		default: break;
 	}
 
 	player->sendCancel("You cannot put that object in that place.");
@@ -2919,6 +2922,18 @@ void Game::creatureSay(Creature *creature, SpeakClasses type, const std::string 
 	}
 }
 
+// An invisible GM is seen only by himself and by players of at least his access.
+// Telling anyone else about him sends their client a creature it doesn't know.
+static bool seesCreature(const Creature* viewer, const Creature* creature)
+{
+#ifdef TRS_GM_INVISIBLE
+	const Player* gm = dynamic_cast<const Player*>(creature);
+	if (gm && gm->gmInvisible && viewer != gm && viewer->access < gm->access)
+		return false;
+#endif //TRS_GM_INVISIBLE
+	return true;
+}
+
 void Game::teleport(Thing *thing, const Position& newPos) {
 
 	if(newPos == thing->pos)
@@ -2951,9 +2966,11 @@ void Game::teleport(Thing *thing, const Position& newPos) {
 			//players
 			for(it = list.begin(); it != list.end(); ++it) {
 				if(Player* p = dynamic_cast<Player*>(*it)) {
-          if(p->attackedCreature == creature->getID()) {
-            autoCloseAttack(p, creature);
-          }
+					if(!seesCreature(p, creature))
+						continue;
+					if(p->attackedCreature == creature->getID()) {
+						autoCloseAttack(p, creature);
+					}
 
 					(*it)->onCreatureDisappear(creature, osp, true);
 				}
@@ -3535,10 +3552,10 @@ bool Game::creatureOnPrepareMagicAttack(Creature *creature, Position pos, const 
 					player->sendTextMessage(MSG_SMALLINFO, "You do not have enough mana.",player->pos, NM_ME_PUFF);
 					return false;
 				}
-				else
+				else {
 					player->mana -= me->manaCost;
-					//player->manaspent += me->manaCost;
 					player->addManaSpent(me->manaCost);
+				}
 			}
 		}
 
@@ -3862,9 +3879,10 @@ void Game::checkCreature(unsigned long id)
 			if(player->inFightTicks >= 1000) {
 				player->inFightTicks -= thinkTicks;
 
-				if(player->inFightTicks < 1000)
+				if(player->inFightTicks < 1000) {
 					player->pzLocked = false;
 					player->sendIcons();
+				}
 			}
 
 			if(player->exhaustedTicks >= 1000){
@@ -4022,6 +4040,12 @@ void Game::checkCreatureAttacking(unsigned long id)
 						if (!attackedCreature->isRemoved)
 						{
 							Player* player = dynamic_cast<Player*>(creature);
+							// the world may have turned no-PvP (/pvp) since the target was chosen
+							if (player && !canAttackTarget(player, attackedCreature)) {
+								player->sendTextMessage(MSG_SMALLINFO, "You may not attack this player.");
+								playerSetAttackedCreature(player, 0);
+								return;
+							}
 							if (player)
 							{
 #ifdef SD_BURST_ARROW
@@ -4136,7 +4160,7 @@ void Game::startDecay(Item* item){
 	//search if there are any block with this time
 	list<decayBlock*>::iterator it;
 	for(it = decayVector.begin();it != decayVector.end();it++){
-		if((*it)->decayTime == dtime){
+		if((unsigned long)(*it)->decayTime == dtime){
 			(*it)->decayItems.push_back(item);
 			return;
 		}
@@ -4220,8 +4244,8 @@ bool Game::creatureSaySpell(Creature *creature, const std::string &text)
 
 	Player* player = dynamic_cast<Player*>(creature);
 	std::string temp, var;
-	unsigned int loc = (uint32_t)text.find( "\"", 0 );
-	if( loc != string::npos && loc >= 0){
+	size_t loc = text.find( "\"", 0 );
+	if( loc != string::npos){
 		temp = std::string(text, 0, loc-1);
 		var = std::string(text, (loc+1), text.size()-loc-1);
 	}
@@ -4701,27 +4725,7 @@ void Game::playerSetAttackedCreature(Player* player, unsigned long creatureid)
 		attackedCreature = getCreatureByID(creatureid);
 	}
 
-	Player* attackedPlayer = dynamic_cast<Player*>(attackedCreature);
-	bool pvpArena = false, rook = false, attackedIsSummon = false;
-
-#ifdef YUR_PVP_ARENA
-	if (player && attackedCreature)
-	{
-		Tile *t1 = map->getTile(player->pos), *t2 = map->getTile(attackedCreature->pos);
-		pvpArena = t1 && t2 && t1->isPvpArena() && t2->isPvpArena();
-	}
-#endif //YUR_PVP_ARENA
-
-#ifdef YUR_ROOKGARD
-	rook = player && player->isRookie() && attackedPlayer && attackedPlayer->isRookie();
-#endif //YUR_ROOKGARD
-
-#ifdef TR_SUMMONS
-	attackedIsSummon = (attackedCreature && attackedCreature->isPlayersSummon() && attackedCreature->getMaster() != player);
-#endif //TR_SUMMONS
-
-	if(!attackedCreature || (attackedCreature->access >= g_config.ACCESS_PROTECT || ((getWorldType() == WORLD_TYPE_NO_PVP || rook) &&
-		!pvpArena && player->access < g_config.ACCESS_PROTECT && (dynamic_cast<Player*>(attackedCreature) || attackedIsSummon)))) {
+	if(!attackedCreature || !canAttackTarget(player, attackedCreature)) {
 	if(attackedCreature) {
 		  player->sendTextMessage(MSG_SMALLINFO, "You may not attack this player.");
     }
@@ -4736,6 +4740,31 @@ void Game::playerSetAttackedCreature(Player* player, unsigned long creatureid)
 		player->eventCheckAttacking = addEvent(makeTask(2000, std::bind(&Game::checkCreatureAttacking, std::placeholders::_1, player->getID())));
 	}
 
+}
+
+bool Game::canAttackTarget(Player* player, Creature* target)
+{
+	Player* targetPlayer = dynamic_cast<Player*>(target);
+	bool pvpArena = false, rook = false, targetIsSummon = false;
+
+#ifdef YUR_PVP_ARENA
+	Tile *t1 = map->getTile(player->pos), *t2 = map->getTile(target->pos);
+	pvpArena = t1 && t2 && t1->isPvpArena() && t2->isPvpArena();
+#endif //YUR_PVP_ARENA
+
+#ifdef YUR_ROOKGARD
+	rook = player->isRookie() && targetPlayer && targetPlayer->isRookie();
+#endif //YUR_ROOKGARD
+
+#ifdef TR_SUMMONS
+	targetIsSummon = target->isPlayersSummon() && target->getMaster() != player;
+#endif //TR_SUMMONS
+
+	if (target->access >= g_config.ACCESS_PROTECT)
+		return false;
+	// no-PvP (and Rookgaard): no fights between players or their summons, except in arenas
+	return !((getWorldType() == WORLD_TYPE_NO_PVP || rook) && !pvpArena &&
+	         player->access < g_config.ACCESS_PROTECT && (targetPlayer || targetIsSummon));
 }
 
 bool Game::requestAddVip(Player* player, const std::string &vip_name)
@@ -5337,7 +5366,7 @@ void Game::serverSave()
 #ifdef YUR_PREMIUM_PROMOTION
 		// and premium given on the website
 		Account account = IOAccount::instance()->loadAccount(it->second->accountNumber);
-		if (account.accnumber == it->second->accountNumber)
+		if (account.accnumber == (unsigned long)it->second->accountNumber)
 			it->second->premiumEnds = account.premiumEnds;
 #endif //YUR_PREMIUM_PROMOTION
 		++it;
@@ -5765,6 +5794,7 @@ bool Game::placeSummon(Player* p, const std::string& name)
 		case SOUTH: pos.y++; break;
 		case EAST: pos.x++; break;
 		case WEST: pos.x--; break;
+		default: break;
 	}
 
 	Tile* tile = getTile(pos);
@@ -5843,7 +5873,7 @@ void Game::onPvP(Creature* creature, Creature* attacked, bool murder)
 		return;
 	if(!player || !attackedPlayer)
 		return;
-	if (player && player->access >= g_config.ACCESS_PROTECT || attackedPlayer && attackedPlayer->access >= g_config.ACCESS_PROTECT)
+	if ((player && player->access >= g_config.ACCESS_PROTECT) || (attackedPlayer && attackedPlayer->access >= g_config.ACCESS_PROTECT))
 		return;
 	if (player->party != 0 && attackedPlayer->party != 0 && player->party == attackedPlayer->party)
 		return;
@@ -6083,6 +6113,7 @@ void Game::checkLight(int t)
 	case LIGHT_STATE_SUNSET:
 		newlightlevel -= (LIGHT_LEVEL_DAY - LIGHT_LEVEL_NIGHT)/30;
 		break;
+		default: break;
 	}
 
 	if(newlightlevel <= LIGHT_LEVEL_NIGHT){

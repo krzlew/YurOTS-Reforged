@@ -46,6 +46,10 @@ extern Game g_game;
 Creature::Creature() :
 access(0)
 {
+	id = 0;	// setID() gives the real one
+	level = 0;
+	maglevel = 0;
+	mana = manamax = manaspent = 0;
 	direction  = NORTH;
 	master = NULL;
 

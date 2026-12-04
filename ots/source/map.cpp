@@ -62,9 +62,9 @@ extern Spells spells;
 //extern std::map<long, Creature*> channel;
 
 Map::Map() :
-spawnfile(""),
 mapwidth(0),
-mapheight(0)
+mapheight(0),
+spawnfile("")
 {
 }
 
@@ -236,7 +236,6 @@ bool Map::placeCreature(Position &pos, Creature* c)
 bool Map::removeCreature(Creature* c)
 {
 	//OTSYS_THREAD_LOCK(mapLock)
-	bool ret = true;
 
 	Tile *tile = getTile(c->pos.x, c->pos.y, c->pos.z);
 	if(!tile || !tile->removeThing(c))
@@ -508,7 +507,7 @@ AStarNode* AStarNodes::getBestNode()
 void AStarNodes::closeNode(AStarNode* node)
 {
 	unsigned long pos = (unsigned long)GET_NODE_INDEX(node);
-	if(pos < 0 || pos >= MAX_NODES){
+	if(pos >= MAX_NODES){
 		std::cout << "AStarNodes. trying to close node out of range" << std::endl;
 		return;
 	}
@@ -541,7 +540,7 @@ unsigned long AStarNodes::countOpenNodes()
 bool AStarNodes::isInList(unsigned long x, unsigned long y)
 {
 	for(unsigned i = 0; i < curNode; i++){
-		if(nodes[i].x == x && nodes[i].y == y){
+		if(nodes[i].x == (int)x && nodes[i].y == (int)y){
 			return true;
 		}
 	}

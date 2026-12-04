@@ -41,7 +41,7 @@ public:
 	bool talk(Player *fromPlayer, SpeakClasses type, std::string &text, unsigned short channelId);
 	
 	const std::string& getName(){ return m_name; };
-	const unsigned short getId(){ return m_id; };
+	unsigned short getId(){ return m_id; };
 private:
 	typedef std::map<long, Player*> UsersMap;
 	UsersMap m_users;

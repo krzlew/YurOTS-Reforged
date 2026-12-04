@@ -12,6 +12,7 @@ endif()
 
 option(YUROTS_MYSQL "Build the MySQL/MariaDB account and player backend" ON)
 option(YUROTS_SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(YUROTS_WERROR "Treat compiler warnings as errors (CI; the code builds without warnings on GCC 14)" OFF)
 
 find_package(PkgConfig REQUIRED)
 find_package(Threads REQUIRED)
@@ -37,6 +38,9 @@ target_compile_definitions(yurots PRIVATE
 )
 
 target_compile_options(yurots PRIVATE -Wall -Wextra -Wno-unused-parameter)
+if(YUROTS_WERROR)
+  target_compile_options(yurots PRIVATE -Werror)
+endif()
 target_link_libraries(yurots PRIVATE LibXml2::LibXml2 PkgConfig::LUA PkgConfig::CRYPTO Threads::Threads)
 
 if(YUROTS_MYSQL)

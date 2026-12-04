@@ -66,7 +66,7 @@ enum eLightState{
 
 class CreatureState {
 public:
-	CreatureState() {};
+	CreatureState() : damage(0), manaDamage(0), drawBlood(false) {};
 	~CreatureState() {};
 
 	int damage;
@@ -260,6 +260,8 @@ public:
   void autoCloseAttack(Player* player, Creature* target);
 	
 	void playerSetAttackedCreature(Player* player, unsigned long creatureid);
+	// may player attack target now? (protected GMs, no-PvP worlds, Rookgaard, arenas)
+	bool canAttackTarget(Player* player, Creature* target);
 
   void changeOutfitAfter(unsigned long id, int looktype, long time);
   void changeSpeed(unsigned long id, unsigned short speed);

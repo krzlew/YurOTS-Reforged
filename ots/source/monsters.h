@@ -88,6 +88,7 @@ class PhysicalAttackClass {
 public:
 	PhysicalAttackClass()
 	{
+		fighttype = FIGHT_MELEE;
 		disttype = DIST_NONE;
 		minWeapondamage = 0;
 		maxWeapondamage = 1;

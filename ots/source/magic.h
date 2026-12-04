@@ -159,13 +159,14 @@ public:
 	virtual void getMagicEffect(Player* spectator, const Creature* attacker, const Creature* target,
 		const Position& pos, int damage, bool isPz, bool isBlocking) const;
 
-	virtual void getDistanceShoot(const Creature* c, const Position& to,
-		bool hasTarget) const
+	// this class shouldn't have any distance shoots (before, a missing parameter
+	// meant this did not override, and the base class sent them)
+	virtual void getDistanceShoot(Player* spectator, const Creature* c, const Position& to,
+		bool hasTarget) const override
 	{
-		//this class shouldn't have any distance shoots, just return.
 	}
 
-	const unsigned long getOwnerID() const {return ownerid;}
+	unsigned long getOwnerID() const {return ownerid;}
 	void setOwnerID(unsigned long owner) { ownerid=owner;}
 	
 

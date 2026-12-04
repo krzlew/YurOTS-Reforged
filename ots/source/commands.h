@@ -32,7 +32,7 @@ struct s_defcommands;
 
 class Commands{
 public:
-	Commands():game(NULL),loaded(false){};
+	Commands():loaded(false),game(NULL){};
 	Commands(Game* igame);
 
 	bool loadXml(const std::string &_datadir);

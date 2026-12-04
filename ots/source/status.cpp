@@ -41,6 +41,7 @@ Status* Status::instance(){
 }
 
 Status::Status(){
+	this->mapsizex = this->mapsizey = 0;
 	this->playersonline = 0;
 	this->playersmax    = 0;
 	this->playerspeak   = 0;

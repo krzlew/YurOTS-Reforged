@@ -70,7 +70,7 @@ Npc::Npc(const std::string& name, Game* game) :
 			this->scriptname = "";
 		}
 		
-		if(tmp = (char*)xmlGetProp(root, (const xmlChar *)"name")) {
+		if((tmp = (char*)xmlGetProp(root, (const xmlChar *)"name"))) {
 			this->name = tmp;
 			xmlFreeOTSERV(tmp);
 		}
@@ -78,7 +78,7 @@ Npc::Npc(const std::string& name, Game* game) :
 			this->name = "";
 		}
 		
-		if(tmp = (char*)xmlGetProp(root, (const xmlChar *)"access")) {
+		if((tmp = (char*)xmlGetProp(root, (const xmlChar *)"access"))) {
 			access = atoi(tmp);
 			xmlFreeOTSERV(tmp);
 		}
@@ -86,7 +86,7 @@ Npc::Npc(const std::string& name, Game* game) :
 			access = 0;
 		}
 		
-		if(tmp = (char*)xmlGetProp(root, (const xmlChar *)"level")) {
+		if((tmp = (char*)xmlGetProp(root, (const xmlChar *)"level"))) {
 			level = atoi(tmp);
 			xmlFreeOTSERV(tmp);
 			setNormalSpeed();
@@ -96,7 +96,7 @@ Npc::Npc(const std::string& name, Game* game) :
 			level = 1;
 		}
 		
-		if(tmp = (char*)xmlGetProp(root, (const xmlChar *)"maglevel")) {
+		if((tmp = (char*)xmlGetProp(root, (const xmlChar *)"maglevel"))) {
 			maglevel = atoi(tmp);
 			xmlFreeOTSERV(tmp);
 			//std::cout << maglevel << std::endl;
@@ -109,14 +109,14 @@ Npc::Npc(const std::string& name, Game* game) :
 		{
 			const char* str = (char*)p->name;
 			if(strcmp(str, "mana") == 0){
-				if(tmp = (char*)xmlGetProp(p, (const xmlChar *)"now")) {
+				if((tmp = (char*)xmlGetProp(p, (const xmlChar *)"now"))) {
 					this->mana = atoi(tmp);
 					xmlFreeOTSERV(tmp);
 				}
 				else{
 					this->mana = 100;
 				}
-				if(tmp = (char*)xmlGetProp(p, (const xmlChar *)"max")) {
+				if((tmp = (char*)xmlGetProp(p, (const xmlChar *)"max"))) {
 					this->manamax = atoi(tmp);
 					xmlFreeOTSERV(tmp);
 				}
@@ -125,14 +125,14 @@ Npc::Npc(const std::string& name, Game* game) :
 				}
 			}
 			if(strcmp(str, "health") == 0){
-				if(tmp = (char*)xmlGetProp(p, (const xmlChar *)"now")) {
+				if((tmp = (char*)xmlGetProp(p, (const xmlChar *)"now"))) {
 					this->health = atoi(tmp);
 					xmlFreeOTSERV(tmp);
 				}
 				else{
 					this->health = 100;
 				}
-				if(tmp = (char*)xmlGetProp(p, (const xmlChar *)"max")) {
+				if((tmp = (char*)xmlGetProp(p, (const xmlChar *)"max"))) {
 					this->healthmax = atoi(tmp);
 					xmlFreeOTSERV(tmp);
 				}
@@ -141,7 +141,7 @@ Npc::Npc(const std::string& name, Game* game) :
 				}
 			}
 			if(strcmp(str, "look") == 0){
-				if(tmp = (char*)xmlGetProp(p, (const xmlChar *)"type")) {
+				if((tmp = (char*)xmlGetProp(p, (const xmlChar *)"type"))) {
 					this->looktype = atoi(tmp);
 					xmlFreeOTSERV(tmp);
 				}
@@ -149,7 +149,7 @@ Npc::Npc(const std::string& name, Game* game) :
 					this->looktype = 20;
 				}
 				this->lookmaster = this->looktype;
-				if(tmp = (char*)xmlGetProp(p, (const xmlChar *)"head")) {
+				if((tmp = (char*)xmlGetProp(p, (const xmlChar *)"head"))) {
 					this->lookhead = atoi(tmp);
 					xmlFreeOTSERV(tmp);
 				}
@@ -157,7 +157,7 @@ Npc::Npc(const std::string& name, Game* game) :
 					this->lookhead = 10;
 				}
 				
-				if(tmp = (char*)xmlGetProp(p, (const xmlChar *)"body")) {
+				if((tmp = (char*)xmlGetProp(p, (const xmlChar *)"body"))) {
 					this->lookbody = atoi(tmp);
 					xmlFreeOTSERV(tmp);
 				}
@@ -165,7 +165,7 @@ Npc::Npc(const std::string& name, Game* game) :
 					this->lookbody = 20;
 				}
 				
-				if(tmp = (char*)xmlGetProp(p, (const xmlChar *)"legs")) {
+				if((tmp = (char*)xmlGetProp(p, (const xmlChar *)"legs"))) {
 					this->looklegs = atoi(tmp);
 					xmlFreeOTSERV(tmp);
 				}
@@ -173,14 +173,14 @@ Npc::Npc(const std::string& name, Game* game) :
 					this->looklegs = 30;
 				}
 				
-				if(tmp = (char*)xmlGetProp(p, (const xmlChar *)"feet")) {
+				if((tmp = (char*)xmlGetProp(p, (const xmlChar *)"feet"))) {
 					this->lookfeet = atoi(tmp);
 					xmlFreeOTSERV(tmp);
 				}
 				else{
 					this->lookfeet = 40;
 				}
-				if(tmp = (char*)xmlGetProp(p, (const xmlChar *)"corpse")) {
+				if((tmp = (char*)xmlGetProp(p, (const xmlChar *)"corpse"))) {
 					this->lookcorpse = atoi(tmp);
 					xmlFreeOTSERV(tmp);
 				}
@@ -190,7 +190,7 @@ Npc::Npc(const std::string& name, Game* game) :
 				
 			}
 			if(strcmp(str, "attack") == 0){
-				if(tmp = (char*)xmlGetProp(p, (const xmlChar *)"type")){
+				if((tmp = (char*)xmlGetProp(p, (const xmlChar *)"type"))){
 					std::string attacktype = tmp;
 					xmlFreeOTSERV(tmp);
 					if(attacktype == "melee")

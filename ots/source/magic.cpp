@@ -317,7 +317,7 @@ void MagicEffectTargetGroundClass::FailedToCast(Player* spectator, const Creatur
 			if(player && player == spectator) {
 				spectator->sendTextMessage(MSG_SMALLINFO, "There is not enough room.");
 			}
-			spectator->sendMagicEffect(player->pos, NM_ME_PUFF);
+			spectator->sendMagicEffect(attacker->pos, NM_ME_PUFF);	// a monster casts too
 		}
 		else if(player && player == spectator) {
 			spectator->sendTextMessage(MSG_SMALLINFO, "You cannot throw there.");

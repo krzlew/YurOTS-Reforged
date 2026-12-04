@@ -182,7 +182,7 @@ void FileLoader::endNode()
 	writeData(&nodeEnd, sizeof(nodeEnd), false);
 }
 
-const NODE FileLoader::getChildNode(const NODE parent, uint32_t &type)
+NODE FileLoader::getChildNode(const NODE parent, uint32_t &type)
 {
 	if(!checks(1))
 		return NO_NODE;
@@ -253,7 +253,7 @@ const NODE FileLoader::getChildNode(const NODE parent, uint32_t &type)
 
 }
 
-const NODE FileLoader::getNextNode(const NODE prev, uint32_t &type)
+NODE FileLoader::getNextNode(const NODE prev, uint32_t &type)
 {
 	if(!checks(prev))
 		return NO_NODE;
@@ -440,7 +440,7 @@ inline int32_t FileLoader::getCacheBlock(uint32_t pos)
 	int32_t base_pos = pos & ~(m_cache_size - 1);
 	for(i = 0; i < CACHE_BLOCKS; i++){
 		if(m_cached_data[i].loaded){
-			if(m_cached_data[i].base == base_pos){
+			if(m_cached_data[i].base == (uint32_t)base_pos){
 				found = true;
 				break;
 			}
