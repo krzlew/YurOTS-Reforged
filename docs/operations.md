@@ -4,6 +4,7 @@
 
 - **Sample account:** change the password of `111111` (see [below](#changing-an-account-password)), or delete the account. Its character "GM Yurez" is a GM.
 - **Installer:** empty `MYAAC_INSTALL_IPS` once the website is installed.
+- **HTTPS:** put the website behind a reverse proxy with a certificate. Otherwise passwords travel unencrypted. See [HTTPS with nginx](website.md#https-with-nginx).
 - **Address:** set `OTS_IP` to the address players reach. Keep the game port at 7171.
 - **Passwords:** keep the database passwords in `.env` secret. `.env` is not committed.
 - **Backups:** set up a daily backup and copy it off the machine.
