@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Check a running server's connections: many at once, the idle timeout, the
-limit per IP and the limit on new accounts.
+limit per IP and the in-game account maker: refused when it is off (the
+default), otherwise limited to ACCOUNTS new accounts per IP.
 
 usage: connection_test.py [HOST] [PORT]   (expects the limits of the default config.lua;
-run it last: afterwards this IP can't make more accounts)
+run it last: with the account maker on, afterwards this IP can't make more accounts)
 """
 from concurrent.futures import ThreadPoolExecutor
 import random
@@ -86,6 +87,8 @@ def create(i):
     try:
         return t.create_account(host, port, name + ",secret1,1,1")
     except AssertionError as e:
+        if "account creator disabled" in str(e):
+            return "off"
         if "too many new accounts" not in str(e):
             raise
         return None
@@ -93,7 +96,10 @@ def create(i):
 
 with ThreadPoolExecutor(4) as pool:
     made = [a for a in pool.map(create, range(ACCOUNTS + 3)) if a]
-# the smoke test may have made one already
-if not ACCOUNTS - 1 <= len(made) <= ACCOUNTS or len(set(made)) != len(made):
-    sys.exit("accounts made: %r" % made)
-print("account limit ok (%d made)" % len(made))
+if made and all(a == "off" for a in made):
+    print("account maker off: every request refused")
+else:
+    # the smoke test may have made one already
+    if "off" in made or not ACCOUNTS - 1 <= len(made) <= ACCOUNTS or len(set(made)) != len(made):
+        sys.exit("accounts made: %r" % made)
+    print("account limit ok (%d made)" % len(made))
