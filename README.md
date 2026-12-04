@@ -97,7 +97,13 @@ Connect with a Tibia 7.6 client through an IP changer pointed at `OTS_IP`, or wi
   - Everyone starts in the same temple, and houses are closed.
   - The website only informs. It shows news (including how to log in), downloads, server info and the online list. It has no account or character pages, and no houses, guilds, highscores, kills or forum. A PHP guard (`web/war-guard.php`, installed by the web container in war mode) sends those addresses to the front page and refuses any website login as account 1, so nobody can change the public account's password.
 
-  A war server needs its own database. Set `OTS_GAMEMODE=war` in `.env` before the first `docker compose run --rm ots --import-xml`, which then imports `ots/data/war/`. To change the war characters, edit their files in `ots/data/war/players/`, rebuild the image and run `--import-xml` again.
+  A war server needs its own database. Set `OTS_GAMEMODE=war` in `.env` before the first `docker compose run --rm ots --import-xml`, which then imports `ots/data/war/`.
+
+  To change the war characters, open `ots/tools/war_gear.html` in a browser. It is a single offline page with the 7.6 items: their slot, attack, defence and armor, and their magic level and charges.
+  - For each character, pick an item for every slot and fill the backpacks (runes with charges, mana and life fluids, tools, more backpacks). You can also set level, magic level, skills, outfit and temple. Health, mana, capacity and experience follow from the level.
+  - The page warns about runes above the character's magic level, wands or rods for the wrong vocation, two-handed weapons with a shield, and full containers. It keeps your edits in the browser.
+  - Download the four files into `ots/data/war/players/`, rebuild the image and run `--import-xml` again.
+  - After changing those files or the item data, run `python3 tools/make_war_gear.py` in `ots/` to rebuild the page. CI checks it is up to date.
 
 ## Building locally
 
@@ -153,7 +159,7 @@ The `ots/perl/` scripts read `data/players/*.xml` and only work in XML mode.
 | `ots/docs/` | How-to, GM and player commands, item id list, history of the original releases |
 | `ots/source/` | C++ source (unpacked from the `source/otserv.rar` in the original release) |
 | `ots/sql/` | MySQL schema |
-| `ots/tools/` | Smoke test, the wait-for-server helper used by CI, and the item list generator |
+| `ots/tools/` | Smoke test, the wait-for-server helper used by CI, the item list generator and the war equipment generator (`war_gear.html`, built by `make_war_gear.py` from `war_gear.template.html`) |
 | `web/` | The website image (MyAAC) and its install and end-to-end test scripts |
 | `.github/workflows/` | CI and release pipelines |
 

@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>YurOTS war equipment generator</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f5f2; --panel: #ffffff; --line: #d9d6cf; --text: #1d1c1a; --muted: #6b675f;
+  --accent: #8a4b14; --warn: #9a2b1d; --chip: #efece6; --focus: #b5651d;
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg); color: var(--text);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171614; --panel: #201f1c; --line: #3a3833; --text: #ece9e2; --muted: #a29d92;
+    --accent: #e0a25a; --warn: #f08a76; --chip: #2b2a26; --focus: #e0a25a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+header.top {
+  display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: end; justify-content: space-between;
+  padding: 1.25rem 1.5rem 1rem; border-bottom: 1px solid var(--line);
+}
+h1 { font-size: 1.25rem; margin: 0; letter-spacing: .01em; }
+header.top p { margin: .25rem 0 0; color: var(--muted); max-width: 60ch; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+button, .button {
+  font: inherit; color: inherit; background: var(--chip); border: 1px solid var(--line);
+  border-radius: 6px; padding: .35rem .75rem; cursor: pointer;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+button:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+input, select { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: .25rem .4rem; }
+input[type=number] { inline-size: 5.5em; }
+main { padding: 0 1.5rem 3rem; max-width: 1180px; }
+
+/* tabs: one row, scrolls when narrow; selected tab marked by an underline, not color alone */
+.tablist { display: flex; overflow-x: auto; gap: .25rem; border-bottom: 1px solid var(--line); margin-top: 1rem; }
+.tablist [role=tab] { flex: none; position: relative; background: none; border: 0; border-radius: 0; padding: .6rem 1rem; color: var(--muted); }
+.tablist [role=tab][aria-selected=true] { color: var(--text); }
+.tablist [role=tab][aria-selected=true]::after { content: ""; position: absolute; inset: auto 0 0; border-block-end: 3px solid var(--accent); }
+.tab-meta { font-size: .8em; color: var(--muted); margin-inline-start: .35rem; }
+
+.panel-body { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); padding-top: .5rem; }
+@media (max-width: 900px) { .panel-body { grid-template-columns: minmax(0, 1fr); } }
+section.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.1rem; }
+section.card h2 { font-size: .95rem; margin: 0 0 .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .6rem .9rem; }
+.fields label { display: grid; gap: .15rem; font-size: .85rem; color: var(--muted); }
+.fields label > :is(input, select) { color: var(--text); inline-size: 100%; }
+.fields label.check { display: flex; align-items: center; gap: .4rem; align-self: end; }
+.fields label.check input { inline-size: auto; }
+.stats { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .8rem; font-variant-numeric: tabular-nums; }
+.stats b { font-weight: 600; }
+
+.slots { display: grid; gap: .45rem; }
+.slot { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto auto; gap: .5rem; align-items: center; }
+.slot > span:first-child { font-size: .85rem; color: var(--muted); }
+.slot input[list] { inline-size: 100%; }
+.info { font-size: .8rem; color: var(--muted); margin-top: -.25rem; padding-inline-start: 7rem; }
+.info .info, .slots > .info:has(.tree) { padding-inline-start: 0; }
+.info.warn, .warnings li { color: var(--warn); }
+.count { display: flex; gap: .3rem; align-items: center; font-size: .8rem; color: var(--muted); }
+.count input { inline-size: 4.2em; }
+.remove { padding: .15rem .5rem; }
+
+.tree { list-style: none; margin: .3rem 0 0; padding-inline-start: 0; display: grid; gap: .35rem; }
+.tree .tree { padding-inline-start: 1.1rem; border-inline-start: 2px solid var(--line); margin-inline-start: .3rem; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .45rem; align-items: center; }
+.row input[list] { inline-size: 100%; }
+.container-head { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .45rem; font-size: .85rem; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.chips button { padding: .1rem .5rem; font-size: .8rem; }
+.capacity { font-variant-numeric: tabular-nums; }
+.capacity.full { color: var(--warn); }
+
+.warnings { margin: 0; padding-inline-start: 1.2rem; }
+.warnings:empty::before { content: "No problems found."; color: var(--muted); margin-inline-start: -1.2rem; }
+details.xml summary { cursor: pointer; color: var(--muted); }
+pre { overflow: auto; max-block-size: 22rem; font-size: .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: .6rem; }
+.status { min-block-size: 1.4em; margin: .4rem 0 0; color: var(--muted); font-size: .85rem; }
+.visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>War equipment generator</h1>
+    <p>Pick the gear, runes, fluids and tools for each war character, then download the files into <code>ots/data/war/players/</code>, rebuild the image and run <code>--import-xml</code>.</p>
+  </div>
+  <div class="actions">
+    <button type="button" class="primary" id="download-all">Download all four</button>
+    <label class="button" for="import">Import XML…</label>
+    <input type="file" id="import" accept=".xml,text/xml" multiple class="visually-hidden">
+    <button type="button" id="reset">Reset to repository</button>
+  </div>
+</header>
+<main>
+  <div class="tablist" role="tablist" aria-label="War characters" id="tabs"></div>
+  <p class="status" role="status" id="status"></p>
+  <div id="panels"></div>
+</main>
+
+<datalist id="list-any"></datalist>
+
+<script>
+const DATA = /*DATA*/null;
+
+// ---------------------------------------------------------------- item data
+const ITEMS = new Map(DATA.items.map(i => [i.id, i]));
+const VOCATIONS = ["None", "Sorcerer", "Druid", "Paladin", "Knight"];
+const PROMOTED = ["None", "Master Sorcerer", "Elder Druid", "Royal Paladin", "Elite Knight"];
+const SKILLS = ["Fist", "Club", "Sword", "Axe", "Distance", "Shielding", "Fishing"];
+// inventory slot ids (player XML) and which items each offers first
+const SLOTS = [
+  [1, "Head", "head"], [2, "Necklace", "amulet"], [4, "Armor", "body"], [7, "Legs", "legs"],
+  [8, "Feet", "feet"], [9, "Ring", "ring"], [5, "Right hand", "hand"], [6, "Left hand", "hand"],
+  [10, "Ammo", "ammo"], [3, "Backpack", "backpack"],
+];
+const FLUIDS = [[0, "empty"], [1, "water"], [7, "mana fluid"], [10, "life fluid"], [2, "blood"], [3, "beer"], [6, "milk"]];
+const QUICK = [
+  ["UH", 2273, 100], ["SD", 2268, 100], ["GFB", 2304, 100], ["Explosion", 2313, 100], ["Magic wall", 2293, 100],
+  ["Paralyze", 2278, 100], ["IH", 2265, 100], ["HMM", 2311, 100], ["Mana fluid", 2006, 7], ["Life fluid", 2006, 10],
+  ["Rope", 2120], ["Shovel", 2554], ["Backpack", 1988],
+];
+
+const label = i => `${i.name} · ${i.id}`;
+const kindOf = i => {
+  if (i.slot === "twohand") return "hand";
+  if (i.slot) return i.slot;
+  if (/ring$/.test(i.name)) return "ring";
+  if (/amulet|necklace|talisman/.test(i.name)) return "amulet";
+  if (i.type === "ammunition" || (i.stackable && i.type === "distance")) return "ammo";
+  if (i.type || /\b(wand|rod|spellbook)\b/.test(i.name) && i.name !== "fishing rod") return "hand";
+  if (i.group === "container") return "backpack";
+  return "";
+};
+function fillDatalist(id, items) {
+  let list = document.getElementById(id);
+  if (!list) {
+    list = document.createElement("datalist");
+    list.id = id;
+    document.body.append(list);
+  }
+  list.replaceChildren(...items.map(i => new Option(label(i))));
+}
+fillDatalist("list-any", DATA.items);
+for (const kind of new Set(SLOTS.map(s => s[2]))) {
+  fillDatalist("list-" + kind, DATA.items.filter(i => kindOf(i) === kind || (kind === "ammo" && i.stackable)));
+}
+const parseItem = text => {
+  const m = /·\s*(\d+)\s*$/.exec(text) || /^\s*(\d+)\s*$/.exec(text);
+  if (m && ITEMS.has(+m[1])) return +m[1];
+  const exact = DATA.items.find(i => i.name.toLowerCase() === text.trim().toLowerCase());
+  return exact ? exact.id : null;
+};
+const hasCount = i => i && (i.stackable || i.group === "rune" || i.group === "fluid");
+function describe(i) {
+  if (!i) return "";
+  const parts = [];
+  if (i.type) parts.push(i.type);
+  if (i.slot === "twohand") parts.push("two-handed");
+  if (i.attack) parts.push(`attack ${i.attack}`);
+  if (i.defence) parts.push(`defence ${i.defence}`);
+  if (i.armor) parts.push(`armor ${i.armor}`);
+  if (i.maglevel) parts.push(`magic level ${i.maglevel}`);
+  if (i.capacity) parts.push(`${i.capacity} slots`);
+  if (i.charges) parts.push(`${i.charges} charges`);
+  if (i.time) parts.push(`${Math.round(i.time / 60000)} min`);
+  return parts.join(" · ");
+}
+
+// ---------------------------------------------------------------- formulas (C++ integer maths)
+const expFor = lv => ((Math.trunc(50 * lv / 3) - 100) * lv + Math.trunc(850 / 3)) * lv - 200;   // YUR_HIGH_LEVELS
+const gain = (key, voc, lv) => (lv - 8) * DATA.gains[key][voc] + 7 * DATA.gains[key][0];
+const derived = c => ({
+  exp: expFor(c.level),
+  health: 150 + gain("hpgain", c.voc, c.level),
+  mana: 0 + gain("managain", c.voc, c.level),
+  cap: 300 + gain("capgain", c.voc, c.level),
+});
+
+// ---------------------------------------------------------------- state
+const STORE = "yurots-war-gear-v1";
+const clone = v => structuredClone(v);
+let chars = load();
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    if (Array.isArray(saved) && saved.length) return saved;
+  } catch {}
+  return clone(DATA.templates);
+}
+function save(message) {
+  localStorage.setItem(STORE, JSON.stringify(chars));
+  if (message) status(message);
+}
+function status(text) { document.getElementById("status").textContent = text; }
+
+// ---------------------------------------------------------------- XML
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+function itemXml(n) {
+  const count = n.count ? ` count="${n.count}"` : "";
+  if (!n.inside) return `<item id="${n.id}"${count}/>`;
+  return `<item id="${n.id}"${count}><inside>${n.inside.map(itemXml).join("")}</inside></item>`;
+}
+function toXml(c) {
+  const d = derived(c);
+  const [x, y, z] = c.temple;
+  const slots = Object.entries(c.slots).filter(([, n]) => n)
+    .sort(([a], [b]) => (a === "3") - (b === "3") || a - b)
+    .map(([sid, n]) => `<slot slotid="${sid}">${itemXml(n)}</slot>`).join("\n");
+  return `<?xml version="1.0"?>
+<!-- war mode template (gamemode = "war"), made with ots/tools/war_gear.html -->
+<player name="${esc(c.name)}" account="1" sex="${c.sex}" lookdir="2" exp="${d.exp}" voc="${c.voc}" level="${c.level}" access="0" cap="${d.cap}" maglevel="${c.maglevel}" lastlogin="0" promoted="${c.promoted ? 1 : 0}">
+<spawn x="${x}" y="${y}" z="${z}"/>
+<temple x="${x}" y="${y}" z="${z}"/>
+<health now="${d.health}" max="${d.health}" food="0"/>
+<mana now="${d.mana}" max="${d.mana}" spent="0"/>
+<look type="${c.look[0]}" head="${c.look[1]}" body="${c.look[2]}" legs="${c.look[3]}" feet="${c.look[4]}"/>
+<skills>
+${c.skills.map((lv, i) => `<skill skillid="${i}" level="${lv}" tries="0"/>`).join("\n")}
+</skills>
+<inventory>
+${slots}
+</inventory>
+<depots/>
+<storage/>
+</player>
+`;
+}
+function fromXml(text, fileName) {
+  const doc = new DOMParser().parseFromString(text, "application/xml");
+  const p = doc.querySelector("player");
+  if (!p || doc.querySelector("parsererror")) throw new Error(`${fileName}: not a player file`);
+  const tree = node => {
+    const n = { id: +node.getAttribute("id") };
+    if (node.getAttribute("count")) n.count = +node.getAttribute("count");
+    const inside = [...node.children].find(e => e.tagName === "inside");
+    if (inside) n.inside = [...inside.children].filter(e => e.tagName === "item").map(tree);
+    return n;
+  };
+  const look = p.querySelector("look"), temple = p.querySelector("temple");
+  const slots = {};
+  for (const s of p.querySelectorAll("inventory > slot")) {
+    const item = [...s.children].find(e => e.tagName === "item");
+    if (item) slots[s.getAttribute("slotid")] = tree(item);
+  }
+  return {
+    file: fileName, name: p.getAttribute("name"), voc: +p.getAttribute("voc"), sex: +(p.getAttribute("sex") ?? 1),
+    level: +p.getAttribute("level"), maglevel: +p.getAttribute("maglevel"), promoted: p.getAttribute("promoted") === "1",
+    temple: ["x", "y", "z"].map(k => +(temple?.getAttribute(k) ?? 0)),
+    look: ["type", "head", "body", "legs", "feet"].map(k => +(look?.getAttribute(k) ?? 0)),
+    skills: [...p.querySelectorAll("skills > skill")].sort((a, b) => a.getAttribute("skillid") - b.getAttribute("skillid")).map(s => +s.getAttribute("level")),
+    slots,
+  };
+}
+function download(c) {
+  const url = URL.createObjectURL(new Blob([toXml(c)], { type: "application/xml" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: c.file || c.name.toLowerCase() + ".xml" });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ---------------------------------------------------------------- checks
+function problems(c) {
+  const out = [];
+  const item = sid => c.slots[sid] && ITEMS.get(c.slots[sid].id);
+  const right = item(5), left = item(6);
+  if ([right, left].some(i => i?.slot === "twohand") && right && left) out.push("A two-handed weapon leaves the other hand empty.");
+  const wand = [right, left].find(i => i && /\b(wand|rod)\b/.test(i.name) && i.name !== "fishing rod");
+  if (wand && /wand/.test(wand.name) && c.voc !== 1) out.push(`Only sorcerers can use the ${wand.name}.`);
+  if (wand && /rod/.test(wand.name) && c.voc !== 2) out.push(`Only druids can use the ${wand.name}.`);
+  const walk = (nodes, path) => {
+    for (const n of nodes) {
+      const i = ITEMS.get(n.id);
+      if (!i) { out.push(`${path}: unknown item ${n.id}.`); continue; }
+      if (i.maglevel && i.maglevel > c.maglevel) out.push(`${i.name} needs magic level ${i.maglevel} (${c.name} has ${c.maglevel}).`);
+      if (n.inside) {
+        if (i.capacity && n.inside.length > i.capacity) out.push(`${path} › ${i.name} holds ${i.capacity} items, not ${n.inside.length}.`);
+        walk(n.inside, `${path} › ${i.name}`);
+      }
+    }
+  };
+  walk(Object.values(c.slots).filter(Boolean), "Inventory");
+  if (!c.slots[3]) out.push("No backpack: runes, fluids and tools need one.");
+  return [...new Set(out)];
+}
+
+// ---------------------------------------------------------------- UI
+const h = (tag, props = {}, ...children) => {
+  const el = Object.assign(document.createElement(tag), props);
+  el.append(...children.flat(Infinity).filter(c => c !== null && c !== undefined && c !== false));
+  return el;
+};
+const field = (text, input) => h("label", {}, text, input);
+function numberInput(value, min, max, onChange) {
+  const input = h("input", { type: "number", min, max, value });
+  input.addEventListener("change", () => {
+    const v = Math.max(min, Math.min(max, Math.round(+input.value || min)));
+    input.value = v;
+    onChange(v);
+  });
+  return input;
+}
+
+function countControl(node, item, onChange) {
+  if (!hasCount(item)) return h("span");
+  if (item.group === "fluid") {
+    const select = h("select", { "ariaLabel": "Fluid" }, FLUIDS.map(([v, t]) => new Option(t, v, false, (node.count ?? 0) === v)));
+    select.addEventListener("change", () => { node.count = +select.value || undefined; onChange(); });
+    return h("span", { className: "count" }, select);
+  }
+  const what = item.group === "rune" ? "charges" : "count";
+  const input = numberInput(node.count ?? 1, 1, 100, v => { node.count = v; onChange(); });
+  input.setAttribute("aria-label", what);
+  return h("span", { className: "count" }, what, input);
+}
+
+// an item picker bound to a holder object and key (slot map or contents array)
+function picker(holder, key, list, onChange) {
+  const node = holder[key];
+  const known = node && ITEMS.get(node.id);
+  const input = h("input", { type: "search", value: known ? label(known) : node?.id ? String(node.id) : "", placeholder: "type to search…", autocomplete: "off" });
+  input.setAttribute("list", list);
+  input.addEventListener("change", () => {
+    if (!input.value.trim()) { holder[key] = null; onChange(); return; }
+    const id = parseItem(input.value);
+    if (id === null) { input.setCustomValidity("Pick an item from the list"); input.reportValidity(); return; }
+    input.setCustomValidity("");
+    const item = ITEMS.get(id);
+    const next = { id };
+    if (item.group === "rune" || item.stackable) next.count = 100;	// full charges, a full stack
+    if (item.group === "container") next.inside = holder[key]?.inside ?? [];
+    holder[key] = next;
+    onChange();
+  });
+  return input;
+}
+
+function contents(container, depth, rerender) {
+  const item = ITEMS.get(container.id);
+  // a row cleared in the picker (null) disappears here
+  container.inside = container.inside.filter(Boolean);
+  const list = h("ul", { className: "tree" });
+  container.inside.forEach((n, index) => {
+    const i = ITEMS.get(n.id);
+    const input = picker(container.inside, index, "list-any", rerender);
+    input.setAttribute("aria-label", `Item ${index + 1} in ${item.name}`);
+    const remove = h("button", { type: "button", className: "remove", textContent: "×", title: "Remove" });
+    remove.setAttribute("aria-label", `Remove ${i?.name ?? "item"}`);
+    remove.addEventListener("click", () => { container.inside.splice(index, 1); rerender(); });
+    const li = h("li", {}, h("div", { className: "row" }, input, countControl(n, i, rerender), remove));
+    if (n.inside && depth < 3) li.append(contents(n, depth + 1, rerender));
+    if (n.inside === undefined && i?.group === "container") { n.inside = []; li.append(contents(n, depth + 1, rerender)); }
+    list.append(li);
+  });
+  const used = container.inside.length, cap = item?.capacity ?? 0;
+  const quick = QUICK.map(([name, id, count]) => {
+    const b = h("button", { type: "button", textContent: "+ " + name });
+    b.addEventListener("click", () => {
+      const n = { id };
+      if (count) n.count = count;
+      if (ITEMS.get(id)?.group === "container") n.inside = [];
+      container.inside.push(n);
+      rerender();
+    });
+    return b;
+  });
+  const add = h("button", { type: "button", textContent: "+ item…" });
+  add.addEventListener("click", () => { container.inside.push({ id: 0 }); rerender(); });
+  return h("div", {},
+    h("div", { className: "container-head" },
+      h("span", { className: "capacity" + (cap && used >= cap ? " full" : ""), textContent: `${item?.name ?? "container"}: ${used} / ${cap || "?"}` }),
+      h("div", { className: "chips" }, quick, add)),
+    list);
+}
+
+function panel(c, index) {
+  const rerender = () => { save(); render(index, true); };
+  const update = fn => v => { fn(v); save(); render(index, true); };
+  const d = derived(c);
+
+  const vocation = h("select", {}, [1, 2, 3, 4].map(v => new Option(VOCATIONS[v], v, false, v === c.voc)));
+  vocation.addEventListener("change", () => { c.voc = +vocation.value; rerender(); });
+  const sex = h("select", {}, [[1, "male"], [0, "female"]].map(([v, t]) => new Option(t, v, false, v === c.sex)));
+  sex.addEventListener("change", () => { c.sex = +sex.value; rerender(); });
+  const name = h("input", { value: c.name, maxLength: 29, required: true });
+  name.addEventListener("change", () => { c.name = name.value.trim() || c.name; rerender(); });
+  const promoted = h("input", { type: "checkbox", checked: c.promoted });
+  promoted.addEventListener("change", () => { c.promoted = promoted.checked; rerender(); });
+
+  const character = h("section", { className: "card" },
+    h("h2", { textContent: "Character" }),
+    h("div", { className: "fields" },
+      field("Name", name), field("Vocation", vocation), field("Sex", sex),
+      field("Level", numberInput(c.level, 8, 2000, update(v => c.level = v))),
+      field("Magic level", numberInput(c.maglevel, 0, 200, update(v => c.maglevel = v))),
+      h("label", { className: "check" }, promoted, "Promoted"),
+      ...SKILLS.map((s, i) => field(s, numberInput(c.skills[i] ?? 10, 10, 200, update(v => c.skills[i] = v)))),
+      field("Outfit", numberInput(c.look[0], 1, 500, update(v => c.look[0] = v))),
+      ...["Head", "Body", "Legs", "Feet"].map((t, i) => field(t + " colour", numberInput(c.look[i + 1], 0, 132, update(v => c.look[i + 1] = v)))),
+      ...["x", "y", "z"].map((t, i) => field("Temple " + t, numberInput(c.temple[i], 0, 65535, update(v => c.temple[i] = v))))),
+    h("div", { className: "stats" },
+      h("span", {}, (c.promoted ? PROMOTED : VOCATIONS)[c.voc]),
+      h("span", {}, "Health ", h("b", { textContent: d.health })),
+      h("span", {}, "Mana ", h("b", { textContent: d.mana })),
+      h("span", {}, "Capacity ", h("b", { textContent: d.cap })),
+      h("span", {}, "Experience ", h("b", { textContent: d.exp.toLocaleString("en") }))));
+
+  const slotRows = SLOTS.map(([sid, title, kind]) => {
+    const key = String(sid);
+    const node = c.slots[key];
+    const item = node && ITEMS.get(node.id);
+    const input = picker(c.slots, key, "list-" + kind, rerender);
+    input.id = `slot-${index}-${sid}`;
+    const clear = h("button", { type: "button", className: "remove", textContent: "×", title: "Empty this slot" });
+    clear.setAttribute("aria-label", `Empty ${title}`);
+    clear.addEventListener("click", () => { delete c.slots[key]; rerender(); });
+    const lbl = h("label", { htmlFor: input.id, textContent: title });
+    const row = h("div", { className: "slot" }, h("span", {}, lbl), input, countControl(node ?? {}, item, rerender), clear);
+    const info = h("div", { className: "info", textContent: describe(item) });
+    const parts = [row, info];
+    if (node && item?.group === "container") {
+      node.inside ??= [];
+      parts.push(h("div", { className: "info" }, contents(node, 1, rerender)));
+    }
+    return parts;
+  });
+  const equipment = h("section", { className: "card" }, h("h2", { textContent: "Equipment" }), h("div", { className: "slots" }, slotRows));
+
+  const xml = toXml(c);
+  const dl = h("button", { type: "button", className: "primary", textContent: `Download ${c.file || c.name.toLowerCase() + ".xml"}` });
+  dl.addEventListener("click", () => download(c));
+  const copy = h("button", { type: "button", textContent: "Copy XML" });
+  copy.addEventListener("click", async () => { await navigator.clipboard.writeText(xml); status("Copied."); });
+  const check = h("section", { className: "card" },
+    h("h2", { textContent: "Checks and file" }),
+    h("ul", { className: "warnings" }, problems(c).map(p => h("li", { textContent: p }))),
+    h("div", { className: "actions", style: "margin-top:.8rem" }, dl, copy),
+    h("details", { className: "xml" }, h("summary", { textContent: "Show the file" }), h("pre", { textContent: xml })));
+
+  return h("div", { className: "panel-body" }, h("div", { style: "display:grid;gap:1.25rem;align-content:start" }, character, check), equipment);
+}
+
+// tabs: arrow keys move between tabs and selection follows focus
+let current = 0;
+function render(index = current, keepFocus = false) {
+  current = index;
+  const tabs = document.getElementById("tabs");
+  const panels = document.getElementById("panels");
+  const active = document.activeElement;
+  const focusId = keepFocus && active?.id;
+  tabs.replaceChildren(...chars.map((c, i) => {
+    const tab = h("button", { type: "button", id: `tab-${i}`, tabIndex: i === index ? 0 : -1 },
+      c.name, h("span", { className: "tab-meta", textContent: (c.name === VOCATIONS[c.voc] ? "" : VOCATIONS[c.voc] + ", ") + "level " + c.level }));
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-selected", i === index);
+    tab.addEventListener("click", () => { render(i); document.getElementById(`tab-${i}`).focus(); });
+    tab.addEventListener("keydown", e => {
+      const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: chars.length - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      render((next + chars.length) % chars.length);
+      document.getElementById(`tab-${current}`).focus();
+    });
+    return tab;
+  }));
+  const body = h("div", { role: "tabpanel" }, panel(chars[index], index));
+  body.setAttribute("aria-labelledby", `tab-${index}`);
+  panels.replaceChildren(body);
+  if (focusId) document.getElementById(focusId)?.focus();
+}
+
+document.getElementById("download-all").addEventListener("click", async () => {
+  for (const c of chars) {
+    download(c);
+    await new Promise(r => setTimeout(r, 300));   // browsers drop rapid downloads
+  }
+  status("Four files downloaded. Copy them to ots/data/war/players/.");
+});
+document.getElementById("reset").addEventListener("click", () => {
+  if (!confirm("Forget your changes and load the templates from the repository?")) return;
+  chars = clone(DATA.templates);
+  save("Loaded the repository templates.");
+  render(0);
+});
+document.getElementById("import").addEventListener("change", async e => {
+  const done = [];
+  for (const file of e.target.files) {
+    try {
+      const c = fromXml(await file.text(), file.name);
+      const at = chars.findIndex(x => x.file === file.name || x.name === c.name);
+      if (at >= 0) chars[at] = c; else chars.push(c);
+      done.push(c.name);
+    } catch (err) {
+      status(err.message);
+    }
+  }
+  e.target.value = "";
+  if (done.length) { save(`Imported ${done.join(", ")}.`); render(); }
+});
+
+render(0);
+</script>
+</body>
+</html>

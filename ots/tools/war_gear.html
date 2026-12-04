@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>YurOTS war equipment generator</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f5f2; --panel: #ffffff; --line: #d9d6cf; --text: #1d1c1a; --muted: #6b675f;
+  --accent: #8a4b14; --warn: #9a2b1d; --chip: #efece6; --focus: #b5651d;
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg); color: var(--text);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171614; --panel: #201f1c; --line: #3a3833; --text: #ece9e2; --muted: #a29d92;
+    --accent: #e0a25a; --warn: #f08a76; --chip: #2b2a26; --focus: #e0a25a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+header.top {
+  display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: end; justify-content: space-between;
+  padding: 1.25rem 1.5rem 1rem; border-bottom: 1px solid var(--line);
+}
+h1 { font-size: 1.25rem; margin: 0; letter-spacing: .01em; }
+header.top p { margin: .25rem 0 0; color: var(--muted); max-width: 60ch; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+button, .button {
+  font: inherit; color: inherit; background: var(--chip); border: 1px solid var(--line);
+  border-radius: 6px; padding: .35rem .75rem; cursor: pointer;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+button:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+input, select { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: .25rem .4rem; }
+input[type=number] { inline-size: 5.5em; }
+main { padding: 0 1.5rem 3rem; max-width: 1180px; }
+
+/* tabs: one row, scrolls when narrow; selected tab marked by an underline, not color alone */
+.tablist { display: flex; overflow-x: auto; gap: .25rem; border-bottom: 1px solid var(--line); margin-top: 1rem; }
+.tablist [role=tab] { flex: none; position: relative; background: none; border: 0; border-radius: 0; padding: .6rem 1rem; color: var(--muted); }
+.tablist [role=tab][aria-selected=true] { color: var(--text); }
+.tablist [role=tab][aria-selected=true]::after { content: ""; position: absolute; inset: auto 0 0; border-block-end: 3px solid var(--accent); }
+.tab-meta { font-size: .8em; color: var(--muted); margin-inline-start: .35rem; }
+
+.panel-body { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); padding-top: .5rem; }
+@media (max-width: 900px) { .panel-body { grid-template-columns: minmax(0, 1fr); } }
+section.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.1rem; }
+section.card h2 { font-size: .95rem; margin: 0 0 .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .6rem .9rem; }
+.fields label { display: grid; gap: .15rem; font-size: .85rem; color: var(--muted); }
+.fields label > :is(input, select) { color: var(--text); inline-size: 100%; }
+.fields label.check { display: flex; align-items: center; gap: .4rem; align-self: end; }
+.fields label.check input { inline-size: auto; }
+.stats { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .8rem; font-variant-numeric: tabular-nums; }
+.stats b { font-weight: 600; }
+
+.slots { display: grid; gap: .45rem; }
+.slot { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto auto; gap: .5rem; align-items: center; }
+.slot > span:first-child { font-size: .85rem; color: var(--muted); }
+.slot input[list] { inline-size: 100%; }
+.info { font-size: .8rem; color: var(--muted); margin-top: -.25rem; padding-inline-start: 7rem; }
+.info .info, .slots > .info:has(.tree) { padding-inline-start: 0; }
+.info.warn, .warnings li { color: var(--warn); }
+.count { display: flex; gap: .3rem; align-items: center; font-size: .8rem; color: var(--muted); }
+.count input { inline-size: 4.2em; }
+.remove { padding: .15rem .5rem; }
+
+.tree { list-style: none; margin: .3rem 0 0; padding-inline-start: 0; display: grid; gap: .35rem; }
+.tree .tree { padding-inline-start: 1.1rem; border-inline-start: 2px solid var(--line); margin-inline-start: .3rem; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .45rem; align-items: center; }
+.row input[list] { inline-size: 100%; }
+.container-head { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .45rem; font-size: .85rem; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.chips button { padding: .1rem .5rem; font-size: .8rem; }
+.capacity { font-variant-numeric: tabular-nums; }
+.capacity.full { color: var(--warn); }
+
+.warnings { margin: 0; padding-inline-start: 1.2rem; }
+.warnings:empty::before { content: "No problems found."; color: var(--muted); margin-inline-start: -1.2rem; }
+details.xml summary { cursor: pointer; color: var(--muted); }
+pre { overflow: auto; max-block-size: 22rem; font-size: .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: .6rem; }
+.status { min-block-size: 1.4em; margin: .4rem 0 0; color: var(--muted); font-size: .85rem; }
+.visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>War equipment generator</h1>
+    <p>Pick the gear, runes, fluids and tools for each war character, then download the files into <code>ots/data/war/players/</code>, rebuild the image and run <code>--import-xml</code>.</p>
+  </div>
+  <div class="actions">
+    <button type="button" class="primary" id="download-all">Download all four</button>
+    <label class="button" for="import">Import XML…</label>
+    <input type="file" id="import" accept=".xml,text/xml" multiple class="visually-hidden">
+    <button type="button" id="reset">Reset to repository</button>
+  </div>
+</header>
+<main>
+  <div class="tablist" role="tablist" aria-label="War characters" id="tabs"></div>
+  <p class="status" role="status" id="status"></p>
+  <div id="panels"></div>
+</main>
+
+<datalist id="list-any"></datalist>
+
+<script>
+const DATA = {"items":[{"group":"rune","id":2271,"name":"adito grav","maglevel":3},{"group":"rune","id":2263,"name":"adori vita vis","maglevel":15},{"group":"weapon","id":2537,"name":"amazon shield","type":"shield","attack":0,"defence":32},{"group":"fluid","id":2023,"name":"amphora"},{"group":"container","id":4858,"name":"amphora","capacity":8},{"group":"armor","id":2173,"name":"amulet of loss","slot":"amulet","armor":0},{"group":"armor","id":2142,"name":"ancient amulet","slot":"amulet","armor":0},{"id":2348,"name":"ancient rune"},{"group":"weapon","id":2532,"name":"ancient shield","type":"shield","attack":0,"defence":27},{"group":"rune","id":2316,"name":"animate dead rune","maglevel":4},{"id":2193,"name":"ankh"},{"id":2327,"name":"ankh"},{"id":2326,"name":"annihilation teddy bear"},{"id":2321,"name":"anniquilator battlehammer"},{"group":"rune","id":2266,"name":"antidote rune","maglevel":0},{"group":"weapon","id":2438,"name":"apocalipsis","type":"sword","attack":30,"defence":65},{"id":2674,"name":"apple","stackable":1},{"group":"ammunition","id":2544,"name":"arrow","type":"ammunition","attack":20,"stackable":1},{"group":"weapon","id":2386,"name":"axe","type":"axe","attack":12,"defence":6},{"group":"armor","id":2208,"name":"axering","armor":0,"time":1800000},{"id":2211,"name":"axering"},{"group":"container","id":1988,"name":"backpack","slot":"backpack","capacity":20},{"group":"container","id":1998,"name":"backpack","slot":"backpack","capacity":20},{"group":"container","id":1999,"name":"backpack","slot":"backpack","capacity":20},{"group":"container","id":2000,"name":"backpack","slot":"backpack","capacity":20},{"group":"container","id":2001,"name":"backpack","slot":"backpack","capacity":20},{"group":"container","id":2002,"name":"backpack","slot":"backpack","capacity":20},{"group":"container","id":2003,"name":"backpack","slot":"backpack","capacity":20},{"group":"container","id":2004,"name":"backpack","slot":"backpack","capacity":20},{"id":2365,"name":"backpack"},{"group":"container","id":3940,"name":"backpack","slot":"backpack","capacity":20},{"group":"container","id":3960,"name":"backpack","slot":"backpack","capacity":20},{"id":3045,"name":"badger skeleton"},{"group":"container","id":1987,"name":"bag","slot":"backpack","capacity":8},{"group":"container","id":1991,"name":"bag","slot":"backpack","capacity":8},{"group":"container","id":1992,"name":"bag","slot":"backpack","capacity":8},{"group":"container","id":1993,"name":"bag","slot":"backpack","capacity":8},{"group":"container","id":1994,"name":"bag","slot":"backpack","capacity":8},{"group":"container","id":1995,"name":"bag","slot":"backpack","capacity":8},{"group":"container","id":1996,"name":"bag","slot":"backpack","capacity":8},{"group":"container","id":1997,"name":"bag","slot":"backpack","capacity":8},{"id":2330,"name":"bag"},{"group":"container","id":3939,"name":"bag","slot":"backpack","capacity":8},{"id":2561,"name":"baking tray"},{"group":"armor","id":2659,"name":"ball gown","slot":"body","armor":0},{"id":2676,"name":"banana","stackable":1},{"id":2219,"name":"banana skin"},{"group":"weapon","id":3966,"name":"banana staff","type":"club","attack":25,"defence":15},{"group":"weapon","id":2429,"name":"barbarian axe","type":"axe","attack":28,"defence":18},{"group":"container","id":1770,"name":"barrel","capacity":8},{"group":"container","id":1774,"name":"barrel","capacity":8},{"group":"container","id":1989,"name":"basket","capacity":8},{"group":"armor","id":3983,"name":"bast skirt","slot":"legs","armor":0},{"id":4300,"name":"bat skeleton"},{"group":"weapon","id":2378,"name":"battle axe","slot":"twohand","type":"axe","attack":25,"defence":10},{"group":"weapon","id":2513,"name":"battle shield","type":"shield","attack":0,"defence":23},{"group":"weapon","id":2417,"name":"battlehammer","type":"club","attack":24,"defence":14},{"id":3954,"name":"bear"},{"group":"fluid","id":2015,"name":"beer bottle"},{"group":"armor","id":3972,"name":"beholder helmet","slot":"head","armor":2},{"group":"weapon","id":2518,"name":"beholder shield","type":"shield","attack":0,"defence":28},{"id":2231,"name":"big bone"},{"group":"container","id":1750,"name":"big box","capacity":8},{"group":"container","id":1751,"name":"big box","capacity":8},{"group":"container","id":1752,"name":"big box","capacity":8},{"group":"container","id":1753,"name":"big box","capacity":8},{"id":2155,"name":"big emerald"},{"id":2669,"name":"big fish","stackable":1},{"id":2106,"name":"big flowerpot"},{"id":2156,"name":"big ruby"},{"id":2635,"name":"black bishop"},{"id":2633,"name":"black castle"},{"id":2624,"name":"black gamestone","stackable":1},{"id":2637,"name":"black king"},{"id":2634,"name":"black knight"},{"id":2632,"name":"black pawn"},{"id":2144,"name":"black pearl","stackable":1},{"id":2636,"name":"black queen"},{"group":"weapon","id":2529,"name":"black shield","type":"shield","attack":0,"defence":18},{"id":4852,"name":"black stone"},{"group":"writeable","id":1947,"name":"blank paper"},{"id":2260,"name":"blank rune"},{"group":"weapon","id":2523,"name":"blessed shield","type":"shield","attack":0,"defence":45},{"id":2798,"name":"blood herb","stackable":1},{"group":"fluid","id":2011,"name":"blue amphora"},{"group":"fluid","id":2007,"name":"blue bottle"},{"group":"fluid","id":2576,"name":"blue ewers"},{"id":2158,"name":"blue gem"},{"id":1681,"name":"blue pillow"},{"group":"armor","id":2656,"name":"blue robe","slot":"body","armor":11},{"id":2745,"name":"blue rose"},{"id":1686,"name":"blue round pillow"},{"id":1690,"name":"blue round pillow"},{"id":1872,"name":"blue tapestry"},{"id":1984,"name":"blue tome"},{"id":2677,"name":"blueberry","stackable":1},{"group":"ammunition","id":2543,"name":"bolt","type":"ammunition","attack":30,"stackable":1},{"id":2230,"name":"bone"},{"group":"weapon","id":2449,"name":"bone club","type":"club","attack":12,"defence":8},{"group":"key","id":2092,"name":"bone key"},{"group":"weapon","id":2541,"name":"bone shield","type":"shield","attack":0,"defence":20},{"group":"weapon","id":2450,"name":"bone sword","type":"sword","attack":14,"defence":10},{"id":1950,"name":"book"},{"id":1955,"name":"book"},{"id":1958,"name":"book"},{"id":1959,"name":"book"},{"id":1960,"name":"book"},{"id":1961,"name":"book"},{"id":1962,"name":"book"},{"id":1963,"name":"book"},{"id":1964,"name":"book"},{"id":1965,"name":"book"},{"id":1966,"name":"book"},{"id":1970,"name":"book"},{"id":1971,"name":"book"},{"id":1972,"name":"book"},{"id":1973,"name":"book"},{"id":1974,"name":"book"},{"id":1975,"name":"book"},{"id":1976,"name":"book"},{"id":1977,"name":"book"},{"id":1978,"name":"book"},{"id":1979,"name":"book"},{"id":1980,"name":"book"},{"id":1981,"name":"book"},{"id":2217,"name":"book"},{"id":2325,"name":"book"},{"group":"writeable","id":4855,"name":"book"},{"group":"container","id":1718,"name":"bookcase","capacity":6},{"group":"container","id":1719,"name":"bookcase","capacity":6},{"group":"container","id":1720,"name":"bookcase","capacity":6},{"group":"container","id":1721,"name":"bookcase","capacity":6},{"group":"container","id":1722,"name":"bookcase","capacity":6},{"group":"container","id":1723,"name":"bookcase","capacity":6},{"group":"container","id":3822,"name":"bookcase","capacity":8},{"group":"container","id":3823,"name":"bookcase","capacity":8},{"group":"container","id":3824,"name":"bookcase","capacity":8},{"group":"container","id":3825,"name":"bookcase","capacity":8},{"group":"container","id":3826,"name":"bookcase","capacity":8},{"group":"container","id":3827,"name":"bookcase","capacity":8},{"group":"container","id":3828,"name":"bookcase","capacity":8},{"group":"container","id":3829,"name":"bookcase","capacity":8},{"group":"container","id":3830,"name":"bookcase","capacity":8},{"group":"container","id":3831,"name":"bookcase","capacity":8},{"group":"container","id":3832,"name":"bookcase","capacity":8},{"group":"container","id":3833,"name":"bookcase","capacity":8},{"group":"container","id":3834,"name":"bookcase","capacity":8},{"group":"container","id":3835,"name":"bookcase","capacity":8},{"group":"armor","id":2195,"name":"boots of haste","slot":"feet","armor":0},{"group":"armor","id":2358,"name":"boots of waterwalking","slot":"feet","armor":0},{"group":"armor","id":2640,"name":"boots of waterwalking","slot":"feet","armor":0},{"id":4869,"name":"botanist's container"},{"id":4870,"name":"botanist's container"},{"id":4871,"name":"botanist's container"},{"id":4872,"name":"botanist's container"},{"group":"fluid","id":4839,"name":"bottle"},{"group":"weapon","id":2456,"name":"bow","slot":"twohand","type":"distance","attack":0,"defence":0},{"group":"fluid","id":2032,"name":"bowl"},{"id":2571,"name":"bowl"},{"id":2572,"name":"bowl"},{"id":2573,"name":"bowl"},{"group":"container","id":1738,"name":"box","capacity":15},{"group":"container","id":1741,"name":"box","capacity":8},{"group":"armor","id":2465,"name":"brass armor","slot":"body","armor":8},{"group":"armor","id":2460,"name":"brass helmet","slot":"head","armor":3},{"group":"armor","id":2478,"name":"brass legs","slot":"legs","armor":5},{"group":"weapon","id":2511,"name":"brass shield","type":"shield","attack":0,"defence":16},{"id":2689,"name":"bread","stackable":1},{"group":"weapon","id":2407,"name":"bright sword","type":"sword","attack":36,"defence":30},{"group":"weapon","id":2413,"name":"broad sword","slot":"twohand","type":"sword","attack":26,"defence":23},{"id":2318,"name":"broch"},{"group":"armor","id":2196,"name":"broken amulet","slot":"amulet","armor":0},{"id":2238,"name":"broken boots"},{"id":2010,"name":"broken bottle"},{"id":2022,"name":"broken bottle"},{"id":2024,"name":"broken brown glas"},{"id":2232,"name":"broken brown glas"},{"id":2233,"name":"broken green glas"},{"id":2350,"name":"broken hilt"},{"id":2228,"name":"broken pottery"},{"id":2234,"name":"broken sword"},{"group":"armor","id":2172,"name":"bronze amulet","slot":"amulet","armor":0},{"group":"armor","id":2126,"name":"bronzen necklace","slot":"amulet","armor":0,"charges":200},{"id":4873,"name":"brooch"},{"id":2122,"name":"brooches"},{"id":2324,"name":"broom"},{"id":2551,"name":"broom"},{"id":2691,"name":"brown bread","stackable":1},{"id":2789,"name":"brown mushroom","stackable":1},{"group":"fluid","id":2005,"name":"bucket"},{"group":"armor","id":2644,"name":"bunny slippers","slot":"feet","armor":0},{"id":2353,"name":"burning heart"},{"id":2246,"name":"burnt down firewood"},{"id":2239,"name":"burnt scroll"},{"group":"ammunition","id":2546,"name":"burst arrow","type":"ammunition","attack":0,"stackable":1},{"id":4865,"name":"butterfly conservation kit"},{"id":4866,"name":"butterfly conservation kit"},{"id":4867,"name":"butterfly conservation kit"},{"id":4868,"name":"butterfly conservation kit"},{"id":5089,"name":"butterfly conservation kit"},{"id":2041,"name":"candelabrum"},{"id":2042,"name":"candelabrum"},{"id":2043,"name":"candelabrum"},{"id":2057,"name":"candelabrum"},{"id":2047,"name":"candle"},{"id":2048,"name":"candle"},{"id":2049,"name":"candle"},{"id":2688,"name":"candy cane","stackable":1},{"group":"armor","id":2654,"name":"cape","slot":"body","armor":1},{"group":"weapon","id":2395,"name":"carlinsword","type":"sword","attack":15,"defence":13},{"id":2557,"name":"carpenter hammer"},{"id":2362,"name":"carrot","stackable":1},{"id":2684,"name":"carrot","stackable":1},{"group":"weapon","id":2535,"name":"castle shield","type":"shield","attack":0,"defence":28},{"group":"armor","id":2464,"name":"chain armor","slot":"body","armor":6},{"group":"armor","id":2458,"name":"chain helmet","slot":"head","armor":2},{"group":"armor","id":2648,"name":"chain trousers","slot":"legs","armor":3},{"group":"rune","id":2291,"name":"chameleon rune","maglevel":4},{"group":"armor","id":3971,"name":"charmer tiara","slot":"head","armor":2},{"id":2696,"name":"cheese"},{"id":2679,"name":"cherry","stackable":1},{"group":"container","id":1740,"name":"chest","capacity":15},{"group":"container","id":1747,"name":"chest","capacity":8},{"group":"container","id":1748,"name":"chest","capacity":8},{"group":"container","id":1749,"name":"chest","capacity":8},{"id":4267,"name":"chicken skeleton"},{"id":2568,"name":"cleaver"},{"group":"weapon","id":2423,"name":"clerical mace","type":"club","attack":28,"defence":15},{"id":2578,"name":"closed trap"},{"group":"weapon","id":2382,"name":"club","type":"club","attack":7,"defence":7},{"group":"armor","id":2209,"name":"clubring","slot":"ring","armor":0,"time":1800000},{"id":2212,"name":"clubring"},{"group":"armor","id":2651,"name":"coat","slot":"body","armor":1},{"id":3009,"name":"cobra skeleton"},{"id":2351,"name":"cobrafang dagger"},{"id":2678,"name":"coconut","stackable":1},{"group":"weapon","id":2404,"name":"combat knife","type":"sword","attack":8,"defence":6},{"group":"rune","id":2290,"name":"convince creature rune","maglevel":5},{"id":2347,"name":"cookbook"},{"id":2687,"name":"cookie","stackable":1},{"group":"weapon","id":2530,"name":"copper shield","type":"shield","attack":0,"defence":19},{"id":2686,"name":"corncob","stackable":1},{"group":"armor","id":2664,"name":"cowl","slot":"head","armor":1},{"group":"container","id":1739,"name":"crate","capacity":8},{"group":"armor","id":3982,"name":"crocodile boots","slot":"feet","armor":1},{"group":"weapon","id":2455,"name":"crossbow","slot":"twohand","type":"distance","attack":0,"defence":0},{"group":"weapon","id":2416,"name":"crowbar","type":"club","attack":6,"defence":6},{"id":2128,"name":"crown"},{"group":"armor","id":2487,"name":"crown armor","slot":"body","armor":13},{"group":"armor","id":2491,"name":"crown helmet","slot":"head","armor":7},{"group":"armor","id":2488,"name":"crown legs","slot":"legs","armor":8},{"group":"weapon","id":2519,"name":"crown shield","type":"shield","attack":0,"defence":32},{"group":"armor","id":2497,"name":"crusader helmet","slot":"head","armor":8},{"id":3030,"name":"crypt shambler skeleton"},{"group":"ammunition","id":2352,"name":"crystal arrow","type":"ammunition","attack":0},{"id":2192,"name":"crystal ball"},{"id":2160,"name":"crystal coin","stackable":1},{"group":"key","id":2090,"name":"crystal key"},{"group":"weapon","id":2445,"name":"crystal mace","type":"club","attack":38,"defence":16},{"group":"armor","id":2125,"name":"crystal necklace","slot":"amulet","armor":0},{"group":"armor","id":2124,"name":"crystal ring","slot":"ring","armor":0},{"id":2184,"name":"crystal wand"},{"id":1877,"name":"cuckoo clock"},{"id":1881,"name":"cuckoo clock"},{"group":"fluid","id":2013,"name":"cup"},{"group":"fluid","id":3941,"name":"cup"},{"group":"fluid","id":3942,"name":"cup"},{"group":"weapon","id":2379,"name":"dagger","type":"sword","attack":8,"defence":6},{"id":2115,"name":"damage piggy bank"},{"group":"weapon","id":2439,"name":"daramanian mace","type":"club","attack":21,"defence":12},{"group":"weapon","id":2440,"name":"daramanian waraxe","type":"axe","attack":39,"defence":15},{"group":"armor","id":2489,"name":"dark armor","slot":"body","armor":10},{"group":"armor","id":2490,"name":"dark helmet","slot":"head","armor":6},{"id":2792,"name":"dark mushroom","stackable":1},{"group":"weapon","id":2521,"name":"dark shield","type":"shield","attack":0,"defence":25},{"group":"container","id":3004,"name":"dead ancient scarab","capacity":8},{"group":"container","id":3005,"name":"dead ancient scarab","capacity":8},{"group":"container","id":3043,"name":"dead badger","capacity":8},{"group":"container","id":3044,"name":"dead badger","capacity":8},{"group":"container","id":2998,"name":"dead banshee","capacity":8},{"id":2999,"name":"dead banshee"},{"id":3000,"name":"dead banshee"},{"group":"container","id":4298,"name":"dead bat","capacity":8},{"id":4299,"name":"dead bat"},{"group":"container","id":2849,"name":"dead bear","capacity":8},{"group":"container","id":3109,"name":"dead bear","capacity":8},{"group":"container","id":2931,"name":"dead behemoth","capacity":8},{"group":"container","id":2932,"name":"dead behemoth","capacity":8},{"group":"container","id":2908,"name":"dead beholder","capacity":8},{"group":"container","id":2909,"name":"dead beholder","capacity":8},{"group":"container","id":2914,"name":"dead black sheep","capacity":8},{"group":"container","id":2915,"name":"dead black sheep","capacity":8},{"group":"container","id":3001,"name":"dead blue djinn","capacity":8},{"group":"container","id":3002,"name":"dead blue djinn","capacity":8},{"group":"container","id":3031,"name":"dead bonebeast","capacity":8},{"group":"container","id":2902,"name":"dead bug","capacity":8},{"id":2903,"name":"dead bug"},{"id":2904,"name":"dead bug"},{"id":4313,"name":"dead butterfly"},{"group":"container","id":4280,"name":"dead carniphila","capacity":8},{"group":"container","id":4289,"name":"dead centipede","capacity":8},{"group":"container","id":4265,"name":"dead chicken","capacity":8},{"id":4266,"name":"dead chicken"},{"id":3007,"name":"dead cobra"},{"id":3008,"name":"dead cobra"},{"group":"container","id":4253,"name":"dead crab","capacity":8},{"id":4254,"name":"dead crab"},{"id":4255,"name":"dead crab"},{"group":"container","id":4277,"name":"dead crocodile","capacity":8},{"group":"container","id":3028,"name":"dead crypt shambler","capacity":8},{"id":3029,"name":"dead crypt shambler"},{"group":"container","id":2808,"name":"dead cyclop","capacity":8},{"group":"container","id":3069,"name":"dead cyclop","capacity":8},{"group":"container","id":2835,"name":"dead deer","capacity":8},{"group":"container","id":2836,"name":"dead deer","capacity":8},{"group":"container","id":3095,"name":"dead deer","capacity":8},{"group":"container","id":3096,"name":"dead deer","capacity":8},{"group":"container","id":2916,"name":"dead demon","capacity":8},{"group":"container","id":2917,"name":"dead demon","capacity":8},{"group":"container","id":2809,"name":"dead demon skeleton","capacity":8},{"id":2922,"name":"dead demon skeleton"},{"id":2923,"name":"dead demon skeleton"},{"group":"container","id":2839,"name":"dead dog","capacity":8},{"group":"container","id":2840,"name":"dead dog","capacity":8},{"group":"container","id":3099,"name":"dead dog","capacity":8},{"group":"container","id":3100,"name":"dead dog","capacity":8},{"group":"container","id":2844,"name":"dead dragon","capacity":8},{"group":"container","id":2845,"name":"dead dragon","capacity":8},{"group":"container","id":3104,"name":"dead dragon","capacity":8},{"group":"container","id":3105,"name":"dead dragon","capacity":8},{"group":"container","id":2881,"name":"dead dragon lord","capacity":8},{"group":"container","id":2882,"name":"dead dragon lord","capacity":8},{"group":"container","id":2960,"name":"dead dwarf","capacity":8},{"group":"container","id":2961,"name":"dead dwarf","capacity":8},{"group":"container","id":2987,"name":"dead dwarf geomancer","capacity":8},{"group":"container","id":2988,"name":"dead dwarf geomancer","capacity":8},{"group":"container","id":2983,"name":"dead dwarf guard","capacity":8},{"group":"container","id":2984,"name":"dead dwarf guard","capacity":8},{"group":"container","id":2985,"name":"dead dwarf soldier","capacity":8},{"group":"container","id":2986,"name":"dead dwarf soldier","capacity":8},{"group":"container","id":4307,"name":"dead dworc fleshhunter","capacity":8},{"group":"container","id":4310,"name":"dead dworc venomsniper","capacity":8},{"group":"container","id":4304,"name":"dead dworc voodoomaster","capacity":8},{"group":"container","id":3037,"name":"dead efreets","capacity":8},{"group":"container","id":3038,"name":"dead efreets","capacity":8},{"group":"container","id":3052,"name":"dead elder beholder","capacity":8},{"group":"container","id":4295,"name":"dead elephant","capacity":8},{"group":"container","id":4296,"name":"dead elephant","capacity":8},{"group":"container","id":2945,"name":"dead elf","capacity":8},{"group":"container","id":2946,"name":"dead elf","capacity":8},{"group":"container","id":2979,"name":"dead elf arcanist","capacity":8},{"group":"container","id":2980,"name":"dead elf arcanist","capacity":8},{"group":"container","id":2981,"name":"dead elf scout","capacity":8},{"group":"container","id":2982,"name":"dead elf scout","capacity":8},{"group":"container","id":2886,"name":"dead fire devil","capacity":8},{"id":2887,"name":"dead fire devil"},{"group":"container","id":4301,"name":"dead flamingo","capacity":8},{"group":"container","id":2928,"name":"dead frost troll","capacity":8},{"group":"container","id":2929,"name":"dead frost troll","capacity":8},{"group":"container","id":3022,"name":"dead gargoyle","capacity":8},{"group":"container","id":3049,"name":"dead gazer","capacity":8},{"id":3050,"name":"dead gazer"},{"id":3051,"name":"dead gazer"},{"group":"container","id":2913,"name":"dead ghost","capacity":8},{"group":"container","id":2977,"name":"dead ghost","capacity":8},{"id":2978,"name":"dead ghost"},{"group":"container","id":3108,"name":"dead ghost","capacity":8},{"group":"container","id":2846,"name":"dead ghoul","capacity":8},{"group":"container","id":2853,"name":"dead ghoul","capacity":8},{"group":"container","id":3113,"name":"dead ghoul","capacity":8},{"id":3114,"name":"dead ghoul"},{"id":3115,"name":"dead ghoul"},{"group":"container","id":4323,"name":"dead giant butterfly","capacity":8},{"group":"container","id":4324,"name":"dead giant butterfly","capacity":8},{"group":"container","id":2857,"name":"dead giant spider","capacity":8},{"group":"container","id":2858,"name":"dead giant spider","capacity":8},{"group":"container","id":2940,"name":"dead goblin","capacity":8},{"group":"container","id":2941,"name":"dead goblin","capacity":8},{"group":"container","id":2989,"name":"dead green djinn","capacity":8},{"group":"container","id":2990,"name":"dead green djinn","capacity":8},{"group":"container","id":3058,"name":"dead human","capacity":8},{"group":"container","id":3059,"name":"dead human","capacity":8},{"group":"container","id":3065,"name":"dead human","capacity":8},{"group":"container","id":3066,"name":"dead human","capacity":8},{"group":"container","id":3128,"name":"dead human","capacity":8},{"group":"container","id":3129,"name":"dead human","capacity":8},{"id":3130,"name":"dead human"},{"id":3131,"name":"dead human"},{"id":3132,"name":"dead human"},{"group":"container","id":3019,"name":"dead hyaena","capacity":8},{"id":3020,"name":"dead hyaena"},{"group":"container","id":4283,"name":"dead hydra","capacity":8},{"group":"container","id":4284,"name":"dead hydra","capacity":8},{"group":"container","id":4268,"name":"dead kongra","capacity":8},{"group":"container","id":3010,"name":"dead larva","capacity":8},{"id":3011,"name":"dead larva"},{"id":3012,"name":"dead larva"},{"group":"container","id":3025,"name":"dead liche","capacity":8},{"group":"container","id":2889,"name":"dead lion","capacity":8},{"group":"container","id":4259,"name":"dead lizard sentinel","capacity":8},{"group":"container","id":4262,"name":"dead lizard snakecharmer","capacity":8},{"group":"container","id":4256,"name":"dead lizard templar","capacity":8},{"group":"container","id":3040,"name":"dead marids","capacity":8},{"group":"container","id":3041,"name":"dead marids","capacity":8},{"group":"container","id":4271,"name":"dead merlkin","capacity":8},{"group":"container","id":2830,"name":"dead minotaur","capacity":8},{"group":"container","id":2831,"name":"dead minotaur","capacity":8},{"group":"container","id":2832,"name":"dead minotaur","capacity":8},{"group":"container","id":2868,"name":"dead minotaur","capacity":8},{"group":"container","id":2873,"name":"dead minotaur","capacity":8},{"group":"container","id":3090,"name":"dead minotaur","capacity":8},{"group":"container","id":3091,"name":"dead minotaur","capacity":8},{"group":"container","id":2871,"name":"dead minotaur archer","capacity":8},{"group":"container","id":2872,"name":"dead minotaur archer","capacity":8},{"group":"container","id":2876,"name":"dead minotaur guard","capacity":8},{"group":"container","id":2877,"name":"dead minotaur guard","capacity":8},{"group":"container","id":2866,"name":"dead minotaur mage","capacity":8},{"group":"container","id":2867,"name":"dead minotaur mage","capacity":8},{"group":"container","id":2949,"name":"dead mummy","capacity":8},{"id":2950,"name":"dead mummy"},{"id":2951,"name":"dead mummy"},{"group":"container","id":2820,"name":"dead orc","capacity":8},{"id":2821,"name":"dead orc"},{"group":"container","id":3080,"name":"dead orc","capacity":8},{"id":3081,"name":"dead orc"},{"group":"container","id":2864,"name":"dead orc berserker","capacity":8},{"id":2865,"name":"dead orc berserker"},{"group":"container","id":2938,"name":"dead orc leader","capacity":8},{"id":2939,"name":"dead orc leader"},{"group":"container","id":2972,"name":"dead orc rider","capacity":8},{"group":"container","id":2973,"name":"dead orc rider","capacity":8},{"group":"container","id":2860,"name":"dead orc shaman","capacity":8},{"id":2861,"name":"dead orc shaman"},{"group":"container","id":2920,"name":"dead orc spearmen","capacity":8},{"id":2921,"name":"dead orc spearmen"},{"group":"container","id":2967,"name":"dead orc warlord","capacity":8},{"group":"container","id":2968,"name":"dead orc warlord","capacity":8},{"group":"container","id":2862,"name":"dead orc warrior","capacity":8},{"id":2863,"name":"dead orc warrior"},{"group":"container","id":4286,"name":"dead panda","capacity":8},{"group":"container","id":4314,"name":"dead parrot","capacity":8},{"id":4315,"name":"dead parrot"},{"group":"container","id":2935,"name":"dead pig","capacity":8},{"group":"container","id":2936,"name":"dead pig","capacity":8},{"group":"container","id":2848,"name":"dead poison spider","capacity":8},{"id":2885,"name":"dead poison spider"},{"id":2944,"name":"dead poison spider"},{"group":"container","id":2893,"name":"dead polar bear","capacity":8},{"group":"container","id":2992,"name":"dead rabbit","capacity":8},{"id":2993,"name":"dead rabbit"},{"group":"container","id":3119,"name":"dead rabbit","capacity":8},{"id":3120,"name":"dead rabbit"},{"group":"container","id":2813,"name":"dead rat","capacity":8},{"id":2814,"name":"dead rat"},{"group":"container","id":3073,"name":"dead rat","capacity":8},{"id":3074,"name":"dead rat"},{"group":"container","id":2824,"name":"dead rotworm","capacity":8},{"id":2964,"name":"dead rotworm"},{"group":"container","id":3084,"name":"dead rotworm","capacity":8},{"group":"container","id":3013,"name":"dead scarab","capacity":8},{"id":3014,"name":"dead scarab"},{"id":3015,"name":"dead scarab"},{"group":"container","id":2897,"name":"dead scorpion","capacity":8},{"id":2898,"name":"dead scorpion"},{"id":2965,"name":"dead scorpion"},{"group":"container","id":2905,"name":"dead sheep","capacity":8},{"group":"container","id":2906,"name":"dead sheep","capacity":8},{"group":"container","id":4274,"name":"dead sibang","capacity":8},{"group":"container","id":2843,"name":"dead skeleton","capacity":8},{"group":"container","id":2975,"name":"dead skeleton","capacity":8},{"id":2976,"name":"dead skeleton"},{"group":"container","id":3103,"name":"dead skeleton","capacity":8},{"group":"container","id":3046,"name":"dead skunk","capacity":8},{"id":3047,"name":"dead skunk"},{"group":"container","id":3016,"name":"dead slain pharaoh","capacity":8},{"group":"container","id":3017,"name":"dead slain pharaoh","capacity":8},{"group":"container","id":3034,"name":"dead slain pharaoh","capacity":8},{"group":"container","id":3035,"name":"dead slain pharaoh","capacity":8},{"id":2817,"name":"dead snake"},{"id":2818,"name":"dead snake"},{"id":2819,"name":"dead snake"},{"id":3077,"name":"dead snake"},{"id":3078,"name":"dead snake"},{"id":3079,"name":"dead snake"},{"group":"container","id":2807,"name":"dead spider","capacity":8},{"id":2822,"name":"dead spider"},{"id":2823,"name":"dead spider"},{"group":"container","id":3068,"name":"dead spider","capacity":8},{"id":3082,"name":"dead spider"},{"id":3083,"name":"dead spider"},{"group":"container","id":4326,"name":"dead spit nettle","capacity":8},{"group":"container","id":4327,"name":"dead spit nettle","capacity":8},{"group":"container","id":2952,"name":"dead stone golem","capacity":8},{"group":"container","id":2953,"name":"dead stone golem","capacity":8},{"group":"container","id":2995,"name":"dead swamp troll","capacity":8},{"id":2996,"name":"dead swamp troll"},{"group":"container","id":4320,"name":"dead tarantula","capacity":8},{"group":"container","id":4317,"name":"dead terror bird","capacity":8},{"group":"container","id":4292,"name":"dead tiger","capacity":8},{"group":"container","id":2806,"name":"dead troll","capacity":8},{"id":2810,"name":"dead troll"},{"id":2812,"name":"dead troll"},{"group":"container","id":3067,"name":"dead troll","capacity":8},{"id":3070,"name":"dead troll"},{"group":"container","id":2956,"name":"dead vampire","capacity":8},{"group":"container","id":2957,"name":"dead vampire","capacity":8},{"id":2958,"name":"dead vampire"},{"group":"container","id":2969,"name":"dead war wolf","capacity":8},{"group":"container","id":2970,"name":"dead war wolf","capacity":8},{"group":"container","id":2899,"name":"dead wasp","capacity":8},{"id":2900,"name":"dead wasp"},{"id":2901,"name":"dead wasp"},{"group":"container","id":2924,"name":"dead winter wolf","capacity":8},{"group":"container","id":2925,"name":"dead winter wolf","capacity":8},{"group":"container","id":2826,"name":"dead wolf","capacity":8},{"group":"container","id":2827,"name":"dead wolf","capacity":8},{"group":"container","id":3086,"name":"dead wolf","capacity":8},{"group":"container","id":3087,"name":"dead wolf","capacity":8},{"group":"container","id":3055,"name":"dead yeti","capacity":8},{"group":"container","id":2837,"name":"deer skeleton","capacity":8},{"id":2838,"name":"deer skeleton"},{"group":"container","id":3097,"name":"deer skeleton","capacity":8},{"id":3098,"name":"deer skeleton"},{"group":"armor","id":2494,"name":"demon armor","slot":"body","armor":16},{"group":"armor","id":2493,"name":"demon helmet","slot":"head","armor":10},{"group":"armor","id":2495,"name":"demon legs","slot":"legs","armor":9},{"group":"weapon","id":2520,"name":"demon shield","type":"shield","attack":0,"defence":35},{"group":"container","id":2594,"name":"depot chest","capacity":30},{"group":"rune","id":2310,"name":"desintegrate rune","maglevel":65535},{"group":"rune","id":2261,"name":"destroy field rune","maglevel":3},{"group":"armor","id":2462,"name":"devil helmet","slot":"head","armor":7},{"id":2237,"name":"dirty cape"},{"id":2220,"name":"dirty fur"},{"group":"weapon","id":2451,"name":"djinn blade","type":"sword","attack":38,"defence":22},{"group":"writeable","id":1952,"name":"document"},{"id":1968,"name":"document"},{"id":2329,"name":"document"},{"id":2841,"name":"dog skeleton"},{"id":2842,"name":"dog skeleton"},{"id":3101,"name":"dog skeleton"},{"id":3102,"name":"dog skeleton"},{"id":2110,"name":"doll"},{"id":2322,"name":"doll"},{"group":"weapon","id":2387,"name":"double axe","slot":"twohand","type":"axe","attack":35,"defence":12},{"group":"armor","id":2485,"name":"doublet","slot":"body","armor":2},{"id":2693,"name":"dough","stackable":1},{"id":2328,"name":"dragon egg","stackable":1},{"id":2672,"name":"dragon ham","stackable":1},{"group":"weapon","id":2434,"name":"dragon hammer","type":"club","attack":32,"defence":20},{"group":"weapon","id":2414,"name":"dragon lance","slot":"twohand","type":"axe","attack":47,"defence":16},{"group":"container","id":2883,"name":"dragon lord skeleton","capacity":8},{"group":"armor","id":2201,"name":"dragon necklace","slot":"amulet","armor":0,"charges":200},{"group":"armor","id":2506,"name":"dragon scale helmet","slot":"head","armor":0},{"group":"armor","id":2469,"name":"dragon scale legs","slot":"legs","armor":10},{"group":"armor","id":2492,"name":"dragon scale mail","slot":"body","armor":15},{"group":"weapon","id":2516,"name":"dragon shield","type":"shield","attack":0,"defence":31},{"group":"container","id":3106,"name":"dragon skeleton","capacity":8},{"group":"container","id":1714,"name":"drawer","capacity":8},{"group":"container","id":1715,"name":"drawer","capacity":8},{"group":"container","id":1716,"name":"drawer","capacity":8},{"group":"container","id":1717,"name":"drawer","capacity":8},{"group":"container","id":1724,"name":"drawer","capacity":8},{"group":"container","id":1725,"name":"drawer","capacity":8},{"group":"container","id":1726,"name":"drawer","capacity":8},{"group":"container","id":1727,"name":"drawer","capacity":8},{"group":"armor","id":2658,"name":"dress","slot":"body","armor":0},{"id":2073,"name":"drum"},{"id":3951,"name":"drum"},{"id":3953,"name":"drum"},{"id":2962,"name":"dwarf skeleton"},{"id":2963,"name":"dwarf skeleton"},{"group":"armor","id":2213,"name":"dwarfenring","slot":"ring","armor":0},{"id":2215,"name":"dwarfenring"},{"group":"weapon","id":2435,"name":"dwarfish axe","type":"axe","attack":31,"defence":19},{"group":"weapon","id":2525,"name":"dwarfish shield","type":"shield","attack":0,"defence":26},{"group":"armor","id":2503,"name":"dwarven armor","slot":"body","armor":10},{"group":"armor","id":2502,"name":"dwarven helmet","slot":"head","armor":6},{"group":"armor","id":2504,"name":"dwarven legs","slot":"legs","armor":6},{"id":2141,"name":"eagle amulet"},{"group":"weapon","id":2538,"name":"eagle shield","type":"shield","attack":0,"defence":0},{"id":4863,"name":"ectoplasta container"},{"id":4864,"name":"ectoplasta container"},{"id":2695,"name":"egg","stackable":1},{"id":2139,"name":"egipcian amulet"},{"id":2137,"name":"egipcian present"},{"group":"container","id":4252,"name":"elephant skeleton","capacity":8},{"id":3956,"name":"elephant tusk","stackable":1},{"id":2947,"name":"elf skeleton"},{"id":2948,"name":"elf skeleton"},{"group":"armor","id":2198,"name":"elven amulet","slot":"amulet","armor":0,"charges":50},{"group":"armor","id":2505,"name":"elven armor","slot":"body","armor":15},{"group":"armor","id":2507,"name":"elven legs","slot":"legs","armor":10},{"group":"armor","id":2127,"name":"emerald bangle","slot":"ring","armor":0},{"group":"rune","id":2262,"name":"energy bomb rune","maglevel":10},{"group":"rune","id":2277,"name":"energy field rune","maglevel":3},{"group":"rune","id":2279,"name":"energy wall rune","maglevel":9},{"group":"armor","id":2167,"name":"energyring","slot":"ring","armor":0,"time":600000},{"id":2204,"name":"energyring"},{"group":"rune","id":2292,"name":"envenom rune","maglevel":4},{"id":4992,"name":"exotic butterfly"},{"id":4993,"name":"exotic butterfly"},{"id":4994,"name":"exotic butterfly"},{"id":2107,"name":"exotic flower"},{"group":"rune","id":2313,"name":"explosion rune","maglevel":6},{"id":2076,"name":"fanfare"},{"id":5015,"name":"fe explosion rune"},{"id":5014,"name":"fe fireball rune"},{"group":"armor","id":3970,"name":"feather headdress","slot":"head","armor":2},{"id":2801,"name":"fern","stackable":1},{"group":"weapon","id":2432,"name":"fire axe","type":"axe","attack":38,"defence":16},{"id":2888,"name":"fire devil skeleton"},{"group":"rune","id":2301,"name":"fire field rune","maglevel":1},{"id":2795,"name":"fire mushroom","stackable":1},{"group":"weapon","id":2392,"name":"fire sword","type":"sword","attack":35,"defence":20},{"group":"rune","id":2303,"name":"fire wall rune","maglevel":3},{"group":"rune","id":2302,"name":"fireball rune","maglevel":2},{"group":"rune","id":2305,"name":"firebomb rune","maglevel":5},{"id":2667,"name":"fish","stackable":1},{"id":2226,"name":"fishbone"},{"id":2580,"name":"fishing rod"},{"id":2240,"name":"fishremains"},{"id":2692,"name":"flour","stackable":1},{"id":4849,"name":"flour","stackable":1},{"id":2102,"name":"flower bowl"},{"id":2070,"name":"flute"},{"id":2564,"name":"fork"},{"id":2930,"name":"frost troll skeleton"},{"id":2361,"name":"frozen starlight"},{"id":3901,"name":"furniture construction kit"},{"id":3902,"name":"furniture construction kit"},{"id":3903,"name":"furniture construction kit"},{"id":3904,"name":"furniture construction kit"},{"id":3905,"name":"furniture construction kit"},{"id":3906,"name":"furniture construction kit"},{"id":3907,"name":"furniture construction kit"},{"id":3908,"name":"furniture construction kit"},{"id":3909,"name":"furniture construction kit"},{"id":3910,"name":"furniture construction kit"},{"id":3911,"name":"furniture construction kit"},{"id":3912,"name":"furniture construction kit"},{"id":3913,"name":"furniture construction kit"},{"id":3914,"name":"furniture construction kit"},{"id":3915,"name":"furniture construction kit"},{"id":3916,"name":"furniture construction kit"},{"id":3917,"name":"furniture construction kit"},{"id":3918,"name":"furniture construction kit"},{"id":3919,"name":"furniture construction kit"},{"id":3920,"name":"furniture construction kit"},{"id":3921,"name":"furniture construction kit"},{"id":3922,"name":"furniture construction kit"},{"id":3923,"name":"furniture construction kit"},{"id":3924,"name":"furniture construction kit"},{"id":3925,"name":"furniture construction kit"},{"id":3926,"name":"furniture construction kit"},{"id":3927,"name":"furniture construction kit"},{"id":3928,"name":"furniture construction kit"},{"id":3929,"name":"furniture construction kit"},{"id":3930,"name":"furniture construction kit"},{"id":3931,"name":"furniture construction kit"},{"id":3932,"name":"furniture construction kit"},{"id":3933,"name":"furniture construction kit"},{"id":3934,"name":"furniture construction kit"},{"id":3935,"name":"furniture construction kit"},{"id":3936,"name":"furniture construction kit"},{"id":3937,"name":"furniture construction kit"},{"id":3938,"name":"furniture construction kit"},{"group":"container","id":5086,"name":"furniture construction kit","capacity":8},{"group":"container","id":5087,"name":"furniture construction kit","capacity":8},{"group":"container","id":5088,"name":"furniture construction kit","capacity":8},{"group":"armor","id":2199,"name":"garlic necklace","slot":"amulet","armor":0,"charges":150},{"id":2854,"name":"ghoul skeleton"},{"id":2855,"name":"ghoul skeleton"},{"id":2856,"name":"ghoul skeleton"},{"id":3116,"name":"ghoul skeleton"},{"group":"weapon","id":2393,"name":"giant sword","slot":"twohand","type":"sword","attack":46,"defence":22},{"group":"rune","id":2300,"name":"GMblock","maglevel":65535},{"id":2760,"name":"goat grass"},{"id":2942,"name":"goblin skeleton"},{"id":2943,"name":"goblin skeleton"},{"id":2100,"name":"god flowers"},{"id":2148,"name":"gold coin","stackable":1},{"id":2157,"name":"gold nugget","stackable":1},{"group":"armor","id":2179,"name":"gold ring","slot":"ring","armor":0},{"group":"armor","id":2130,"name":"golden amulet","slot":"amulet","armor":0},{"group":"armor","id":2466,"name":"golden armor","slot":"body","armor":14},{"group":"armor","id":2646,"name":"golden boots","slot":"feet","armor":4},{"group":"armor","id":2471,"name":"golden helmet","slot":"head","armor":12},{"group":"key","id":2091,"name":"golden key"},{"group":"armor","id":2470,"name":"golden legs","slot":"legs","armor":9},{"group":"weapon","id":2437,"name":"golden mace","type":"club","attack":50,"defence":20},{"group":"fluid","id":2033,"name":"golden mug"},{"group":"weapon","id":2418,"name":"golden sickle","type":"axe","attack":13,"defence":6},{"id":2258,"name":"golden trash"},{"id":2681,"name":"grape"},{"id":2747,"name":"grave flower"},{"group":"weapon","id":2415,"name":"great axe","slot":"twohand","type":"axe","attack":52,"defence":22},{"group":"rune","id":2304,"name":"great fireball rune","maglevel":4},{"group":"weapon","id":2443,"name":"great halberd","slot":"twohand","type":"axe","attack":48,"defence":14},{"group":"weapon","id":2522,"name":"great shield","type":"shield","attack":0,"defence":38},{"group":"fluid","id":2577,"name":"green ewers"},{"group":"fluid","id":2009,"name":"green flask"},{"id":1679,"name":"green pillow"},{"id":1688,"name":"green round pillow"},{"id":1860,"name":"green tapestry"},{"id":1983,"name":"green tome"},{"group":"armor","id":2652,"name":"green tunic","slot":"body","armor":1},{"id":2796,"name":"greenmushroom","stackable":1},{"group":"fluid","id":2574,"name":"grey ewers"},{"id":1985,"name":"grey tome"},{"group":"weapon","id":2533,"name":"griffin shield","type":"shield","attack":0,"defence":29},{"group":"weapon","id":2427,"name":"guardian halberd","slot":"twohand","type":"axe","attack":46,"defence":15},{"group":"weapon","id":2515,"name":"guardians shield","type":"shield","attack":0,"defence":30},{"id":2552,"name":"hacket"},{"group":"weapon","id":2381,"name":"halberd","slot":"twohand","type":"axe","attack":35,"defence":14},{"id":2096,"name":"halloween pumpkin"},{"id":2097,"name":"halloween pumpkin"},{"id":2671,"name":"ham","stackable":1},{"group":"weapon","id":2444,"name":"hammer of wrath","type":"club","attack":48,"defence":12},{"group":"weapon","id":2380,"name":"hand axe","type":"axe","attack":10,"defence":5},{"id":2218,"name":"hand monk amulet"},{"group":"weapon","id":2388,"name":"hatchet","type":"axe","attack":15,"defence":8},{"group":"weapon","id":3962,"name":"hatchet lizard","type":"axe","attack":28,"defence":8},{"id":1685,"name":"heart pillow"},{"group":"weapon","id":2442,"name":"heavy machete","type":"sword","attack":16,"defence":10},{"group":"rune","id":2311,"name":"heavy magic missile rune","maglevel":1},{"group":"armor","id":2342,"name":"helmet of the ancients","slot":"head","armor":8},{"group":"armor","id":2343,"name":"helmet of the ancients","slot":"head","armor":11},{"group":"armor","id":2660,"name":"hidden turbant","slot":"head","armor":1},{"id":2140,"name":"holy scarab"},{"id":2103,"name":"honey flower"},{"id":2079,"name":"horn"},{"id":2332,"name":"horn"},{"id":3952,"name":"horn"},{"id":3957,"name":"horn"},{"group":"armor","id":2496,"name":"horned helmet","slot":"head","armor":11},{"group":"armor","id":3969,"name":"horseman helmet","slot":"head","armor":6},{"id":3060,"name":"human skeleton"},{"id":3061,"name":"human skeleton"},{"id":3062,"name":"human skeleton"},{"id":3063,"name":"human skeleton"},{"id":3064,"name":"human skeleton"},{"id":3133,"name":"human skeleton"},{"id":3134,"name":"human skeleton"},{"group":"weapon","id":3965,"name":"hunting spear","type":"axe","attack":18,"defence":8},{"id":3021,"name":"hyaena skeleton"},{"id":4850,"name":"hydra egg"},{"group":"container","id":4875,"name":"hydra eggs","capacity":8},{"group":"weapon","id":2396,"name":"ice rapier","type":"sword","attack":30,"defence":1},{"id":4848,"name":"ice stalagmite"},{"id":2600,"name":"inkwell"},{"group":"rune","id":2265,"name":"intense healing rune","maglevel":1},{"group":"weapon","id":2422,"name":"iron hammer","type":"club","attack":18,"defence":10},{"group":"weapon","id":4846,"name":"iron hammer","type":"","attack":18,"defence":10},{"group":"armor","id":2459,"name":"iron helmet","slot":"head","armor":5},{"group":"armor","id":2650,"name":"jacket","slot":"body","armor":1},{"group":"fluid","id":2014,"name":"jug"},{"group":"weapon","id":2412,"name":"katana","type":"sword","attack":16,"defence":12},{"group":"weapon","id":2403,"name":"knife","type":"sword","attack":7,"defence":5},{"id":2566,"name":"knife"},{"group":"armor","id":2476,"name":"knight armor","slot":"body","armor":12},{"group":"weapon","id":2430,"name":"knight axe","type":"axe","attack":33,"defence":21},{"group":"armor","id":2477,"name":"knight legs","slot":"legs","armor":8},{"group":"writeable","id":2599,"name":"label"},{"group":"armor","id":2500,"name":"lady armor","slot":"body","armor":11},{"group":"armor","id":2499,"name":"lady helmet","slot":"head","armor":7},{"id":2044,"name":"lamp"},{"id":2045,"name":"lamp"},{"id":2046,"name":"lamp"},{"group":"fluid","id":2034,"name":"large amphora"},{"group":"armor","id":2467,"name":"leather armor","slot":"body","armor":4},{"group":"armor","id":2643,"name":"leather boots","slot":"feet","armor":1},{"group":"armor","id":2461,"name":"leather helmet","slot":"head","armor":1},{"group":"armor","id":2649,"name":"leather trousers","slot":"legs","armor":1},{"id":2244,"name":"leaves"},{"id":2245,"name":"leaves"},{"group":"armor","id":2480,"name":"legion helmet","slot":"head","armor":4},{"group":"armor","id":3968,"name":"leopard armor","slot":"body","armor":9},{"group":"writeable","id":2597,"name":"letter"},{"group":"weapon","id":3961,"name":"liche staff","type":"club","attack":25,"defence":15},{"id":2177,"name":"life crystal"},{"id":4851,"name":"life crystal"},{"group":"armor","id":2168,"name":"lifering","slot":"ring","armor":0},{"id":2205,"name":"lifering"},{"group":"rune","id":2287,"name":"light magic missile rune","maglevel":65535},{"group":"container","id":1732,"name":"locker","capacity":8},{"group":"container","id":1733,"name":"locker","capacity":8},{"group":"container","id":1734,"name":"locker","capacity":8},{"group":"container","id":1735,"name":"locker","capacity":8},{"group":"container","id":2589,"name":"locker","capacity":30},{"group":"container","id":2590,"name":"locker","capacity":30},{"group":"container","id":2591,"name":"locker","capacity":30},{"group":"container","id":2592,"name":"locker","capacity":30},{"group":"weapon","id":2397,"name":"longsword","type":"sword","attack":17,"defence":14},{"id":2072,"name":"lute"},{"id":2071,"name":"lyre"},{"group":"weapon","id":2398,"name":"mace","type":"club","attack":16,"defence":11},{"group":"weapon","id":2420,"name":"machete","type":"sword","attack":12,"defence":9},{"id":2162,"name":"magic lightwand"},{"id":2163,"name":"magic lightwand"},{"group":"weapon","id":2390,"name":"magic longsword","slot":"twohand","type":"sword","attack":55,"defence":40},{"group":"armor","id":2472,"name":"magic plate armor","slot":"body","armor":17},{"group":"weapon","id":2433,"name":"magic staff","slot":"twohand","type":"magic","attack":35,"defence":20},{"group":"weapon","id":2400,"name":"magic sword","type":"sword","attack":48,"defence":35},{"group":"rune","id":2293,"name":"magic wall rune","maglevel":9},{"id":2323,"name":"magician hat"},{"group":"armor","id":2662,"name":"magician hat","slot":"head","armor":1},{"id":1956,"name":"map"},{"id":1957,"name":"map"},{"id":2501,"name":"mask"},{"group":"weapon","id":2514,"name":"mastermind shield","type":"shield","attack":0,"defence":37},{"id":2666,"name":"meat","stackable":1},{"group":"weapon","id":2536,"name":"medusa shield","type":"shield","attack":0,"defence":33},{"id":2682,"name":"melon"},{"id":2256,"name":"metal trash"},{"id":2257,"name":"metal trash"},{"group":"armor","id":2164,"name":"mightring","slot":"ring","armor":0,"charges":20},{"id":2178,"name":"mind stone"},{"id":2833,"name":"minotaur skeleton"},{"id":2834,"name":"minotaur skeleton"},{"id":2869,"name":"minotaur skeleton"},{"id":2870,"name":"minotaur skeleton"},{"id":2874,"name":"minotaur skeleton"},{"id":2875,"name":"minotaur skeleton"},{"group":"container","id":2878,"name":"minotaur skeleton","capacity":8},{"id":2879,"name":"minotaur skeleton"},{"id":2880,"name":"minotaur skeleton"},{"group":"container","id":3092,"name":"minotaur skeleton","capacity":8},{"id":3093,"name":"minotaur skeleton"},{"id":3094,"name":"minotaur skeleton"},{"id":2560,"name":"mirror"},{"id":2235,"name":"moldy cheese"},{"id":2741,"name":"moonflower"},{"id":2186,"name":"moonlight rod"},{"group":"weapon","id":2394,"name":"morning star","type":"club","attack":25,"defence":11},{"group":"fluid","id":2012,"name":"mug"},{"id":2790,"name":"mushroom","stackable":1},{"id":2791,"name":"mushroom","stackable":1},{"id":2793,"name":"mushroom","stackable":1},{"id":2794,"name":"mushroom","stackable":1},{"id":2349,"name":"music piece"},{"id":2194,"name":"mysterious fetish"},{"group":"armor","id":2663,"name":"mystic turban","slot":"head","armor":1},{"group":"weapon","id":2426,"name":"naginata","slot":"twohand","type":"axe","attack":39,"defence":19},{"group":"armor","id":2508,"name":"native armor","slot":"body","armor":1},{"group":"armor","id":2486,"name":"noble armor","slot":"body","armor":11},{"group":"weapon","id":2425,"name":"obsidian lance","slot":"twohand","type":"axe","attack":34,"defence":10},{"id":2344,"name":"oil lamp"},{"id":2221,"name":"old twig"},{"id":5022,"name":"omruc poisonarrow rune","stackable":1},{"id":2579,"name":"open trap"},{"id":2675,"name":"orange","stackable":1},{"group":"key","id":2089,"name":"orange key"},{"id":1682,"name":"orange pillow"},{"id":2759,"name":"orange star"},{"id":1866,"name":"orange tapestry"},{"id":2176,"name":"orb"},{"id":2966,"name":"orc skeleton"},{"group":"weapon","id":2428,"name":"orcish axe","type":"axe","attack":23,"defence":12},{"id":2354,"name":"ornamented ankh"},{"group":"weapon","id":2524,"name":"ornamented shield","type":"shield","attack":0,"defence":22},{"id":2569,"name":"oven spatula"},{"id":2563,"name":"pan"},{"id":5080,"name":"panda bear"},{"id":2074,"name":"panpipes"},{"id":1954,"name":"paper"},{"group":"writeable","id":4853,"name":"paper"},{"group":"writeable","id":4854,"name":"paper"},{"group":"rune","id":2278,"name":"paralyze rune","maglevel":18},{"group":"container","id":2595,"name":"parcel","capacity":10},{"group":"writeable","id":1948,"name":"parchment"},{"group":"writeable","id":1951,"name":"parchment"},{"id":1953,"name":"parchment"},{"id":1967,"name":"parchment"},{"group":"writeable","id":4842,"name":"parchment"},{"group":"writeable","id":4857,"name":"parchment"},{"id":4316,"name":"parrot skeleton"},{"id":2673,"name":"pears","stackable":1},{"group":"weapon","id":2539,"name":"phoenix shield","type":"shield","attack":0,"defence":37},{"id":2553,"name":"pick"},{"id":4856,"name":"pick"},{"id":4874,"name":"pick"},{"id":1852,"name":"picture"},{"id":1853,"name":"picture"},{"id":1854,"name":"picture"},{"id":2335,"name":"piece of helmet of the ancient"},{"id":2336,"name":"piece of helmet of the ancient"},{"id":2337,"name":"piece of helmet of the ancient"},{"id":2338,"name":"piece of helmet of the ancient"},{"id":2339,"name":"piece of helmet of the ancient"},{"id":2340,"name":"piece of helmet of the ancient"},{"id":2341,"name":"piece of helmet of the ancient"},{"id":2225,"name":"pieces of iron"},{"id":2937,"name":"pig skeleton"},{"id":2114,"name":"piggy bank"},{"id":2548,"name":"pitch fork"},{"group":"weapon","id":2542,"name":"plasma shield","type":"shield","attack":0,"defence":36},{"id":2035,"name":"plate"},{"id":2136,"name":"plate amulet"},{"group":"armor","id":2463,"name":"plate armor","slot":"body","armor":10},{"group":"armor","id":2647,"name":"plate legs","slot":"legs","armor":7},{"group":"weapon","id":2510,"name":"plate shield","type":"shield","attack":0,"defence":17},{"group":"armor","id":2171,"name":"platinum amulet","slot":"amulet","armor":2},{"id":2152,"name":"platinum coin","stackable":1},{"id":2366,"name":"plume"},{"group":"ammunition","id":2545,"name":"poison arrow","type":"ammunition","attack":10,"stackable":1},{"group":"weapon","id":2411,"name":"poison dagger","type":"sword","attack":18,"defence":8},{"group":"rune","id":2285,"name":"poison field rune","maglevel":0},{"group":"rune","id":2289,"name":"poison wall rune","maglevel":5},{"group":"rune","id":2286,"name":"poisonbomb rune","maglevel":4},{"id":2078,"name":"post horn"},{"id":2364,"name":"post horn"},{"group":"armor","id":2665,"name":"post officers hat","slot":"head","armor":1},{"group":"fluid","id":2562,"name":"pot"},{"id":2104,"name":"potted flower"},{"id":2803,"name":"powder herb","stackable":1},{"group":"ammunition","id":2547,"name":"power bolt","type":"ammunition","attack":50,"stackable":1},{"group":"armor","id":2166,"name":"powerring","slot":"ring","armor":0,"time":1800000},{"id":2203,"name":"powerring"},{"group":"container","id":1990,"name":"present","capacity":5},{"group":"container","id":2331,"name":"present","capacity":5},{"group":"armor","id":2200,"name":"protection amulet","slot":"amulet","armor":0,"charges":250},{"id":2683,"name":"pumpkin"},{"id":1982,"name":"purpel tome"},{"group":"key","id":2086,"name":"purple key"},{"id":1678,"name":"purple pillow"},{"id":1692,"name":"purple round pillow"},{"id":1857,"name":"purple tapestry"},{"id":2181,"name":"quagmire rod"},{"id":2355,"name":"rabbit present"},{"id":2994,"name":"rabbit skeleton"},{"id":3121,"name":"rabbit skeleton"},{"id":2549,"name":"rake"},{"group":"weapon","id":2384,"name":"rapier","type":"sword","attack":10,"defence":8},{"id":2815,"name":"rat skeleton"},{"id":2816,"name":"rat skeleton"},{"id":3075,"name":"rat skeleton"},{"id":3076,"name":"rat skeleton"},{"id":2363,"name":"red apple"},{"id":2788,"name":"red mushroom","stackable":1},{"id":1680,"name":"red pillow"},{"group":"armor","id":2655,"name":"red robe","slot":"body","armor":1},{"id":2744,"name":"red rose"},{"id":1687,"name":"red round pillow"},{"id":1691,"name":"red round pillow"},{"id":1869,"name":"red tapestry"},{"id":1986,"name":"red tome"},{"group":"armor","id":2653,"name":"red tunic","slot":"body","armor":2},{"group":"armor","id":2214,"name":"ring of healing","slot":"ring","armor":0},{"id":2216,"name":"ring of healing"},{"group":"armor","id":2123,"name":"ring of the skies","slot":"ring","armor":0},{"group":"armor","id":2357,"name":"ring of the skies","slot":"ring","armor":0},{"group":"weapon","id":3964,"name":"ripper lance","type":"axe","attack":28,"defence":7},{"id":2690,"name":"roll","stackable":1},{"id":2570,"name":"rolling pin"},{"id":2120,"name":"rope"},{"group":"weapon","id":2527,"name":"rose shield","type":"shield","attack":0,"defence":27},{"id":2227,"name":"rotten meat"},{"id":2077,"name":"royal fanfare"},{"group":"armor","id":2498,"name":"royal helmet","slot":"head","armor":9},{"id":2223,"name":"rubbish"},{"id":2224,"name":"rubbish"},{"id":2241,"name":"rubbish"},{"id":2242,"name":"rubbish"},{"id":2243,"name":"rubbish"},{"group":"armor","id":2133,"name":"ruby necklace","slot":"amulet","armor":0},{"group":"rune","id":2264,"name":"rune","maglevel":0},{"group":"rune","id":2267,"name":"rune","maglevel":1},{"group":"rune","id":2269,"name":"rune","maglevel":0},{"group":"rune","id":2270,"name":"rune","maglevel":0},{"group":"rune","id":2272,"name":"rune","maglevel":0},{"group":"rune","id":2274,"name":"rune","maglevel":0},{"group":"rune","id":2275,"name":"rune","maglevel":0},{"group":"rune","id":2276,"name":"rune","maglevel":0},{"group":"rune","id":2280,"name":"rune","maglevel":0},{"group":"rune","id":2281,"name":"rune","maglevel":0},{"group":"rune","id":2282,"name":"rune","maglevel":0},{"group":"rune","id":2283,"name":"rune","maglevel":0},{"group":"rune","id":2284,"name":"rune","maglevel":0},{"group":"rune","id":2288,"name":"rune","maglevel":0},{"group":"rune","id":2294,"name":"rune","maglevel":0},{"group":"rune","id":2295,"name":"rune","maglevel":0},{"group":"rune","id":2296,"name":"rune","maglevel":0},{"group":"rune","id":2297,"name":"rune","maglevel":0},{"group":"rune","id":2298,"name":"rune","maglevel":0},{"group":"rune","id":2299,"name":"rune","maglevel":0},{"group":"rune","id":2306,"name":"rune","maglevel":0},{"group":"rune","id":2307,"name":"rune","maglevel":0},{"group":"rune","id":2309,"name":"rune","maglevel":0},{"group":"rune","id":2312,"name":"rune","maglevel":0},{"group":"rune","id":2314,"name":"rune","maglevel":0},{"group":"rune","id":2315,"name":"rune","maglevel":0},{"group":"weapon","id":2385,"name":"sabre","type":"sword","attack":12,"defence":10},{"group":"weapon","id":3975,"name":"salamander shield","type":"shield","attack":0,"defence":26},{"id":2668,"name":"salmon","stackable":1},{"group":"armor","id":2642,"name":"sandals","slot":"feet","armor":0},{"group":"container","id":1417,"name":"sarcophagus","capacity":8},{"group":"container","id":1419,"name":"sarcophagus","capacity":8},{"id":2558,"name":"saw"},{"group":"armor","id":2483,"name":"scale armor","slot":"body","armor":9},{"group":"armor","id":2135,"name":"scarab amulet","slot":"amulet","armor":0},{"id":2159,"name":"scarab coin","stackable":1},{"group":"weapon","id":2540,"name":"scarab shield","type":"shield","attack":0,"defence":25},{"group":"armor","id":2661,"name":"scarf","slot":"amulet","armor":1},{"group":"weapon","id":2419,"name":"scimitar","type":"sword","attack":19,"defence":13},{"group":"writeable","id":1949,"name":"scroll"},{"group":"weapon","id":2550,"name":"scythe","type":"sword","attack":8,"defence":3},{"group":"weapon","id":3974,"name":"sentinel shield","type":"shield","attack":0,"defence":22},{"group":"weapon","id":2409,"name":"serpent sword","type":"sword","attack":26,"defence":15},{"id":2804,"name":"shadow herb","stackable":1},{"id":2907,"name":"sheep skeleton"},{"group":"weapon","id":2517,"name":"shield of honour","type":"shield","attack":0,"defence":33},{"id":2113,"name":"shipmodel"},{"group":"weapon","id":2406,"name":"short sword","type":"sword","attack":11,"defence":11},{"id":2554,"name":"shovel"},{"id":2670,"name":"shrimp","stackable":1},{"group":"weapon","id":2405,"name":"sickle","type":"axe","attack":7,"defence":4},{"group":"armor","id":2170,"name":"silver amulet","slot":"amulet","armor":0},{"id":2134,"name":"silver brooch"},{"id":4845,"name":"silver brooch"},{"group":"weapon","id":2402,"name":"silver dagger","type":"sword","attack":8,"defence":7},{"group":"key","id":2088,"name":"silver key"},{"group":"weapon","id":2424,"name":"silver mace","type":"club","attack":40,"defence":30},{"group":"armor","id":2132,"name":"silver necklace","slot":"amulet","armor":0,"charges":200},{"group":"armor","id":2657,"name":"simple dress","slot":"body","armor":1},{"group":"armor","id":4847,"name":"simple dress","armor":0},{"id":2075,"name":"simple fanfare"},{"id":2229,"name":"skull","stackable":1},{"id":2320,"name":"skull","stackable":1},{"group":"weapon","id":2436,"name":"skull staff","type":"club","attack":36,"defence":12},{"id":3048,"name":"skunk skeleton"},{"id":2802,"name":"sling herb","stackable":1},{"id":2150,"name":"small amethyst","stackable":1},{"group":"weapon","id":2441,"name":"small axe","type":"axe","attack":15,"defence":10},{"id":2559,"name":"small axe"},{"id":2145,"name":"small diamond","stackable":1},{"id":2149,"name":"small emerald","stackable":1},{"id":4840,"name":"small mushroom"},{"id":2062,"name":"small oil lamp"},{"id":2063,"name":"small oil lamp"},{"id":2356,"name":"small oil lamp"},{"id":2359,"name":"small oil lamp"},{"id":2147,"name":"small ruby","stackable":1},{"id":2146,"name":"small sapphire","stackable":1},{"group":"weapon","id":1294,"name":"small stone","type":"distance","attack":20,"defence":0,"stackable":1},{"id":2182,"name":"snakebite rod"},{"group":"weapon","id":2111,"name":"snowball","type":"distance","attack":0,"defence":0,"stackable":1},{"group":"armor","id":2481,"name":"soldier helmet","slot":"head","armor":5},{"id":2222,"name":"some wood"},{"group":"rune","id":2308,"name":"soul fire rune","maglevel":7},{"group":"weapon","id":2389,"name":"spear","type":"distance","attack":30,"defence":0,"stackable":1},{"id":2175,"name":"spellbook"},{"group":"weapon","id":2383,"name":"spikesword","type":"sword","attack":24,"defence":21},{"id":2565,"name":"spoon"},{"group":"weapon","id":2453,"name":"sprite wand","type":"magic","attack":50,"defence":50},{"id":2345,"name":"spy report"},{"group":"weapon","id":2401,"name":"staff","slot":"twohand","type":"club","attack":10,"defence":25},{"id":2333,"name":"stamped letter"},{"id":2598,"name":"stamped letter"},{"group":"container","id":2596,"name":"stamped parcel","capacity":10},{"group":"armor","id":2131,"name":"star amulet","slot":"amulet","armor":0},{"id":2800,"name":"star herb","stackable":1},{"group":"armor","id":2138,"name":"starlight","slot":"amulet","armor":3},{"group":"armor","id":2165,"name":"stealthring","slot":"ring","armor":0,"time":600000},{"id":2202,"name":"stealthring"},{"group":"armor","id":2645,"name":"steel boots","slot":"feet","armor":3},{"group":"armor","id":2457,"name":"steel helmet","slot":"head","armor":6},{"group":"weapon","id":2509,"name":"steel shield","type":"shield","attack":0,"defence":21},{"id":1293,"name":"stone"},{"id":1295,"name":"stone"},{"group":"container","id":1410,"name":"stone coffin","capacity":8},{"group":"container","id":1412,"name":"stone coffin","capacity":8},{"group":"container","id":1413,"name":"stone coffin","capacity":8},{"group":"container","id":1414,"name":"stone coffin","capacity":8},{"id":2799,"name":"stone herb","stackable":1},{"id":4838,"name":"stone herb","stackable":1},{"id":2259,"name":"stone rubbish"},{"group":"armor","id":2197,"name":"stone skin amulet","slot":"amulet","armor":0,"charges":5},{"group":"weapon","id":2431,"name":"stonecutter's axe","type":"axe","attack":50,"defence":30},{"group":"armor","id":2479,"name":"strange helmet","slot":"head","armor":6},{"id":2174,"name":"strange symbol"},{"group":"armor","id":2319,"name":"strange symbol","slot":"amulet","armor":0},{"group":"armor","id":2161,"name":"strange talisman","slot":"amulet","armor":0,"charges":200},{"id":2680,"name":"strawberry","stackable":1},{"group":"armor","id":2484,"name":"studded armor","slot":"body","armor":5},{"group":"weapon","id":2448,"name":"studded club","type":"club","attack":9,"defence":8},{"group":"armor","id":2482,"name":"studded helmet","slot":"head","armor":2},{"group":"armor","id":2468,"name":"studded legs","slot":"legs","armor":2},{"group":"weapon","id":2526,"name":"studded shield","type":"shield","attack":0,"defence":15},{"group":"rune","id":2268,"name":"sudden death rune","maglevel":15},{"id":2997,"name":"swamp troll skeleton"},{"group":"weapon","id":2376,"name":"sword","type":"sword","attack":14,"defence":12},{"group":"armor","id":2207,"name":"swordring","slot":"ring","armor":0,"time":1800000},{"group":"armor","id":2210,"name":"swordring","slot":"ring","armor":0},{"id":2151,"name":"talon","stackable":1},{"id":2346,"name":"tear of daraman"},{"id":2112,"name":"teddy bear"},{"id":2183,"name":"tempest rod"},{"group":"weapon","id":3963,"name":"templar scytheblade","type":"sword","attack":23,"defence":15},{"group":"weapon","id":2446,"name":"the pharao sword","type":"sword","attack":43,"defence":23},{"group":"weapon","id":2410,"name":"throwing knife","type":"distance","attack":30,"defence":0,"stackable":1},{"group":"weapon","id":2399,"name":"throwing star","type":"distance","attack":25,"defence":0,"stackable":1},{"group":"weapon","id":2421,"name":"thunder hammer","type":"club","attack":49,"defence":35},{"id":2639,"name":"tic-tac-toe o","stackable":1},{"id":2638,"name":"tic-tac-toe X","stackable":1},{"group":"armor","id":2169,"name":"timering","slot":"ring","armor":0,"time":600000},{"id":2206,"name":"timering"},{"id":2685,"name":"tomato","stackable":1},{"id":2050,"name":"torch"},{"id":2051,"name":"torch"},{"id":2052,"name":"torch"},{"id":2053,"name":"torch"},{"id":2054,"name":"torch"},{"id":2055,"name":"torch"},{"id":2056,"name":"torch"},{"id":2236,"name":"torn book"},{"group":"weapon","id":2528,"name":"tower shield","type":"shield","attack":0,"defence":32},{"group":"armor","id":2641,"name":"traper boots","slot":"feet","armor":3},{"group":"container","id":1746,"name":"treasure chest","capacity":15},{"group":"armor","id":3967,"name":"tribal mask","slot":"head","armor":2},{"id":2805,"name":"troll green","stackable":1},{"id":2811,"name":"troll skeleton"},{"id":3071,"name":"troll skeleton"},{"id":3072,"name":"troll skeleton"},{"group":"fluid","id":1775,"name":"trough"},{"id":2754,"name":"tulip"},{"id":1683,"name":"turqoise pillow"},{"id":1693,"name":"turqoise round pillow"},{"group":"weapon","id":3973,"name":"tusk shield","type":"shield","attack":0,"defence":27},{"id":2447,"name":"Twin axe"},{"group":"weapon","id":2377,"name":"two-handed sword","slot":"twohand","type":"sword","attack":30,"defence":25},{"group":"weapon","id":2452,"name":"uknown mace","type":"club","attack":14,"defence":10},{"group":"rune","id":2273,"name":"ultimate healing rune","maglevel":8},{"group":"weapon","id":2534,"name":"vampire shield","type":"shield","attack":0,"defence":34},{"id":2959,"name":"vampire skeleton"},{"group":"fluid","id":2008,"name":"vase"},{"group":"fluid","id":2006,"name":"vial"},{"group":"armor","id":2473,"name":"viking helmet","slot":"head","armor":4},{"group":"weapon","id":2531,"name":"viking shield","type":"shield","attack":0,"defence":22},{"id":2153,"name":"violet gem"},{"id":3955,"name":"vodoo doll"},{"id":2185,"name":"volcanic rod"},{"id":1845,"name":"wall mirror"},{"id":1848,"name":"wall mirror"},{"id":1851,"name":"wall mirror"},{"id":2189,"name":"wand of cosmic energy"},{"id":2191,"name":"wand of dragonbreath"},{"id":2187,"name":"wand of Inferno"},{"id":2188,"name":"wand of plague"},{"id":2190,"name":"wand of vortex"},{"id":2454,"name":"war axe"},{"group":"weapon","id":2391,"name":"war hammer","slot":"twohand","type":"club","attack":45,"defence":10},{"group":"container","id":1710,"name":"wardrobe","capacity":8},{"group":"container","id":1711,"name":"wardrobe","capacity":8},{"group":"container","id":1712,"name":"wardrobe","capacity":8},{"group":"container","id":1713,"name":"wardrobe","capacity":8},{"group":"weapon","id":2408,"name":"warlord sword","slot":"twohand","type":"sword","attack":53,"defence":38},{"group":"armor","id":2475,"name":"warrior helmet","slot":"head","armor":8},{"id":2036,"name":"watch"},{"id":2093,"name":"water-pipe"},{"id":2099,"name":"water-pipe"},{"group":"fluid","id":2031,"name":"waterhose"},{"group":"armor","id":2121,"name":"wedding ring","slot":"ring","armor":0},{"id":2694,"name":"wheat","stackable":1},{"id":2629,"name":"white bishop"},{"id":2627,"name":"white castle"},{"id":2625,"name":"white gamestone","stackable":1},{"id":2631,"name":"white king"},{"id":2628,"name":"white knight"},{"id":2787,"name":"white mushroom","stackable":1},{"id":2626,"name":"white pawn"},{"id":2143,"name":"white pearl","stackable":1},{"id":1684,"name":"white pillow"},{"id":2630,"name":"white queen"},{"id":1880,"name":"white tapestry"},{"group":"armor","id":2474,"name":"winged helmet","slot":"head","armor":10},{"id":2828,"name":"wolf skeleton"},{"id":2829,"name":"wolf skeleton"},{"id":2926,"name":"wolf skeleton"},{"id":2927,"name":"wolf skeleton"},{"id":3088,"name":"wolf skeleton"},{"id":3089,"name":"wolf skeleton"},{"group":"armor","id":2129,"name":"wolves teeth chain","slot":"amulet","armor":0},{"id":2108,"name":"wooden doll"},{"id":2556,"name":"wooden hammer"},{"group":"key","id":2087,"name":"wooden key"},{"group":"weapon","id":2512,"name":"wooden shield","type":"shield","attack":0,"defence":14},{"id":2567,"name":"wooden spoon"},{"id":2250,"name":"wooden trash"},{"id":2251,"name":"wooden trash"},{"id":2252,"name":"wooden trash"},{"id":2253,"name":"wooden trash"},{"id":2254,"name":"wooden trash"},{"id":2255,"name":"wooden trash"},{"id":3976,"name":"worm","stackable":1},{"id":1969,"name":"written parchment"},{"group":"fluid","id":2575,"name":"yellow ewers"},{"id":2154,"name":"yellow gem"},{"id":2746,"name":"yellow rose"},{"id":1689,"name":"yellow round pillow"},{"id":1863,"name":"yellow tapestry"}],"gains":{"hpgain":[5,5,5,10,15],"managain":[5,30,30,15,5],"capgain":[10,10,10,20,25]},"templates":[{"file":"knight.xml","name":"Knight","voc":4,"sex":1,"level":100,"maglevel":8,"promoted":true,"temple":[160,54,7],"look":[131,78,94,79,114],"skills":[40,95,95,95,30,90,20],"slots":{"1":{"id":2498},"2":{"id":2197,"count":5},"4":{"id":2472},"5":{"id":2400},"6":{"id":2514},"7":{"id":2470},"8":{"id":2195},"9":{"id":2164,"count":20},"3":{"id":1988,"inside":[{"id":2273,"count":100},{"id":2273,"count":100},{"id":2273,"count":100},{"id":2313,"count":100},{"id":2304,"count":100},{"id":2006,"count":10},{"id":2006,"count":10},{"id":2006,"count":10},{"id":2006,"count":10},{"id":2006,"count":7},{"id":2006,"count":7},{"id":2006,"count":7},{"id":2120},{"id":2554}]}}},{"file":"paladin.xml","name":"Paladin","voc":3,"sex":1,"level":100,"maglevel":20,"promoted":true,"temple":[160,54,7],"look":[129,78,94,79,114],"skills":[30,30,30,30,95,85,20],"slots":{"1":{"id":2491},"2":{"id":2197,"count":5},"4":{"id":2487},"5":{"id":2455},"7":{"id":2488},"8":{"id":2195},"9":{"id":2164,"count":20},"10":{"id":2547,"count":100},"3":{"id":1988,"inside":[{"id":2268,"count":100},{"id":2273,"count":100},{"id":2273,"count":100},{"id":2304,"count":100},{"id":2313,"count":100},{"id":2547,"count":100},{"id":2547,"count":100},{"id":2006,"count":7},{"id":2006,"count":7},{"id":2006,"count":7},{"id":2006,"count":7},{"id":2006,"count":10},{"id":2006,"count":10},{"id":2120},{"id":2554}]}}},{"file":"druid.xml","name":"Druid","voc":2,"sex":1,"level":100,"maglevel":70,"promoted":true,"temple":[160,54,7],"look":[130,78,94,79,114],"skills":[20,20,20,20,20,30,20],"slots":{"1":{"id":2663},"2":{"id":2197,"count":5},"4":{"id":2656},"5":{"id":2186},"6":{"id":2175},"7":{"id":2488},"8":{"id":2195},"9":{"id":2164,"count":20},"3":{"id":1988,"inside":[{"id":2268,"count":100},{"id":2273,"count":100},{"id":2273,"count":100},{"id":2273,"count":100},{"id":2278,"count":100},{"id":2293,"count":100},{"id":2304,"count":100},{"id":2006,"count":7},{"id":2006,"count":7},{"id":2006,"count":7},{"id":2006,"count":7},{"id":2006,"count":7},{"id":2006,"count":7},{"id":2120},{"id":2554}]}}},{"file":"sorcerer.xml","name":"Sorcerer","voc":1,"sex":1,"level":100,"maglevel":70,"promoted":true,"temple":[160,54,7],"look":[130,78,94,79,114],"skills":[20,20,20,20,20,30,20],"slots":{"1":{"id":2663},"2":{"id":2197,"count":5},"4":{"id":2656},"5":{"id":2187},"6":{"id":2175},"7":{"id":2488},"8":{"id":2195},"9":{"id":2164,"count":20},"3":{"id":1988,"inside":[{"id":2268,"count":100},{"id":2268,"count":100},{"id":2304,"count":100},{"id":2313,"count":100},{"id":2293,"count":100},{"id":2273,"count":100},{"id":2273,"count":100},{"id":2006,"count":7},{"id":2006,"count":7},{"id":2006,"count":7},{"id":2006,"count":7},{"id":2006,"count":7},{"id":2006,"count":7},{"id":2120},{"id":2554}]}}}]};
+
+// ---------------------------------------------------------------- item data
+const ITEMS = new Map(DATA.items.map(i => [i.id, i]));
+const VOCATIONS = ["None", "Sorcerer", "Druid", "Paladin", "Knight"];
+const PROMOTED = ["None", "Master Sorcerer", "Elder Druid", "Royal Paladin", "Elite Knight"];
+const SKILLS = ["Fist", "Club", "Sword", "Axe", "Distance", "Shielding", "Fishing"];
+// inventory slot ids (player XML) and which items each offers first
+const SLOTS = [
+  [1, "Head", "head"], [2, "Necklace", "amulet"], [4, "Armor", "body"], [7, "Legs", "legs"],
+  [8, "Feet", "feet"], [9, "Ring", "ring"], [5, "Right hand", "hand"], [6, "Left hand", "hand"],
+  [10, "Ammo", "ammo"], [3, "Backpack", "backpack"],
+];
+const FLUIDS = [[0, "empty"], [1, "water"], [7, "mana fluid"], [10, "life fluid"], [2, "blood"], [3, "beer"], [6, "milk"]];
+const QUICK = [
+  ["UH", 2273, 100], ["SD", 2268, 100], ["GFB", 2304, 100], ["Explosion", 2313, 100], ["Magic wall", 2293, 100],
+  ["Paralyze", 2278, 100], ["IH", 2265, 100], ["HMM", 2311, 100], ["Mana fluid", 2006, 7], ["Life fluid", 2006, 10],
+  ["Rope", 2120], ["Shovel", 2554], ["Backpack", 1988],
+];
+
+const label = i => `${i.name} · ${i.id}`;
+const kindOf = i => {
+  if (i.slot === "twohand") return "hand";
+  if (i.slot) return i.slot;
+  if (/ring$/.test(i.name)) return "ring";
+  if (/amulet|necklace|talisman/.test(i.name)) return "amulet";
+  if (i.type === "ammunition" || (i.stackable && i.type === "distance")) return "ammo";
+  if (i.type || /\b(wand|rod|spellbook)\b/.test(i.name) && i.name !== "fishing rod") return "hand";
+  if (i.group === "container") return "backpack";
+  return "";
+};
+function fillDatalist(id, items) {
+  let list = document.getElementById(id);
+  if (!list) {
+    list = document.createElement("datalist");
+    list.id = id;
+    document.body.append(list);
+  }
+  list.replaceChildren(...items.map(i => new Option(label(i))));
+}
+fillDatalist("list-any", DATA.items);
+for (const kind of new Set(SLOTS.map(s => s[2]))) {
+  fillDatalist("list-" + kind, DATA.items.filter(i => kindOf(i) === kind || (kind === "ammo" && i.stackable)));
+}
+const parseItem = text => {
+  const m = /·\s*(\d+)\s*$/.exec(text) || /^\s*(\d+)\s*$/.exec(text);
+  if (m && ITEMS.has(+m[1])) return +m[1];
+  const exact = DATA.items.find(i => i.name.toLowerCase() === text.trim().toLowerCase());
+  return exact ? exact.id : null;
+};
+const hasCount = i => i && (i.stackable || i.group === "rune" || i.group === "fluid");
+function describe(i) {
+  if (!i) return "";
+  const parts = [];
+  if (i.type) parts.push(i.type);
+  if (i.slot === "twohand") parts.push("two-handed");
+  if (i.attack) parts.push(`attack ${i.attack}`);
+  if (i.defence) parts.push(`defence ${i.defence}`);
+  if (i.armor) parts.push(`armor ${i.armor}`);
+  if (i.maglevel) parts.push(`magic level ${i.maglevel}`);
+  if (i.capacity) parts.push(`${i.capacity} slots`);
+  if (i.charges) parts.push(`${i.charges} charges`);
+  if (i.time) parts.push(`${Math.round(i.time / 60000)} min`);
+  return parts.join(" · ");
+}
+
+// ---------------------------------------------------------------- formulas (C++ integer maths)
+const expFor = lv => ((Math.trunc(50 * lv / 3) - 100) * lv + Math.trunc(850 / 3)) * lv - 200;   // YUR_HIGH_LEVELS
+const gain = (key, voc, lv) => (lv - 8) * DATA.gains[key][voc] + 7 * DATA.gains[key][0];
+const derived = c => ({
+  exp: expFor(c.level),
+  health: 150 + gain("hpgain", c.voc, c.level),
+  mana: 0 + gain("managain", c.voc, c.level),
+  cap: 300 + gain("capgain", c.voc, c.level),
+});
+
+// ---------------------------------------------------------------- state
+const STORE = "yurots-war-gear-v1";
+const clone = v => structuredClone(v);
+let chars = load();
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    if (Array.isArray(saved) && saved.length) return saved;
+  } catch {}
+  return clone(DATA.templates);
+}
+function save(message) {
+  localStorage.setItem(STORE, JSON.stringify(chars));
+  if (message) status(message);
+}
+function status(text) { document.getElementById("status").textContent = text; }
+
+// ---------------------------------------------------------------- XML
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+function itemXml(n) {
+  const count = n.count ? ` count="${n.count}"` : "";
+  if (!n.inside) return `<item id="${n.id}"${count}/>`;
+  return `<item id="${n.id}"${count}><inside>${n.inside.map(itemXml).join("")}</inside></item>`;
+}
+function toXml(c) {
+  const d = derived(c);
+  const [x, y, z] = c.temple;
+  const slots = Object.entries(c.slots).filter(([, n]) => n)
+    .sort(([a], [b]) => (a === "3") - (b === "3") || a - b)
+    .map(([sid, n]) => `<slot slotid="${sid}">${itemXml(n)}</slot>`).join("\n");
+  return `<?xml version="1.0"?>
+<!-- war mode template (gamemode = "war"), made with ots/tools/war_gear.html -->
+<player name="${esc(c.name)}" account="1" sex="${c.sex}" lookdir="2" exp="${d.exp}" voc="${c.voc}" level="${c.level}" access="0" cap="${d.cap}" maglevel="${c.maglevel}" lastlogin="0" promoted="${c.promoted ? 1 : 0}">
+<spawn x="${x}" y="${y}" z="${z}"/>
+<temple x="${x}" y="${y}" z="${z}"/>
+<health now="${d.health}" max="${d.health}" food="0"/>
+<mana now="${d.mana}" max="${d.mana}" spent="0"/>
+<look type="${c.look[0]}" head="${c.look[1]}" body="${c.look[2]}" legs="${c.look[3]}" feet="${c.look[4]}"/>
+<skills>
+${c.skills.map((lv, i) => `<skill skillid="${i}" level="${lv}" tries="0"/>`).join("\n")}
+</skills>
+<inventory>
+${slots}
+</inventory>
+<depots/>
+<storage/>
+</player>
+`;
+}
+function fromXml(text, fileName) {
+  const doc = new DOMParser().parseFromString(text, "application/xml");
+  const p = doc.querySelector("player");
+  if (!p || doc.querySelector("parsererror")) throw new Error(`${fileName}: not a player file`);
+  const tree = node => {
+    const n = { id: +node.getAttribute("id") };
+    if (node.getAttribute("count")) n.count = +node.getAttribute("count");
+    const inside = [...node.children].find(e => e.tagName === "inside");
+    if (inside) n.inside = [...inside.children].filter(e => e.tagName === "item").map(tree);
+    return n;
+  };
+  const look = p.querySelector("look"), temple = p.querySelector("temple");
+  const slots = {};
+  for (const s of p.querySelectorAll("inventory > slot")) {
+    const item = [...s.children].find(e => e.tagName === "item");
+    if (item) slots[s.getAttribute("slotid")] = tree(item);
+  }
+  return {
+    file: fileName, name: p.getAttribute("name"), voc: +p.getAttribute("voc"), sex: +(p.getAttribute("sex") ?? 1),
+    level: +p.getAttribute("level"), maglevel: +p.getAttribute("maglevel"), promoted: p.getAttribute("promoted") === "1",
+    temple: ["x", "y", "z"].map(k => +(temple?.getAttribute(k) ?? 0)),
+    look: ["type", "head", "body", "legs", "feet"].map(k => +(look?.getAttribute(k) ?? 0)),
+    skills: [...p.querySelectorAll("skills > skill")].sort((a, b) => a.getAttribute("skillid") - b.getAttribute("skillid")).map(s => +s.getAttribute("level")),
+    slots,
+  };
+}
+function download(c) {
+  const url = URL.createObjectURL(new Blob([toXml(c)], { type: "application/xml" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: c.file || c.name.toLowerCase() + ".xml" });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ---------------------------------------------------------------- checks
+function problems(c) {
+  const out = [];
+  const item = sid => c.slots[sid] && ITEMS.get(c.slots[sid].id);
+  const right = item(5), left = item(6);
+  if ([right, left].some(i => i?.slot === "twohand") && right && left) out.push("A two-handed weapon leaves the other hand empty.");
+  const wand = [right, left].find(i => i && /\b(wand|rod)\b/.test(i.name) && i.name !== "fishing rod");
+  if (wand && /wand/.test(wand.name) && c.voc !== 1) out.push(`Only sorcerers can use the ${wand.name}.`);
+  if (wand && /rod/.test(wand.name) && c.voc !== 2) out.push(`Only druids can use the ${wand.name}.`);
+  const walk = (nodes, path) => {
+    for (const n of nodes) {
+      const i = ITEMS.get(n.id);
+      if (!i) { out.push(`${path}: unknown item ${n.id}.`); continue; }
+      if (i.maglevel && i.maglevel > c.maglevel) out.push(`${i.name} needs magic level ${i.maglevel} (${c.name} has ${c.maglevel}).`);
+      if (n.inside) {
+        if (i.capacity && n.inside.length > i.capacity) out.push(`${path} › ${i.name} holds ${i.capacity} items, not ${n.inside.length}.`);
+        walk(n.inside, `${path} › ${i.name}`);
+      }
+    }
+  };
+  walk(Object.values(c.slots).filter(Boolean), "Inventory");
+  if (!c.slots[3]) out.push("No backpack: runes, fluids and tools need one.");
+  return [...new Set(out)];
+}
+
+// ---------------------------------------------------------------- UI
+const h = (tag, props = {}, ...children) => {
+  const el = Object.assign(document.createElement(tag), props);
+  el.append(...children.flat(Infinity).filter(c => c !== null && c !== undefined && c !== false));
+  return el;
+};
+const field = (text, input) => h("label", {}, text, input);
+function numberInput(value, min, max, onChange) {
+  const input = h("input", { type: "number", min, max, value });
+  input.addEventListener("change", () => {
+    const v = Math.max(min, Math.min(max, Math.round(+input.value || min)));
+    input.value = v;
+    onChange(v);
+  });
+  return input;
+}
+
+function countControl(node, item, onChange) {
+  if (!hasCount(item)) return h("span");
+  if (item.group === "fluid") {
+    const select = h("select", { "ariaLabel": "Fluid" }, FLUIDS.map(([v, t]) => new Option(t, v, false, (node.count ?? 0) === v)));
+    select.addEventListener("change", () => { node.count = +select.value || undefined; onChange(); });
+    return h("span", { className: "count" }, select);
+  }
+  const what = item.group === "rune" ? "charges" : "count";
+  const input = numberInput(node.count ?? 1, 1, 100, v => { node.count = v; onChange(); });
+  input.setAttribute("aria-label", what);
+  return h("span", { className: "count" }, what, input);
+}
+
+// an item picker bound to a holder object and key (slot map or contents array)
+function picker(holder, key, list, onChange) {
+  const node = holder[key];
+  const known = node && ITEMS.get(node.id);
+  const input = h("input", { type: "search", value: known ? label(known) : node?.id ? String(node.id) : "", placeholder: "type to search…", autocomplete: "off" });
+  input.setAttribute("list", list);
+  input.addEventListener("change", () => {
+    if (!input.value.trim()) { holder[key] = null; onChange(); return; }
+    const id = parseItem(input.value);
+    if (id === null) { input.setCustomValidity("Pick an item from the list"); input.reportValidity(); return; }
+    input.setCustomValidity("");
+    const item = ITEMS.get(id);
+    const next = { id };
+    if (item.group === "rune" || item.stackable) next.count = 100;	// full charges, a full stack
+    if (item.group === "container") next.inside = holder[key]?.inside ?? [];
+    holder[key] = next;
+    onChange();
+  });
+  return input;
+}
+
+function contents(container, depth, rerender) {
+  const item = ITEMS.get(container.id);
+  // a row cleared in the picker (null) disappears here
+  container.inside = container.inside.filter(Boolean);
+  const list = h("ul", { className: "tree" });
+  container.inside.forEach((n, index) => {
+    const i = ITEMS.get(n.id);
+    const input = picker(container.inside, index, "list-any", rerender);
+    input.setAttribute("aria-label", `Item ${index + 1} in ${item.name}`);
+    const remove = h("button", { type: "button", className: "remove", textContent: "×", title: "Remove" });
+    remove.setAttribute("aria-label", `Remove ${i?.name ?? "item"}`);
+    remove.addEventListener("click", () => { container.inside.splice(index, 1); rerender(); });
+    const li = h("li", {}, h("div", { className: "row" }, input, countControl(n, i, rerender), remove));
+    if (n.inside && depth < 3) li.append(contents(n, depth + 1, rerender));
+    if (n.inside === undefined && i?.group === "container") { n.inside = []; li.append(contents(n, depth + 1, rerender)); }
+    list.append(li);
+  });
+  const used = container.inside.length, cap = item?.capacity ?? 0;
+  const quick = QUICK.map(([name, id, count]) => {
+    const b = h("button", { type: "button", textContent: "+ " + name });
+    b.addEventListener("click", () => {
+      const n = { id };
+      if (count) n.count = count;
+      if (ITEMS.get(id)?.group === "container") n.inside = [];
+      container.inside.push(n);
+      rerender();
+    });
+    return b;
+  });
+  const add = h("button", { type: "button", textContent: "+ item…" });
+  add.addEventListener("click", () => { container.inside.push({ id: 0 }); rerender(); });
+  return h("div", {},
+    h("div", { className: "container-head" },
+      h("span", { className: "capacity" + (cap && used >= cap ? " full" : ""), textContent: `${item?.name ?? "container"}: ${used} / ${cap || "?"}` }),
+      h("div", { className: "chips" }, quick, add)),
+    list);
+}
+
+function panel(c, index) {
+  const rerender = () => { save(); render(index, true); };
+  const update = fn => v => { fn(v); save(); render(index, true); };
+  const d = derived(c);
+
+  const vocation = h("select", {}, [1, 2, 3, 4].map(v => new Option(VOCATIONS[v], v, false, v === c.voc)));
+  vocation.addEventListener("change", () => { c.voc = +vocation.value; rerender(); });
+  const sex = h("select", {}, [[1, "male"], [0, "female"]].map(([v, t]) => new Option(t, v, false, v === c.sex)));
+  sex.addEventListener("change", () => { c.sex = +sex.value; rerender(); });
+  const name = h("input", { value: c.name, maxLength: 29, required: true });
+  name.addEventListener("change", () => { c.name = name.value.trim() || c.name; rerender(); });
+  const promoted = h("input", { type: "checkbox", checked: c.promoted });
+  promoted.addEventListener("change", () => { c.promoted = promoted.checked; rerender(); });
+
+  const character = h("section", { className: "card" },
+    h("h2", { textContent: "Character" }),
+    h("div", { className: "fields" },
+      field("Name", name), field("Vocation", vocation), field("Sex", sex),
+      field("Level", numberInput(c.level, 8, 2000, update(v => c.level = v))),
+      field("Magic level", numberInput(c.maglevel, 0, 200, update(v => c.maglevel = v))),
+      h("label", { className: "check" }, promoted, "Promoted"),
+      ...SKILLS.map((s, i) => field(s, numberInput(c.skills[i] ?? 10, 10, 200, update(v => c.skills[i] = v)))),
+      field("Outfit", numberInput(c.look[0], 1, 500, update(v => c.look[0] = v))),
+      ...["Head", "Body", "Legs", "Feet"].map((t, i) => field(t + " colour", numberInput(c.look[i + 1], 0, 132, update(v => c.look[i + 1] = v)))),
+      ...["x", "y", "z"].map((t, i) => field("Temple " + t, numberInput(c.temple[i], 0, 65535, update(v => c.temple[i] = v))))),
+    h("div", { className: "stats" },
+      h("span", {}, (c.promoted ? PROMOTED : VOCATIONS)[c.voc]),
+      h("span", {}, "Health ", h("b", { textContent: d.health })),
+      h("span", {}, "Mana ", h("b", { textContent: d.mana })),
+      h("span", {}, "Capacity ", h("b", { textContent: d.cap })),
+      h("span", {}, "Experience ", h("b", { textContent: d.exp.toLocaleString("en") }))));
+
+  const slotRows = SLOTS.map(([sid, title, kind]) => {
+    const key = String(sid);
+    const node = c.slots[key];
+    const item = node && ITEMS.get(node.id);
+    const input = picker(c.slots, key, "list-" + kind, rerender);
+    input.id = `slot-${index}-${sid}`;
+    const clear = h("button", { type: "button", className: "remove", textContent: "×", title: "Empty this slot" });
+    clear.setAttribute("aria-label", `Empty ${title}`);
+    clear.addEventListener("click", () => { delete c.slots[key]; rerender(); });
+    const lbl = h("label", { htmlFor: input.id, textContent: title });
+    const row = h("div", { className: "slot" }, h("span", {}, lbl), input, countControl(node ?? {}, item, rerender), clear);
+    const info = h("div", { className: "info", textContent: describe(item) });
+    const parts = [row, info];
+    if (node && item?.group === "container") {
+      node.inside ??= [];
+      parts.push(h("div", { className: "info" }, contents(node, 1, rerender)));
+    }
+    return parts;
+  });
+  const equipment = h("section", { className: "card" }, h("h2", { textContent: "Equipment" }), h("div", { className: "slots" }, slotRows));
+
+  const xml = toXml(c);
+  const dl = h("button", { type: "button", className: "primary", textContent: `Download ${c.file || c.name.toLowerCase() + ".xml"}` });
+  dl.addEventListener("click", () => download(c));
+  const copy = h("button", { type: "button", textContent: "Copy XML" });
+  copy.addEventListener("click", async () => { await navigator.clipboard.writeText(xml); status("Copied."); });
+  const check = h("section", { className: "card" },
+    h("h2", { textContent: "Checks and file" }),
+    h("ul", { className: "warnings" }, problems(c).map(p => h("li", { textContent: p }))),
+    h("div", { className: "actions", style: "margin-top:.8rem" }, dl, copy),
+    h("details", { className: "xml" }, h("summary", { textContent: "Show the file" }), h("pre", { textContent: xml })));
+
+  return h("div", { className: "panel-body" }, h("div", { style: "display:grid;gap:1.25rem;align-content:start" }, character, check), equipment);
+}
+
+// tabs: arrow keys move between tabs and selection follows focus
+let current = 0;
+function render(index = current, keepFocus = false) {
+  current = index;
+  const tabs = document.getElementById("tabs");
+  const panels = document.getElementById("panels");
+  const active = document.activeElement;
+  const focusId = keepFocus && active?.id;
+  tabs.replaceChildren(...chars.map((c, i) => {
+    const tab = h("button", { type: "button", id: `tab-${i}`, tabIndex: i === index ? 0 : -1 },
+      c.name, h("span", { className: "tab-meta", textContent: (c.name === VOCATIONS[c.voc] ? "" : VOCATIONS[c.voc] + ", ") + "level " + c.level }));
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-selected", i === index);
+    tab.addEventListener("click", () => { render(i); document.getElementById(`tab-${i}`).focus(); });
+    tab.addEventListener("keydown", e => {
+      const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: chars.length - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      render((next + chars.length) % chars.length);
+      document.getElementById(`tab-${current}`).focus();
+    });
+    return tab;
+  }));
+  const body = h("div", { role: "tabpanel" }, panel(chars[index], index));
+  body.setAttribute("aria-labelledby", `tab-${index}`);
+  panels.replaceChildren(body);
+  if (focusId) document.getElementById(focusId)?.focus();
+}
+
+document.getElementById("download-all").addEventListener("click", async () => {
+  for (const c of chars) {
+    download(c);
+    await new Promise(r => setTimeout(r, 300));   // browsers drop rapid downloads
+  }
+  status("Four files downloaded. Copy them to ots/data/war/players/.");
+});
+document.getElementById("reset").addEventListener("click", () => {
+  if (!confirm("Forget your changes and load the templates from the repository?")) return;
+  chars = clone(DATA.templates);
+  save("Loaded the repository templates.");
+  render(0);
+});
+document.getElementById("import").addEventListener("change", async e => {
+  const done = [];
+  for (const file of e.target.files) {
+    try {
+      const c = fromXml(await file.text(), file.name);
+      const at = chars.findIndex(x => x.file === file.name || x.name === c.name);
+      if (at >= 0) chars[at] = c; else chars.push(c);
+      done.push(c.name);
+    } catch (err) {
+      status(err.message);
+    }
+  }
+  e.target.value = "";
+  if (done.length) { save(`Imported ${done.join(", ")}.`); render(); }
+});
+
+render(0);
+</script>
+</body>
+</html>
