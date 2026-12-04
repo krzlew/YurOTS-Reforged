@@ -45,6 +45,9 @@ static_assert(MAX_DEPOT_ID < itemrows::FIRST_SID);
 
 const std::string itemColumns = "sid, pid, itemtype, count, attributes";
 
+// --import-xml writes the war characters too
+bool importing = false;
+
 } // namespace
 
 using itemrows::FIRST_SID;
@@ -229,6 +232,18 @@ bool IOPlayerSQL::loadPlayer(Player* player, std::string name)
 bool IOPlayerSQL::savePlayer(Player* player)
 {
 	Database& db = Database::instance();
+	if (g_config.WAR_MODE && !importing)
+	{
+		// war characters come back as they were; only tell the website whether
+		// anyone still plays this character (several people can at once)
+		bool online = false;
+		for (AutoList<Player>::listiterator it = Player::listPlayer.list.begin(); it != Player::listPlayer.list.end(); ++it)
+			if (it->second->getName() == player->getName() && !it->second->isRemoved)
+				online = true;
+		std::lock_guard<std::recursive_mutex> guard(db.getLock());
+		return db.execute(std::string("UPDATE players SET online = ") + (online ? "1" : "0") +
+		                  " WHERE name = " + db.escape(player->getName()));
+	}
 	DBTransaction transaction;
 	if (!transaction.begin())
 		return false;
@@ -408,7 +423,9 @@ bool IOPlayerSQL::importXml()
 		return false;
 	}
 
-	std::string datadir = g_config.getGlobalString("datadir");
+	// war mode: the public account and the war characters from data/war/
+	std::string datadir = g_config.PLAYER_DATA_DIR;
+	importing = true;
 	IOAccountXML accountsXml;
 	IOPlayerXML playersXml;
 	IOAccountSQL accountsSql;
@@ -433,8 +450,9 @@ bool IOPlayerSQL::importXml()
 			continue;
 		}
 		// Account 1 owns the character templates that new characters are copied
-		// from; its sample password is "1". Nobody needs to log in to it.
-		if (accno == 1)
+		// from; its sample password is "1". Nobody needs to log in to it, except
+		// in war mode, where it is the public account.
+		if (accno == 1 && !g_config.WAR_MODE)
 			account.password = newPasswordSalt() + newPasswordSalt() + newPasswordSalt();
 
 		// XML accounts kept plain passwords unless md5passwords was on
@@ -503,15 +521,16 @@ bool IOPlayerSQL::importXml()
 	                " 'Paladin Sample', 'Knight Sample')"))
 		++failed;
 
+	// war mode has no house owners and no guilds
 	int houses = 0;
 #ifdef TLM_HOUSE_SYSTEM
 	// after the players: the houses table keeps the owner's player id
-	if (!IOHouseSQL::importXml(houses))
+	if (!g_config.WAR_MODE && !IOHouseSQL::importXml(houses))
 		++failed;
 #endif //TLM_HOUSE_SYSTEM
 	int guilds = 0;
 #ifdef YUR_GUILD_SYSTEM
-	if (!IOGuildSQL::importXml(guilds))
+	if (!g_config.WAR_MODE && !IOGuildSQL::importXml(guilds))
 		++failed;
 #endif //YUR_GUILD_SYSTEM
 

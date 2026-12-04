@@ -37,6 +37,11 @@ services:
       OTS_IP: ${OTS_IP:?set OTS_IP in .env to the address players connect to}
       OTS_LOCAL_IPS: "no"
       OTS_WORLDNAME: ${OTS_WORLDNAME:-YurOTS}
+      # normal (accounts made on the website, everything saved) or war (public
+      # account 1/1 with level 100 characters, nothing saved); see config.lua
+      OTS_GAMEMODE: ${OTS_GAMEMODE:-normal}
+      # pvp, no-pvp or pvp-enforced
+      OTS_WORLDTYPE: ${OTS_WORLDTYPE:-pvp}
       OTS_SOURCEDATA: ${OTS_SOURCEDATA:-SQL}
       # pbkdf2, sha1 or md5 (plain: XML mode only); the website uses the same
       OTS_PASSWORD_TYPE: ${OTS_PASSWORD_TYPE:-pbkdf2}
@@ -66,6 +71,8 @@ services:
       - "${OTS_WEB_PORT:-8080}:80"
     environment:
       OTS_WORLDNAME: ${OTS_WORLDNAME:-YurOTS}
+      # war: the site only informs (no accounts, characters, houses or guilds)
+      OTS_GAMEMODE: ${OTS_GAMEMODE:-normal}
       OTS_SQL_HOST: db
       OTS_SQL_PORT: "3306"
       OTS_SQL_DB: ${OTS_SQL_DB:-yurots}

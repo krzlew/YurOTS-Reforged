@@ -11,8 +11,11 @@
 
 #include "ioaccountsql.h"
 #include "database.h"
+#include "luascript.h"
 
 #include <sstream>
+
+extern LuaScript g_config;
 
 IOAccountSQL::IOAccountSQL()
 {
@@ -38,6 +41,9 @@ Account IOAccountSQL::loadAccount(unsigned long accno)
 	query.str("");
 	// characters deleted on the website stay in the table with deleted = 1
 	query << "SELECT name FROM players WHERE account_id = " << accno << " AND deleted = 0";
+	// war mode: account 1 is public, its hidden normal-mode templates stay out of reach
+	if (g_config.WAR_MODE)
+		query << " AND hide = 0";
 	result = db.storeQuery(query.str());
 	if (result)
 	{
@@ -58,7 +64,8 @@ bool IOAccountSQL::getPassword(unsigned long accno, const std::string &name, std
 
 	std::ostringstream query;
 	query << "SELECT a.password, a.salt, p.name FROM accounts a JOIN players p ON p.account_id = a.id"
-	      << " WHERE a.id = " << accno << " AND p.name = " << db.escape(name) << " AND p.deleted = 0";
+	      << " WHERE a.id = " << accno << " AND p.name = " << db.escape(name) << " AND p.deleted = 0"
+	      << (g_config.WAR_MODE ? " AND p.hide = 0" : "");
 	DBResultPtr result = db.storeQuery(query.str());
 	if (!result || !result->next())
 		return false;

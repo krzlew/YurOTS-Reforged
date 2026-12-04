@@ -96,14 +96,36 @@ jobs:
           python3 ots/tools/wait_server.py
           python3 ots/tools/smoke_login.py --say "exura"
 
+      # war mode in its own project (own database), after the normal stack's server
+      - name: Smoke test (war)
+        env:
+          OTS_GAMEMODE: war
+        run: |
+          docker compose stop ots
+          docker compose -p yurots-war up -d --no-build --wait db
+          docker compose -p yurots-war run --rm -T --no-deps ots --import-xml
+          docker compose -p yurots-war up -d --no-build ots
+          python3 ots/tools/wait_server.py
+          # the public account; two people on one character at the same time
+          python3 ots/tools/smoke_login.py --account 1 --password 1 --character Knight --say "utani hur" \
+            --expect-look "You are an elite knight." &
+          python3 ots/tools/smoke_login.py --account 1 --password 1 --character Knight --say "exura"
+          wait $!
+          python3 ots/tools/smoke_login.py --account 1 --password 1 --character Sorcerer --say "utevo vis lux"
+
       - name: Logs
         if: always()
-        run: docker compose logs ots web
+        run: |
+          docker compose logs ots web
+          docker compose -p yurots-war logs ots
 
       - name: Check the log for script errors
         run: |
           if docker compose logs ots | grep "Lua error"; then exit 1; fi
+          if docker compose -p yurots-war logs ots | grep "Lua error"; then exit 1; fi
 
       - name: Stop
         if: always()
-        run: docker compose down -v
+        run: |
+          docker compose down -v
+          docker compose -p yurots-war down -v

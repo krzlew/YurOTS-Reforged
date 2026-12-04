@@ -41,8 +41,7 @@ Account IOAccountXML::loadAccount(unsigned long accno){
 	Account acc;
 
 	std::stringstream accsstr;
-	std::string datadir = g_config.getGlobalString("datadir");
-	accsstr << datadir + "accounts/" << accno << ".xml";
+	accsstr << g_config.PLAYER_DATA_DIR + "accounts/" << accno << ".xml";
 	std::string filename = accsstr.str();
 	std::transform(filename.begin(), filename.end(), filename.begin(), tolower);
 	xmlMutexLock(xmlmutex);
@@ -121,8 +120,7 @@ bool IOAccountXML::getPassword(unsigned long accno, const std::string &name, std
 	std::string acc_password;
 	
 	std::stringstream accsstr;
-	std::string datadir = g_config.getGlobalString("datadir");
-	accsstr << datadir + "accounts/" << accno << ".xml";;
+	accsstr << g_config.PLAYER_DATA_DIR + "accounts/" << accno << ".xml";;
 	std::string filename = accsstr.str();
 	std::transform(filename.begin(), filename.end(), filename.begin(), tolower);
 	
@@ -201,7 +199,7 @@ bool IOAccountXML::setPremiumEnds(unsigned long accno, time_t ends)
 bool IOAccountXML::accountExists(unsigned long accno)
 {
 	std::ostringstream filename;
-	filename << g_config.getGlobalString("datadir") << "accounts/" << accno << ".xml";
+	filename << g_config.PLAYER_DATA_DIR << "accounts/" << accno << ".xml";
 	return std::ifstream(filename.str()).good();
 }
 
@@ -232,7 +230,7 @@ bool IOAccountXML::saveAccount(const Account& account)
 	}
 
 	std::ostringstream filename;
-	filename << g_config.DATA_DIR << "accounts/" << account.accnumber << ".xml";
+	filename << g_config.PLAYER_DATA_DIR << "accounts/" << account.accnumber << ".xml";
 	std::string file = filename.str();
 
 	if (xmlSaveFile(file.c_str(), doc))

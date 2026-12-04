@@ -28,6 +28,23 @@ freePremium = "no"
 houseRentPeriod = "never"
 LUA
 
+# War mode (OTS_GAMEMODE=war): the site only informs. Nobody makes accounts or
+# characters, and the account pages would offer the public account 1, so send
+# those addresses to the front page (old ?subtopic= links get a 403: a redirect
+# would keep the query and loop).
+if [ "${OTS_GAMEMODE:-normal}" = war ]; then
+	cat > /etc/apache2/conf-enabled/yurots-war.conf <<'APACHE'
+<LocationMatch "^/(index\.php/)?(account|characters/create|houses|guilds|highscores|last-kills|forum)(/|$)">
+	Redirect 302 /
+</LocationMatch>
+<If "%{QUERY_STRING} =~ /(^|&)(subtopic|p)=(createaccount|accountmanagement|lostaccount|account|houses|guilds|highscores|killstatistics|last-kills|forum)/">
+	Require all denied
+</If>
+APACHE
+else
+	rm -f /etc/apache2/conf-enabled/yurots-war.conf
+fi
+
 # install.lock lives in the volume; the installer writes it through this link
 ln -sf /config/install.lock /var/www/html/install/install.lock
 if [ ! -e /config/install.lock ] && [ -n "${MYAAC_INSTALL_IPS:-}" ]; then
@@ -63,6 +80,20 @@ fi
 				WHERE k.link = '"'"'last-kills'"'"' AND NOT EXISTS
 					(SELECT 1 FROM myaac_menu h WHERE h.template = k.template AND h.link = '"'"'$link'"'"')");
 		}
+		// war mode: hide the menu entries the site does not offer (access above
+		// any visitor) and post how to play; normal mode undoes both
+		$war = getenv("OTS_GAMEMODE") === "war";
+		$links = "'"'"'account/manage'"'"', '"'"'account/create'"'"', '"'"'account/lost'"'"', '"'"'characters'"'"', '"'"'highscores'"'"', '"'"'last-kills'"'"', '"'"'houses'"'"', '"'"'guilds'"'"', '"'"'forum'"'"'";
+		$db->exec($war ? "UPDATE myaac_menu SET access = 99 WHERE link IN ($links)"
+			: "UPDATE myaac_menu SET access = 0 WHERE access = 99 AND link IN ($links)");
+		$title = "How to play: account 1, password 1";
+		$db->prepare("DELETE FROM myaac_news WHERE title = ?")->execute([$title]);
+		if ($war)
+			$db->prepare("INSERT INTO myaac_news (title, body, type, date, category) VALUES (?, ?, 1, UNIX_TIMESTAMP(), 1)")
+				->execute([$title, "Log in with account number <b>1</b> and password <b>1</b>, then pick a character:"
+					. " Knight, Paladin, Sorcerer or Druid, all level 100 with full equipment."
+					. " Several people can play the same character at once. Nothing is saved:"
+					. " after dying or logging out, a character comes back as it was."]);
 		// a database from before 0.11.0 gets the houses table and accounts.premium_ends_at
 		// on the server'"'"'s first start; clear the cache after that, or MyAAC remembers
 		// the old tables for an hour
