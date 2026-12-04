@@ -6,8 +6,8 @@ A modernized fork of YurOTS, Yurez's Open Tibia Server for **Tibia 7.6** from 20
 
 | Goal | State |
 | --- | --- |
-| Build with CMake on a current Linux toolchain and modern C++ | Done: GCC 14, C++20, Lua 5.4, no Boost |
-| Run in Docker: database, server and website | Done: MariaDB 11.4, the server, [MyAAC](https://github.com/slawkens/myaac) |
+| Build with CMake on a current Linux toolchain and modern C++ | Done: GCC 14, C++20, Lua 5.4, no Boost, no compiler warnings |
+| Run in Docker: database, server and website | Done: MariaDB 11.4, the server, [MyAAC](https://github.com/slawkens/myaac); a release needs only `compose.yml` and `.env` |
 | Keep the 7.6 protocol and the original gameplay | Kept. Bug fixes and the completed spells change some behaviour |
 
 What the server does today:
@@ -20,6 +20,7 @@ What the server does today:
   - **war:** a public account with level 100 characters, where nothing is saved.
 - **Protection:** wrong-password and connection limits, and a proof of work on website sign-ups.
 - **Backups:** scripts for backup and restore.
+- **Upkeep:** a weekly pull request moves the website to the newest MyAAC commit, and CI tests it.
 
 See [Changes](docs/changes.md) for everything that differs from the 2006 code.
 

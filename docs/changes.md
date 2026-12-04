@@ -4,13 +4,13 @@ YurOTS Reforged starts from the original YurOTS 0.9.4f, which is imported as-is 
 
 ## Building and running
 
-- **Build:** CMake replaces the Dev-C++ and MSVC projects. Windows-only code is removed. It builds with GCC 14 and C++20.
+- **Build:** CMake replaces the Dev-C++ and MSVC projects. Windows-only code is removed. It builds with GCC 14 and C++20 without a single compiler warning, and CI builds with warnings as errors (`YUROTS_WERROR`).
 - **Lua 5.0 → 5.4:** the C++ binding is ported.
   - Numbers reach scripts as integers, so texts show `100`, not `100.0`.
   - `fishing.lua` uses `//` where 5.4 needs integer arguments.
   - Errors in action, spell and NPC scripts are logged with file and line. Before, failing scripts stopped working silently.
 - **Standard library:** threads, locks and timers use `std::thread`, `std::recursive_mutex` and `std::chrono`. Boost (`bind`, `function`, `regex`, `tokenizer`) and `hash_map` are replaced by their `std` counterparts.
-- **Docker:** MariaDB, the server and the website run with one compose file.
+- **Docker:** MariaDB, the server and the website run with one compose file. `compose.yml` and `.env` from a release are enough: the images come from the GitHub Container Registry, and the server creates the database tables itself. `compose.dev.yml` builds the images from a checkout.
 - **Config:** `config.lua` is read from the working directory, falling back to `~/.otserv/config.lua`. Selected settings come from environment variables. The new `localips` option is needed behind NAT or Docker.
 
 ## Fixes
@@ -30,6 +30,17 @@ YurOTS Reforged starts from the original YurOTS 0.9.4f, which is imported as-is 
   - a race when handing sockets to connection threads;
   - unaligned reads.
 - **Runes:** they show their charges in the client.
+- **Crash:** when a monster's ground spell failed (for example "not enough room"), the server read a missing player and crashed.
+- **Invisible GMs:** a teleporting invisible GM (`/a`, `/goto`, ...) no longer sends players who can't see him a "creature removed" for a creature their client doesn't know, which showed the client's debug screen.
+- **No-PvP:** switching the world to no-PvP (`/pvp 0`) now stops fights already going on. Before, it only stopped new targets.
+- **Commands on 64-bit:** command parameters were cut wrongly, because a 32-bit copy of "not found" never matched on 64-bit systems.
+- **Smaller ones:**
+  - `maxdepotitems` was read under a wrong name and ignored;
+  - the depot limit didn't count the backpack being put in;
+  - status icons were sent on every tick to players in a fight;
+  - burning and other conditions showed distance shots they were meant to hide;
+  - a thrown weapon could clear a random inventory slot;
+  - copied items got a random fluid type.
 
 ## Spells and runes
 
@@ -53,5 +64,8 @@ The 2006 release declared spells and runes in `spells.xml` without scripts, so c
 | | Game modes (normal and war) and the war equipment generator |
 | | Proof of work on website sign-ups; the in-game account maker is off |
 | | Backup and restore scripts |
+| | Running a release from `compose.yml` and `.env` alone; the server creates the database tables |
+| | A weekly pull request that moves the website to the newest MyAAC `develop` commit, checked by CI |
+| | Documentation split into `docs/`, including HTTPS for the website behind nginx |
 
 Details are in the other pages of this documentation. The original features and credits are in [History](history.md).
