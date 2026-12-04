@@ -23,6 +23,7 @@
 #define __ACCOUNT_H__
 
 
+#include <ctime>
 #include <list>
 #include <string>
 
@@ -39,7 +40,10 @@ public:
 
   unsigned long accnumber;
   int accType;     // ?
-  int premDays;    // Premium days
+  time_t premiumEnds;	// the account (all its characters) is premium until then
+
+  // whole days of premium left, as the character list shows them
+  int premiumDays() const;
 
   std::string name;
   std::string password;

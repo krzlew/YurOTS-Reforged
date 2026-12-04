@@ -14,8 +14,7 @@ CREATE TABLE IF NOT EXISTS accounts (
   password    VARCHAR(255) NOT NULL DEFAULT '',   -- hash of salt + password (passwordtype in config.lua)
   salt        VARCHAR(40) NOT NULL DEFAULT '',    -- random per account; MyAAC uses it too
   type        INT NOT NULL DEFAULT 0,
-  premdays    INT NOT NULL DEFAULT 0,             -- shown in the character list; premium itself is players.premticks
-  lastday     INT NOT NULL DEFAULT 0,             -- web: when premdays was last counted down (MyAAC)
+  premium_ends_at INT UNSIGNED NOT NULL DEFAULT 0, -- unix time; all characters of the account are premium until then
   email       VARCHAR(255) NOT NULL DEFAULT '',   -- web
   created     INT NOT NULL DEFAULT 0,             -- web
   PRIMARY KEY (id)
@@ -82,7 +81,6 @@ CREATE TABLE IF NOT EXISTS players (
   lastlogout      BIGINT NOT NULL DEFAULT 0,
   lastip          INT UNSIGNED NOT NULL DEFAULT 0,
   online          TINYINT NOT NULL DEFAULT 0,
-  premticks       BIGINT NOT NULL DEFAULT 0,        -- server
   banned          TINYINT NOT NULL DEFAULT 0,       -- server
   skull_type      TINYINT NOT NULL DEFAULT 0,
   skull_time      BIGINT NOT NULL DEFAULT 0,

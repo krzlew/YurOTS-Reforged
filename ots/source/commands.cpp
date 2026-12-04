@@ -31,6 +31,10 @@
 #include "map.h"
 #include "status.h"
 #include "monsters.h"
+#include "ioaccount.h"
+
+#include <algorithm>
+#include <ctime>
 
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
@@ -40,6 +44,16 @@ extern Actions actions;
 extern Monsters g_monsters;
 
 extern bool readXMLInteger(xmlNodePtr p, const char *tag, int &value);
+
+// "Dec 24 2026, 18:00" in the server's time zone
+static std::string premiumDate(time_t when)
+{
+	char text[64];
+	struct tm local;
+	localtime_r(&when, &local);
+	strftime(text, sizeof(text), "%b %d %Y, %H:%M", &local);
+	return text;
+}
 
 //table of commands
 s_defcommands Commands::defined_commands[] = {
@@ -1067,24 +1081,51 @@ bool Commands::cleanMap(Creature* c, const std::string &cmd, const std::string &
 #ifdef YUR_PREMIUM_PROMOTION
 bool Commands::premmy(Creature* c, const std::string &cmd, const std::string &param)
 {
+	// /premmy DAYS NAME: premium belongs to the account, so every character on
+	// NAME's account gets it; NAME must be online
 	Player* player = dynamic_cast<Player*>(c);
-	int hours;
+	int days;
 	std::string name;
 	std::istringstream in(param.c_str());
 
-	in >> hours;
+	in >> days;
 	std::getline(in, name);
+	if (!in || name.size() < 2)
+	{
+		if (player)
+			player->sendTextMessage(MSG_BLUE_TEXT, "Usage: /premmy DAYS NAME");
+		return false;
+	}
 	name = name.substr(1);
 
-	if (in)
+	Creature* creature = game->getCreatureByName(name);
+	Player* target = creature? dynamic_cast<Player*>(creature) : NULL;
+	if (!target)
 	{
-		Creature* creature = game->getCreatureByName(name);
-		Player* target = creature? dynamic_cast<Player*>(creature) : NULL;
-
-		if (target)
-			target->premiumTicks += 1000*60*60*hours;
+		if (player)
+			player->sendTextMessage(MSG_BLUE_TEXT, "That player is not online.");
+		return false;
 	}
 
+	time_t now = time(NULL);
+	time_t ends = std::max(now, target->premiumEnds) + (time_t)days*24*60*60;
+	if (!IOAccount::instance()->setPremiumEnds(target->accountNumber, ends))
+	{
+		if (player)
+			player->sendTextMessage(MSG_BLUE_TEXT, "Could not save the premium time.");
+		return false;
+	}
+
+	for (AutoList<Player>::listiterator it = Player::listPlayer.list.begin(); it != Player::listPlayer.list.end(); ++it)
+		if (it->second->accountNumber == target->accountNumber)
+			it->second->premiumEnds = ends;
+
+	if (player)
+	{
+		std::ostringstream info;
+		info << target->getName() << "'s account is premium until " << premiumDate(ends) << ".";
+		player->sendTextMessage(MSG_BLUE_TEXT, info.str().c_str());
+	}
 	return true;
 }
 
@@ -1096,9 +1137,11 @@ bool Commands::showPremmy(Creature* c, const std::string &cmd, const std::string
 	{
 		std::ostringstream info;
 		if (g_config.FREE_PREMMY)
-			info << "You have unlimited premium account." << std::ends;
+			info << "You have unlimited premium account.";
+		else if (player->premiumEnds > time(NULL))
+			info << "Your premium account ends on " << premiumDate(player->premiumEnds) << ".";
 		else
-			info << "You have " << tickstr(player->premiumTicks) << " of premium time left." << std::ends;
+			info << "You do not have a premium account.";
 		player->sendTextMessage(MSG_BLUE_TEXT, info.str().c_str());
 	}
 

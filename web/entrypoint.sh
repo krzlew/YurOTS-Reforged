@@ -47,12 +47,15 @@ fi
 			|| echo "yurots-web: could not set ${setting%%=*}" >&2
 	done
 	# The installer adds a sample for the Monk vocation, which 7.6 doesn't have.
+	# The shop pages (Buy Points, Shop Offer, Shop History) need a plugin and item
+	# delivery in the server, which YurOTS doesn't have, so drop their links.
 	# Houses and guilds are in the database since 0.11.0: bring their menu entries
 	# back on sites set up before that (they were hidden then).
 	php -r '
 		$db = new PDO("mysql:host=" . getenv("OTS_SQL_HOST") . ";port=" . getenv("OTS_SQL_PORT") . ";dbname=" . getenv("OTS_SQL_DB"),
 			getenv("OTS_SQL_USER"), getenv("OTS_SQL_PASS"));
 		$db->exec("DELETE FROM players WHERE name = '"'"'Monk Sample'"'"' AND vocation = 9");
+		$db->exec("DELETE FROM myaac_menu WHERE link IN ('"'"'points'"'"', '"'"'gifts'"'"', '"'"'gifts/history'"'"')");
 		foreach (["Houses" => 1, "Guilds" => 2] as $name => $after) {
 			$link = strtolower($name);
 			$db->exec("INSERT INTO myaac_menu (template, name, link, category, ordering)
@@ -60,9 +63,11 @@ fi
 				WHERE k.link = '"'"'last-kills'"'"' AND NOT EXISTS
 					(SELECT 1 FROM myaac_menu h WHERE h.template = k.template AND h.link = '"'"'$link'"'"')");
 		}
-		// a database from before 0.11.0 gets the houses table on the server'"'"'s first start;
-		// clear the cache after that, or MyAAC remembers it is missing for an hour
-		for ($i = 0; $i < 60 && !$db->query("SHOW TABLES LIKE '"'"'houses'"'"'")->fetch(); $i++)
+		// a database from before 0.11.0 gets the houses table and accounts.premium_ends_at
+		// on the server'"'"'s first start; clear the cache after that, or MyAAC remembers
+		// the old tables for an hour
+		for ($i = 0; $i < 60 && (!$db->query("SHOW TABLES LIKE '"'"'houses'"'"'")->fetch()
+				|| !$db->query("SHOW COLUMNS FROM accounts LIKE '"'"'premium_ends_at'"'"'")->fetch()); $i++)
 			sleep(2);
 	' || echo "yurots-web: could not finish the YurOTS setup of MyAAC" >&2
 	su www-data -s /bin/sh -c "php /var/www/html/aac cache:clear" >/dev/null || true

@@ -25,7 +25,7 @@ Account IOAccountSQL::loadAccount(unsigned long accno)
 	std::lock_guard<std::recursive_mutex> guard(db.getLock());
 
 	std::ostringstream query;
-	query << "SELECT password, salt, type, premdays FROM accounts WHERE id = " << accno;
+	query << "SELECT password, salt, type, premium_ends_at FROM accounts WHERE id = " << accno;
 	DBResultPtr result = db.storeQuery(query.str());
 	if (!result || !result->next())
 		return acc;
@@ -33,7 +33,7 @@ Account IOAccountSQL::loadAccount(unsigned long accno)
 	acc.password = result->getString("password");
 	acc.salt = result->getString("salt");
 	acc.accType = (int)result->getInt("type");
-	acc.premDays = (int)result->getInt("premdays");
+	acc.premiumEnds = (time_t)result->getInt("premium_ends_at");
 
 	query.str("");
 	// characters deleted on the website stay in the table with deleted = 1
@@ -72,6 +72,14 @@ bool IOAccountSQL::getPassword(unsigned long accno, const std::string &name, std
 	return true;
 }
 
+bool IOAccountSQL::setPremiumEnds(unsigned long accno, time_t ends)
+{
+	Database& db = Database::instance();
+	std::lock_guard<std::recursive_mutex> guard(db.getLock());
+	return db.execute("UPDATE accounts SET premium_ends_at = " + std::to_string((long long)ends) +
+	                  " WHERE id = " + std::to_string(accno));
+}
+
 bool IOAccountSQL::accountExists(unsigned long accno)
 {
 	std::ostringstream query;
@@ -89,11 +97,11 @@ bool IOAccountSQL::saveAccount(const Account& account)
 	std::lock_guard<std::recursive_mutex> guard(db.getLock());
 
 	std::ostringstream query;
-	query << "INSERT INTO accounts (id, password, salt, type, premdays, lastday) VALUES ("
+	query << "INSERT INTO accounts (id, password, salt, type, premium_ends_at) VALUES ("
 	      << account.accnumber << ", " << db.escape(account.password) << ", " << db.escape(account.salt) << ", "
-	      << account.accType << ", " << account.premDays << ", UNIX_TIMESTAMP())"
+	      << account.accType << ", " << (long long)account.premiumEnds << ")"
 	      << " ON DUPLICATE KEY UPDATE password = VALUES(password), salt = VALUES(salt), type = VALUES(type),"
-	      << " premdays = VALUES(premdays)";
+	      << " premium_ends_at = VALUES(premium_ends_at)";
 	return db.execute(query.str());
 }
 #endif //YUR_BUILTIN_AAC

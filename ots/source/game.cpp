@@ -50,6 +50,7 @@ using namespace std;
 #include "spells.h"
 #include "actions.h"
 #include "ioplayer.h"
+#include "ioaccount.h"
 #include "chat.h"
 #include "status.h"
 
@@ -3825,9 +3826,6 @@ void Game::checkCreature(unsigned long id)
 			if (player->checkSkull(thinkTicks))
 				Skull(player);
 #endif //TLM_SKULLS_PARTY
-#ifdef YUR_PREMIUM_PROMOTION
-			player->checkPremium(thinkTicks);
-#endif //YUR_PREMIUM_PROMOTION
 #ifdef YUR_INVISIBLE
 			if (player->checkInvisible(thinkTicks))
 				creatureChangeOutfit(player);
@@ -5336,6 +5334,12 @@ void Game::serverSave()
 		if (Guilds::OnWebsite())
 			Guilds::ReloadGuildInfo(it->second);
 #endif //YUR_GUILD_SYSTEM
+#ifdef YUR_PREMIUM_PROMOTION
+		// and premium given on the website
+		Account account = IOAccount::instance()->loadAccount(it->second->accountNumber);
+		if (account.accnumber == it->second->accountNumber)
+			it->second->premiumEnds = account.premiumEnds;
+#endif //YUR_PREMIUM_PROMOTION
 		++it;
 	}
 

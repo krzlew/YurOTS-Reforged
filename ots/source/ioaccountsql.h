@@ -24,6 +24,7 @@ class IOAccountSQL : protected IOAccount {
 #endif //YUR_BUILTIN_AAC
 	virtual bool getPassword(unsigned long accno, const std::string &name, std::string &password, std::string &salt);
 	virtual bool accountExists(unsigned long accno);
+	virtual bool setPremiumEnds(unsigned long accno, time_t ends);
 	IOAccountSQL();
 	virtual ~IOAccountSQL(){};
 };

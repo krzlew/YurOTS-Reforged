@@ -27,7 +27,7 @@ Commands and the access level they need are set in `data/commands.xml`. A charac
 | `/owner nick` | 3 | Set the owner of the house you stand in |
 | `/owner` | 3 | Clear the owner of the house you stand in |
 | `/pos` | 1 | Show your position |
-| `/premmy x nick` | 3 | Give a player x hours of premium account |
+| `/premmy x nick` | 3 | Give x days of premium to the (online) player's account: all its characters |
 | `/promote nick` | 3 | Promote a player |
 | `/pvp x` | 3 | Set the world type: 0 no-PvP, 1 PvP, 2 PvP-enforced |
 | `/q amount` | 3 | Take money from yourself; without an amount, show how much you have |
@@ -51,7 +51,7 @@ Commands and the access level they need are set in `data/commands.xml`. A charac
 | `!frags` | Unjustified kills |
 | `!report message` | Send a bug report to the server owner (saved in `report.log`) |
 | `!uptime` | Server uptime |
-| `!premmy` | Premium time left |
+| `!premmy` | When your account's premium ends |
 
 ## Guild master keywords
 

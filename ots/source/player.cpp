@@ -122,7 +122,7 @@ Creature()
  #endif //YUR_INVISIBLE
 #endif //YUR_RINGS_AMULETS
 #ifdef YUR_PREMIUM_PROMOTION
-	premiumTicks = 0;
+	premiumEnds = 0;
 	promoted = false;
 #endif //YUR_PREMIUM_PROMOTION
 #ifdef YUR_LIGHT_ITEM
@@ -2826,17 +2826,6 @@ void Player::checkLightItem(int /*thinkTics*/)
 #endif //YUR_LIGHT_ITEM
 
 
-#ifdef YUR_PREMIUM_PROMOTION
-void Player::checkPremium(int thinkTics)
-{
-	if (premiumTicks > 0)
-	{
-		premiumTicks -= thinkTics;
-		if (premiumTicks < 0)
-			premiumTicks = 0;
-	}
-}
-#endif //YUR_PREMIUM_PROMOTION
 
 
 #ifdef JD_DEATH_LIST

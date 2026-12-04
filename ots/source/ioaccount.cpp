@@ -62,6 +62,11 @@ bool IOAccount::accountExists(unsigned long accno)
 	return false;
 }
 
+bool IOAccount::setPremiumEnds(unsigned long accno, time_t ends)
+{
+	return false;
+}
+
 #ifdef YUR_BUILTIN_AAC
 bool IOAccount::saveAccount(const Account& account)
 {

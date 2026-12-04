@@ -58,6 +58,8 @@ jobs:
           docker compose run --rm -T --no-deps ots --import-xml
           houses() { docker compose exec -T db mariadb -uyurots -p"$OTS_SQL_PASS" yurots -N -e 'SELECT COUNT(*) FROM houses'; }
           test "$(houses)" = 39
+          # the sample characters' premium time went to their account
+          test "$(docker compose exec -T db mariadb -uyurots -p"$OTS_SQL_PASS" yurots -N -e 'SELECT premium_ends_at > UNIX_TIMESTAMP() FROM accounts WHERE id = 111111')" = 1
           docker compose up -d --no-build ots
           python3 ots/tools/wait_server.py
           python3 ots/tools/smoke_login.py --say "exura" --use-slot 10
