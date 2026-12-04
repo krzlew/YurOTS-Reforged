@@ -73,6 +73,8 @@ services:
       OTS_WORLDNAME: ${OTS_WORLDNAME:-YurOTS}
       # war: the site only informs (no accounts, characters, houses or guilds)
       OTS_GAMEMODE: ${OTS_GAMEMODE:-normal}
+      # proof of work for a new account: zero bits of SHA-256 (20 = about a million tries)
+      OTS_WEB_POW_BITS: ${OTS_WEB_POW_BITS:-20}
       OTS_SQL_HOST: db
       OTS_SQL_PORT: "3306"
       OTS_SQL_DB: ${OTS_SQL_DB:-yurots}
