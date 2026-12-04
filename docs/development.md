@@ -29,6 +29,7 @@ The source of YurAAC, the 2006 Windows account maker, was removed in 0.10.0; the
 | --- | --- | --- |
 | `YUROTS_MYSQL` | `ON` | The SQL backend. `OFF` builds an XML-only server without MariaDB Connector/C |
 | `YUROTS_SANITIZE` | `OFF` | ASan and UBSan, for finding memory errors |
+| `YUROTS_WERROR` | `OFF` | Treat compiler warnings as errors. The server builds without warnings on GCC 14; CI builds with this on, so new warnings fail it |
 
 The original feature switches (`YUR_*`, `TLM_*`, `JD_*`, ...) from the Dev-C++ project are compile definitions in `ots/CMakeLists.txt`.
 
@@ -61,7 +62,7 @@ The Python scripts need only the standard library. They default to `127.0.0.1:71
 Every pull request and every push to `main` runs `.github/workflows/ci.yml`:
 
 1. a Lua syntax check of every script, and a check that `war_gear.html` is up to date;
-2. both image builds;
+2. both image builds, the server with `YUROTS_WERROR=ON` (no compiler warnings);
 3. against the compose stack:
    - **SQL mode:** `--import-xml` (39 houses), the smoke test, the wrong-password and connection tests, and account 1 refused. Then a restart, which saves and reloads the houses.
    - **Website:** `web/install.py`, `web/e2e_test.py`, and the installer's admin account logging in to the game.

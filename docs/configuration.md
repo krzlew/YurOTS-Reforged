@@ -43,7 +43,7 @@ Times are in milliseconds unless the setting says minutes or seconds. Settings w
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `datadir` | `data/` | Folder with the game data |
-| `map`, `mapkind` | `data/world/test.otbm`, `OTBM` | The map file and its format (`OTBM`, `XML`; `SQL` with the `sqlmap`/`map_*` settings, unused) |
+| `map`, `mapkind` | `data/world/test.otbm`, `OTBM` | The map file and its format: `OTBM` or `XML` |
 | `sourcedata` | `OTS_SOURCEDATA` | `SQL` or `XML` |
 | `port`, `ip`, `localips` | from the environment | See above |
 | `servername`, `ownername`, `owneremail`, `url`, `location` | | Shown in the server status (server lists, the website) |
