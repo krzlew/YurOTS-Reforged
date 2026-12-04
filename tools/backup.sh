@@ -40,10 +40,12 @@ mv "$dest/web-config.tar.gz.part" "$dest/web-config.tar.gz"
 
 ls -l "$dest"
 
-# keep the newest $keep dated backups in backups/
-if [ "$keep" -gt 0 ] && [ -d backups ]; then
-	ls -1d backups/[0-9]*-[0-9]* 2>/dev/null | sort -r | tail -n +"$((keep + 1))" | while read -r old; do
-		echo "removing $old"
-		rm -rf "$old"
+# keep the newest $keep dated backups in backups/ (the glob sorts oldest first)
+shopt -s nullglob
+dated=(backups/[0-9]*-[0-9]*/)
+if [ "$keep" -gt 0 ] && [ "${#dated[@]}" -gt "$keep" ]; then
+	for old in "${dated[@]:0:${#dated[@]}-keep}"; do
+		echo "removing ${old%/}"
+		rm -rf "${old%/}"
 	done
 fi
