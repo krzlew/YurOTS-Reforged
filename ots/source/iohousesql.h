@@ -30,7 +30,7 @@ public:
 	// each row starts with "house_id,posx,posy,posz"
 	typedef std::function<void(House*, std::vector<std::string>&)> ItemRows;
 
-	// creates the tables when a database from before 0.11 lacks them
+	// creates the tables when a database from before 0.10.3 lacks them
 	static bool ensureTables();
 	// true when no house was ever saved to the database
 	static bool isEmpty();

@@ -48,7 +48,7 @@ fi
 	done
 	# The installer adds a sample for the Monk vocation, which 7.6 doesn't have.
 	# Guilds live in the server's XML files, so hide that page. Houses are in the
-	# database since 0.11: bring their menu entry back on sites set up before that.
+	# database since 0.10.3: bring their menu entry back on sites set up before that.
 	php -r '
 		$db = new PDO("mysql:host=" . getenv("OTS_SQL_HOST") . ";port=" . getenv("OTS_SQL_PORT") . ";dbname=" . getenv("OTS_SQL_DB"),
 			getenv("OTS_SQL_USER"), getenv("OTS_SQL_PASS"));
@@ -58,7 +58,7 @@ fi
 			SELECT k.template, '"'"'Houses'"'"', '"'"'houses'"'"', k.category, k.ordering + 1 FROM myaac_menu k
 			WHERE k.link = '"'"'last-kills'"'"' AND NOT EXISTS
 				(SELECT 1 FROM myaac_menu h WHERE h.template = k.template AND h.link = '"'"'houses'"'"')");
-		// a database from before 0.11 gets the houses table on the server'"'"'s first start;
+		// a database from before 0.10.3 gets the houses table on the server'"'"'s first start;
 		// clear the cache after that, or MyAAC remembers it is missing for an hour
 		for ($i = 0; $i < 60 && !$db->query("SHOW TABLES LIKE '"'"'houses'"'"'")->fetch(); $i++)
 			sleep(2);
