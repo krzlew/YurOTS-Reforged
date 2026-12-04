@@ -1,6 +1,6 @@
 # Commands
 
-Commands and the access level they need are set in `data/commands.xml`. A character's access level is the `access` attribute in its player file (XML) or the `players.access` column (SQL); 3 is a full GM.
+Commands and the access level they need are set in `ots/data/commands.xml`. A character's access level is the `access` attribute in its player file (XML) or the `players.access` column (SQL); 3 is a full GM.
 
 ## GM commands
 
@@ -57,7 +57,7 @@ Commands and the access level they need are set in `data/commands.xml`. A charac
 
 ## Guild master keywords
 
-Say these to the guild master NPC.
+In SQL mode guilds are managed on the website, and the guild master only says so (see [Houses, guilds and premium](gameplay.md#guilds)). In XML mode, say these to the guild master NPC.
 
 | Keyword | Description |
 | --- | --- |

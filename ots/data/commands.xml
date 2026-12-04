@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- commands are described in docs/commands.md -->
+<!-- commands are described in docs/commands.md (repository root) -->
 
 <commands>
 <command cmd="/a"			access="3" />
