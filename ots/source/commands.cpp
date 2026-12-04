@@ -92,6 +92,8 @@ s_defcommands Commands::defined_commands[] = {
 #ifdef TLM_HOUSE_SYSTEM
 	{"/owner",&Commands::setHouseOwner},
 	{"!house",&Commands::reloadRights},
+	{"!buyhouse",&Commands::buyHouse},
+	{"!leavehouse",&Commands::leaveHouse},
 #endif //TLM_HOUSE_SYSTEM
 #ifdef TRS_GM_INVISIBLE
 	{"/invisible",&Commands::gmInvisible},
@@ -957,6 +959,97 @@ bool Commands::setHouseOwner(Creature* c, const std::string &cmd, const std::str
 		if (newOwner)
 			newOwner->houseRightsChanged = true;
 	}
+	return true;
+}
+
+bool Commands::buyHouse(Creature* c, const std::string &cmd, const std::string &param)
+{
+	Player* player = dynamic_cast<Player*>(c);
+	if (!player)
+		return false;
+
+	// the player stands in front of the house door, facing it
+	Position pos = player->pos;
+	switch (player->getDirection())
+	{
+		case NORTH: pos.y--; break;
+		case SOUTH: pos.y++; break;
+		case EAST: pos.x++; break;
+		case WEST: pos.x--; break;
+		default: break;
+	}
+	Tile* tile = game->getTile(pos.x, pos.y, pos.z);
+	House* house = tile? tile->getHouse() : NULL;
+	if (!house || !(house->getFrontDoor() == pos))
+	{
+		player->sendTextMessage(MSG_BLUE_TEXT, "Stand in front of the door of the house you want to buy and face it.");
+		return false;
+	}
+
+	std::ostringstream info;
+	if (!house->getOwner().empty())
+		info << "House '" << house->getName() << "' belongs to " << house->getOwner() << ".";
+#ifdef YUR_PREMIUM_PROMOTION
+	else if (!player->isPremium())
+		info << "Only premium players can buy houses.";
+#endif //YUR_PREMIUM_PROMOTION
+	else if (player->getLevel() < g_config.getGlobalNumber("houselevel", 20))
+		info << "You need level " << g_config.getGlobalNumber("houselevel", 20) << " to buy a house.";
+	if (!info.str().empty())
+	{
+		player->sendTextMessage(MSG_BLUE_TEXT, info.str().c_str());
+		return false;
+	}
+
+	// one house per account
+	Account account = IOAccount::instance()->loadAccount(player->accountNumber);
+	for (const std::string& name : account.charList)
+	{
+		if (House* owned = Houses::FindByOwner(name))
+		{
+			info << "Your account already owns house '" << owned->getName() << "' (" << name << ").";
+			player->sendTextMessage(MSG_BLUE_TEXT, info.str().c_str());
+			return false;
+		}
+	}
+
+	long price = house->getPrice();
+	if (!player->substractMoney((unsigned long)price))
+	{
+		info << "House '" << house->getName() << "' costs " << price << " gold coins.";
+		player->sendTextMessage(MSG_BLUE_TEXT, info.str().c_str());
+		return false;
+	}
+
+	house->clearAccess();
+	house->setOwner(player->getName());
+	player->houseRightsChanged = true;
+	info << "You bought house '" << house->getName() << "' for " << price << " gold coins.";
+	player->sendTextMessage(MSG_BLUE_TEXT, info.str().c_str());
+	return true;
+}
+
+bool Commands::leaveHouse(Creature* c, const std::string &cmd, const std::string &param)
+{
+	Player* player = dynamic_cast<Player*>(c);
+	if (!player)
+		return false;
+
+	Tile* tile = game->getTile(player->pos);
+	House* house = tile? tile->getHouse() : NULL;
+	if (!house || house->getOwner() != player->getName())
+	{
+		player->sendTextMessage(MSG_BLUE_TEXT, "Stand in your house to leave it.");
+		return false;
+	}
+
+	// items stay in the house; there is no refund
+	house->clearAccess();
+	house->setOwner("");
+	player->houseRightsChanged = true;
+	std::ostringstream info;
+	info << "You left house '" << house->getName() << "'. It is free now.";
+	player->sendTextMessage(MSG_BLUE_TEXT, info.str().c_str());
 	return true;
 }
 #endif //TLM_HOUSE_SYSTEM

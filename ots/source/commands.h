@@ -89,6 +89,8 @@ protected:
 #ifdef TLM_HOUSE_SYSTEM
 	bool reloadRights(Creature* c, const std::string &cmd, const std::string &param);
 	bool setHouseOwner(Creature* c, const std::string &cmd, const std::string &param);
+	bool buyHouse(Creature* c, const std::string &cmd, const std::string &param);
+	bool leaveHouse(Creature* c, const std::string &cmd, const std::string &param);
 #endif //TLM_HOUSE_SYSTEM
 
 #ifdef TLM_SKULLS_PARTY
