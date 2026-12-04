@@ -24,6 +24,8 @@ sqlDatabase = "$(lua_string "${OTS_SQL_DB:-yurots}")"
 encryptionType = "$(lua_string "$password_type")"
 statusTimeout = 2000
 freePremium = "no"
+-- houses are free in 7.6 (no rent)
+houseRentPeriod = "never"
 LUA
 
 # install.lock lives in the volume; the installer writes it through this link
@@ -45,12 +47,21 @@ fi
 			|| echo "yurots-web: could not set ${setting%%=*}" >&2
 	done
 	# The installer adds a sample for the Monk vocation, which 7.6 doesn't have.
-	# Guilds and houses live in the server's XML files, so hide those pages.
+	# Guilds live in the server's XML files, so hide that page. Houses are in the
+	# database since 0.11.0: bring their menu entry back on sites set up before that.
 	php -r '
 		$db = new PDO("mysql:host=" . getenv("OTS_SQL_HOST") . ";port=" . getenv("OTS_SQL_PORT") . ";dbname=" . getenv("OTS_SQL_DB"),
 			getenv("OTS_SQL_USER"), getenv("OTS_SQL_PASS"));
 		$db->exec("DELETE FROM players WHERE name = '"'"'Monk Sample'"'"' AND vocation = 9");
-		$db->exec("DELETE FROM myaac_menu WHERE link IN ('"'"'guilds'"'"', '"'"'houses'"'"')");
+		$db->exec("DELETE FROM myaac_menu WHERE link = '"'"'guilds'"'"'");
+		$db->exec("INSERT INTO myaac_menu (template, name, link, category, ordering)
+			SELECT k.template, '"'"'Houses'"'"', '"'"'houses'"'"', k.category, k.ordering + 1 FROM myaac_menu k
+			WHERE k.link = '"'"'last-kills'"'"' AND NOT EXISTS
+				(SELECT 1 FROM myaac_menu h WHERE h.template = k.template AND h.link = '"'"'houses'"'"')");
+		// a database from before 0.11.0 gets the houses table on the server'"'"'s first start;
+		// clear the cache after that, or MyAAC remembers it is missing for an hour
+		for ($i = 0; $i < 60 && !$db->query("SHOW TABLES LIKE '"'"'houses'"'"'")->fetch(); $i++)
+			sleep(2);
 	' || echo "yurots-web: could not finish the YurOTS setup of MyAAC" >&2
 	su www-data -s /bin/sh -c "php /var/www/html/aac cache:clear" >/dev/null || true
 ) &

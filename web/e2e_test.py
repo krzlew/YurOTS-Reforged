@@ -5,6 +5,7 @@
 2. Logs in to the game with them (ots/tools/smoke_login.py) and casts a spell.
 3. Checks the website's character page shows the character.
 4. Deletes the character on the website and checks the game refuses it.
+5. Checks the Houses page lists the server's houses (from the database).
 
 usage: e2e_test.py [--url http://localhost:8080] [--host 127.0.0.1] [--port 7171]
 """
@@ -109,6 +110,17 @@ def main():
     if result.returncode == 0:
         sys.exit("the game still lets the deleted character log in:\n" + result.stdout)
     print("game: deleted character refused")
+
+    # houses: the server writes them to the database at --import-xml / first start
+    if 'index.php/houses"' not in request(""):
+        sys.exit("the menu has no Houses link")
+    page = text_of(request("index.php/houses", {"town": "1", "state": "", "order": "", "type": ""}))
+    if not re.search(r"Small Street I 6 \d+ gold", page):
+        sys.exit("houses list does not show Small Street I (size 6): " + page[:600])
+    page = text_of(request("index.php/houses?" + urllib.parse.urlencode({"name": "Small Street I"})))
+    if "size of 6" not in page:
+        sys.exit("house page does not show the size of Small Street I: " + page[:600])
+    print("website: houses page lists the houses")
 
 
 if __name__ == "__main__":

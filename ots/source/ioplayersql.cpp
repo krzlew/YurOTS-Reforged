@@ -19,6 +19,8 @@
 #include "item.h"
 #include "luascript.h"
 #include "passwords.h"
+#include "itemrows.h"
+#include "iohousesql.h"
 
 #include <algorithm>
 #include <ctime>
@@ -34,154 +36,17 @@ extern LuaScript g_config;
 
 namespace {
 
-// Item attributes as written by Item::serialize() (and Teleport::serialize()).
-// "count" goes in its own column; the others are packed into the attributes
-// blob as records of: 1 byte tag, 2 bytes length (little endian), the value
-// as text. Unknown tags are skipped on load.
-struct ItemAttribute {
-	unsigned char tag;
-	const char* xmlName;
-};
-
-const ItemAttribute itemAttributes[] = {
-	{1, "actionId"},
-	{2, "uniqueId"},
-	{3, "charges"},
-	{4, "time"},
-	{5, "text"},
-	{6, "special_description"},
-	{7, "destx"},
-	{8, "desty"},
-	{9, "destz"},
-};
-
 // player_items: pid 1-10 is an inventory slot. player_depotitems: pid up to
 // MAX_DEPOT_ID is a depot id. A larger pid is the sid of the parent container.
-const int FIRST_SID = 101;
 const int MAX_DEPOT_ID = 100;
+static_assert(MAX_DEPOT_ID < itemrows::FIRST_SID);
 
-std::string packAttributes(xmlNodePtr node)
-{
-	std::string blob;
-	for (const ItemAttribute& attr : itemAttributes)
-	{
-		char* value = (char*)xmlGetProp(node, (const xmlChar*)attr.xmlName);
-		if (!value)
-			continue;
-		std::string text(value);
-		xmlFree(value);
-		if (text.size() > 0xFFFF)
-			text.resize(0xFFFF);
-		blob += (char)attr.tag;
-		blob += (char)(text.size() & 0xFF);
-		blob += (char)(text.size() >> 8);
-		blob += text;
-	}
-	return blob;
-}
-
-void unpackAttributes(const std::string& blob, xmlNodePtr node)
-{
-	size_t pos = 0;
-	while (pos + 3 <= blob.size())
-	{
-		unsigned char tag = (unsigned char)blob[pos];
-		size_t size = (unsigned char)blob[pos + 1] | ((size_t)(unsigned char)blob[pos + 2] << 8);
-		pos += 3;
-		if (pos + size > blob.size())
-			break;
-		std::string value = blob.substr(pos, size);
-		pos += size;
-		for (const ItemAttribute& attr : itemAttributes)
-		{
-			if (attr.tag == tag)
-				xmlSetProp(node, (const xmlChar*)attr.xmlName, (const xmlChar*)value.c_str());
-		}
-	}
-}
-
-std::string joinRows(const std::vector<std::string>& rows, size_t from, size_t to)
-{
-	std::string out;
-	for (size_t i = from; i < to; ++i)
-	{
-		if (i != from)
-			out += ",";
-		out += rows[i];
-	}
-	return out;
-}
-
-// insert rows in batches to keep each statement small
-bool insertRows(Database& db, const std::string& head, const std::vector<std::string>& rows)
-{
-	const size_t batch = 200;
-	for (size_t i = 0; i < rows.size(); i += batch)
-	{
-		if (!db.execute(head + joinRows(rows, i, std::min(rows.size(), i + batch))))
-			return false;
-	}
-	return true;
-}
-
-// Builds the items of one table (player_items or player_depotitems). Rows come
-// in sid order, so a container is always loaded before the items inside it.
-// place(pid, item) puts a top-level item; it returns false when it can't.
-template <typename Place>
-void loadItems(Database& db, const std::string& table, const std::string& pid, const std::string& name, Place place)
-{
-	DBResultPtr result = db.storeQuery("SELECT sid, pid, itemtype, count, attributes FROM " + table +
-	                                   " WHERE player_id = " + pid + " ORDER BY sid");
-	std::map<int, Container*> containers;
-	while (result && result->next())
-	{
-		unsigned int itemId = (unsigned int)result->getInt("itemtype");
-		int sid = (int)result->getInt("sid");
-		int parentId = (int)result->getInt("pid");
-		int count = (int)result->getInt("count");
-
-		// rebuild the attribute node that Item::unserialize() expects
-		xmlNodePtr node = xmlNewNode(NULL, (const xmlChar*)"item");
-		xmlSetProp(node, (const xmlChar*)"id", (const xmlChar*)std::to_string(itemId).c_str());
-		if (count > 0)
-			xmlSetProp(node, (const xmlChar*)"count", (const xmlChar*)std::to_string(count).c_str());
-		if (!result->isNull("attributes"))
-			unpackAttributes(result->getString("attributes"), node);
-
-		Item* item = Item::CreateItem(itemId);
-		if (!item)
-		{
-			std::cout << "Player " << name << ": unknown item " << itemId << " in " << table << std::endl;
-			xmlFreeNode(node);
-			continue;
-		}
-		item->unserialize(node);
-		xmlFreeNode(node);
-
-		Container* container = dynamic_cast<Container*>(item);
-		bool placed;
-		if (parentId >= FIRST_SID)
-		{
-			std::map<int, Container*>::iterator parent = containers.find(parentId);
-			placed = parent != containers.end();
-			if (placed)
-				parent->second->addItem(item);
-		}
-		else
-			placed = place(parentId, item, container);
-
-		if (!placed)
-		{
-			std::cout << "Player " << name << ": item " << sid << " in " << table << " has no place" << std::endl;
-			delete item;
-			continue;
-		}
-		if (container)
-			containers[sid] = container;
-	}
-}
+const std::string itemColumns = "sid, pid, itemtype, count, attributes";
 
 } // namespace
+
+using itemrows::FIRST_SID;
+using itemrows::insertRows;
 
 IOPlayerSQL::IOPlayerSQL()
 {
@@ -326,14 +191,16 @@ bool IOPlayerSQL::loadPlayer(Player* player, std::string name)
 	}
 #endif //JD_DEATH_LIST
 
-	loadItems(db, "player_items", pid, name, [player](int slot, Item* item, Container*) {
+	itemrows::loadItems(db, "SELECT " + itemColumns + " FROM player_items WHERE player_id = " + pid + " ORDER BY sid",
+	                    "Player " + name + " (player_items)", [player](DBResult&, int slot, Item* item, Container*) {
 		if (slot < 1 || slot > 10)
 			return false;
 		//we dont want to sendinventory before login
 		player->addItemInventory(item, slot, true);
 		return true;
 	});
-	loadItems(db, "player_depotitems", pid, name, [player](int depotId, Item*, Container* container) {
+	itemrows::loadItems(db, "SELECT " + itemColumns + " FROM player_depotitems WHERE player_id = " + pid + " ORDER BY sid",
+	                    "Player " + name + " (player_depotitems)", [player](DBResult&, int depotId, Item*, Container* container) {
 		if (!container)
 			return false;
 		player->addDepot(container, depotId);
@@ -355,33 +222,6 @@ bool IOPlayerSQL::loadPlayer(Player* player, std::string name)
 
 	std::cout << "loaded player " << name << " (SQL)" << std::endl;
 	return true;
-}
-
-void IOPlayerSQL::addItemRows(std::vector<std::string>& rows, unsigned long playerId, Item* item,
-                              int& sid, int parentId)
-{
-	Database& db = Database::instance();
-	int mySid = sid++;
-
-	xmlNodePtr node = item->serialize();
-	char* count = (char*)xmlGetProp(node, (const xmlChar*)"count");
-	std::string attributes = packAttributes(node);
-	std::ostringstream row;
-	row << "(" << playerId << "," << mySid << "," << parentId << "," << item->getID() << ","
-	    << (count ? strtol(count, NULL, 10) : 0) << ","
-	    << (attributes.empty() ? std::string("NULL") : db.escape(attributes)) << ")";
-	if (count)
-		xmlFree(count);
-	xmlFreeNode(node);
-	rows.push_back(row.str());
-
-	// same child order as IOPlayerXML::SaveContainer, so loading restores it
-	Container* container = dynamic_cast<Container*>(item);
-	if (container)
-	{
-		for (int i = (int)container->size() - 1; i >= 0; --i)
-			addItemRows(rows, playerId, container->getItem(i), sid, mySid);
-	}
 }
 
 bool IOPlayerSQL::savePlayer(Player* player)
@@ -504,15 +344,15 @@ bool IOPlayerSQL::savePlayer(Player* player)
 	if (!insertRows(db, "INSERT INTO player_storage (player_id, `key`, value) VALUES ", rows))
 		return false;
 
-	const std::string itemColumns = " (player_id, sid, pid, itemtype, count, attributes) VALUES ";
+	const std::string itemInsert = " (player_id, " + itemColumns + ") VALUES ";
 	rows.clear();
 	int sid = FIRST_SID;
 	for (int i = 1; i <= 10; i++)
 	{
 		if (player->items[i])
-			addItemRows(rows, playerId, player->items[i], sid, i);
+			itemrows::addItemRows(rows, pid, player->items[i], sid, i);
 	}
-	if (!insertRows(db, "INSERT INTO player_items" + itemColumns, rows))
+	if (!insertRows(db, "INSERT INTO player_items" + itemInsert, rows))
 		return false;
 
 	rows.clear();
@@ -525,9 +365,9 @@ bool IOPlayerSQL::savePlayer(Player* player)
 			          << MAX_DEPOT_ID << " are not supported)" << std::endl;
 			continue;
 		}
-		addItemRows(rows, playerId, it->second, sid, (int)it->first);
+		itemrows::addItemRows(rows, pid, it->second, sid, (int)it->first);
 	}
-	if (!insertRows(db, "INSERT INTO player_depotitems" + itemColumns, rows))
+	if (!insertRows(db, "INSERT INTO player_depotitems" + itemInsert, rows))
 		return false;
 
 #ifdef ELEM_VIP_LIST
@@ -662,7 +502,14 @@ bool IOPlayerSQL::importXml()
 	                " 'Paladin Sample', 'Knight Sample')"))
 		++failed;
 
-	std::cout << ":: Imported " << accounts << " accounts and " << players << " players";
+	int houses = 0;
+#ifdef TLM_HOUSE_SYSTEM
+	// after the players: the houses table keeps the owner's player id
+	if (!IOHouseSQL::importXml(houses))
+		++failed;
+#endif //TLM_HOUSE_SYSTEM
+
+	std::cout << ":: Imported " << accounts << " accounts, " << players << " players and " << houses << " houses";
 	if (failed)
 		std::cout << ", " << failed << " skipped";
 	std::cout << std::endl;

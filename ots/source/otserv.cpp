@@ -620,7 +620,7 @@ int main(int argc, char *argv[])
 #ifdef __USE_MYSQL__
 	if (argc > 1 && std::string(argv[1]) == "--import-xml")
 	{
-		std::cout << ":: Importing XML accounts and players into the database..." << std::endl;
+		std::cout << ":: Importing XML accounts, players and houses into the database..." << std::endl;
 		bool imported = importXmlToSql();
 		// the game's scheduler thread is already running: returning from main would run the
 		// static destructors (g_game included) under it and crash, so leave without them
