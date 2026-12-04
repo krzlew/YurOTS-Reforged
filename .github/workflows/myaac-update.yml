@@ -1,0 +1,72 @@
+name: MyAAC update
+
+# Once a week: when MyAAC's develop branch has moved past the commit the website
+# is pinned to (MYAAC_COMMIT in web/Dockerfile), open (or update) a pull request
+# that bumps it, and run CI on it: the image build checks web/patch_myaac.php
+# still applies, and the website install and end-to-end test check the rest.
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: myaac-update
+
+jobs:
+  bump:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: myaac-update
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compare the pin with MyAAC develop
+        id: check
+        run: |
+          current=$(sed -n 's/^ARG MYAAC_COMMIT=\([0-9a-f]*\)$/\1/p' web/Dockerfile)
+          latest=$(gh api repos/slawkens/myaac/commits/develop --jq .sha)
+          echo "current $current, develop $latest"
+          # both go into sed and git below: accept only full commit hashes
+          [[ "$current" =~ ^[0-9a-f]{40}$ && "$latest" =~ ^[0-9a-f]{40}$ ]]
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the pull request
+        if: steps.check.outputs.current != steps.check.outputs.latest
+        env:
+          CURRENT: ${{ steps.check.outputs.current }}
+          LATEST: ${{ steps.check.outputs.latest }}
+        run: |
+          sed -i "s/^ARG MYAAC_COMMIT=.*/ARG MYAAC_COMMIT=$LATEST/" web/Dockerfile
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git commit -qam "Update MyAAC to ${LATEST:0:10}"
+          git push -f origin "$BRANCH"
+
+          {
+            echo "Moves the website from MyAAC \`${CURRENT:0:10}\` to \`${LATEST:0:10}\` (develop)."
+            echo
+            echo "Changes upstream: https://github.com/slawkens/myaac/compare/$CURRENT...$LATEST"
+            echo
+            gh api "repos/slawkens/myaac/compare/$CURRENT...$LATEST" \
+              --jq '.commits[] | "- [`\(.sha[:8])`](\(.html_url)) \(.commit.message | split("\n")[0])"' | tail -n 50
+            echo
+            echo "CI builds the website image (fails if \`web/patch_myaac.php\` no longer applies), installs MyAAC and runs the end-to-end test. Check the upstream changes for anything the website depends on before merging."
+          } > body.md
+
+          if gh pr view "$BRANCH" --json state --jq .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit "$BRANCH" --title "Update MyAAC to ${LATEST:0:10}" --body-file body.md
+          else
+            gh pr create --head "$BRANCH" --base main --title "Update MyAAC to ${LATEST:0:10}" --body-file body.md
+          fi
+
+          # pushes made with this workflow's token don't start other workflows: start CI here
+          gh workflow run ci.yml --ref "$BRANCH"

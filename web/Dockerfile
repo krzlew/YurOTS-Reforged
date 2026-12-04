@@ -2,7 +2,7 @@
 # MyAAC (https://github.com/slawkens/myaac, develop branch) as the YurOTS website.
 # Build context: the repository root (the item list comes from docs/items.tsv).
 
-ARG MYAAC_COMMIT=ee2701ccde72dfac43f65757ec02b0dba1e2b22f
+ARG MYAAC_COMMIT=073d1c0c5887f2332bdef655a9e64d80c34222d7
 
 FROM docker.io/node:24-trixie-slim AS npm
 ARG MYAAC_COMMIT
