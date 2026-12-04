@@ -82,9 +82,22 @@ Connect with a Tibia 7.6 client through an IP changer pointed at `OTS_IP`, or wi
 | `OTS_LOCAL_IPS` | `localips` | `yes` (`no` in compose) |
 | `OTS_PORT` | `port` | `7171` |
 | `OTS_WORLDNAME` | `worldname` | `YurOTS` |
+| `OTS_GAMEMODE` | `gamemode` | `normal` (see [Game modes](#game-modes)) |
+| `OTS_WORLDTYPE` | `worldtype` | `pvp` (`no-pvp`, `pvp-enforced`) |
 | `OTS_SOURCEDATA` | `sourcedata` | `XML` (`SQL` in compose) |
 | `OTS_PASSWORD_TYPE` | `passwordtype` | `pbkdf2` in SQL mode, `plain` in XML mode (`pbkdf2` in compose) |
 | `OTS_SQL_HOST`, `OTS_SQL_PORT`, `OTS_SQL_DB`, `OTS_SQL_USER`, `OTS_SQL_PASS` | `sql_*` | `localhost`, `3306`, `otserv`, `root`, empty |
+
+### Game modes
+
+- **normal**: players make accounts and characters on the website, level up, buy houses, form guilds and hunt together. Everything is saved. `OTS_WORLDTYPE` makes the world `pvp`, `no-pvp` or `pvp-enforced`.
+- **war**: the public account 1 (password 1) holds four characters, one per vocation (`ots/data/war/`): level 100, promoted, with full gear, runes, fluids and tools.
+  - Several people can play the same character at once (`allowclones`), and spells need no learning.
+  - Nothing is saved: after dying or logging out, a character comes back as it was. Kills are not recorded.
+  - Everyone starts in the same temple, and houses are closed.
+  - The website only informs. It shows news (including how to log in), downloads, server info and the online list. It has no account or character pages, and no houses, guilds, highscores, kills or forum. A PHP guard (`web/war-guard.php`, installed by the web container in war mode) sends those addresses to the front page and refuses any website login as account 1, so nobody can change the public account's password.
+
+  A war server needs its own database. Set `OTS_GAMEMODE=war` in `.env` before the first `docker compose run --rm ots --import-xml`, which then imports `ots/data/war/`. To change the war characters, edit their files in `ots/data/war/players/`, rebuild the image and run `--import-xml` again.
 
 ## Building locally
 
@@ -107,7 +120,8 @@ CMake options: `-DYUROTS_MYSQL=OFF` builds without MySQL (XML only). `-DYUROTS_S
 - Every pull request and push to `main` runs `.github/workflows/ci.yml`: Lua syntax check, both image builds, then against the compose stack:
   - the smoke test in SQL mode (after `--import-xml`, including the built-in account maker);
   - the website: `web/install.py` installs MyAAC, `web/e2e_test.py` creates an account and a character on the website and logs in to the game with them, and the installer's admin account logs in too;
-  - the smoke test in XML mode.
+  - the smoke test in XML mode;
+  - war mode in a second compose project: the public account, two people on one character at once.
   The job fails if the server log contains a Lua error.
 - Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`: it checks the tag matches the version in `ots/CMakeLists.txt`, pushes both amd64/arm64 images and creates a GitHub release with generated notes. To release, bump `project(YurOTS VERSION ...)`, merge, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
 

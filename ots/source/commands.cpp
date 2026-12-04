@@ -967,6 +967,11 @@ bool Commands::buyHouse(Creature* c, const std::string &cmd, const std::string &
 	Player* player = dynamic_cast<Player*>(c);
 	if (!player)
 		return false;
+	if (g_config.WAR_MODE)
+	{
+		player->sendTextMessage(MSG_BLUE_TEXT, "Houses are closed in war mode.");
+		return false;
+	}
 
 	// the player stands in front of the house door, facing it
 	Position pos = player->pos;

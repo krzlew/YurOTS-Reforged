@@ -402,6 +402,10 @@ bool Houses::Load(Game* game)
 			doorTile->setHouse(house);
 	}
 
+	// war mode: houses are closed (no owners, nothing to load or save)
+	if (g_config.WAR_MODE)
+		return true;
+
 #ifdef __USE_MYSQL__
 	if (useSql())
 	{
@@ -451,6 +455,9 @@ bool Houses::AssignTile(Game* game, House* house, const Position& pos)
 
 bool Houses::Save(Game* game)
 {
+	if (g_config.WAR_MODE)
+		return true;
+
 #ifdef __USE_MYSQL__
 	if (useSql())
 	{

@@ -174,6 +174,9 @@ int LuaScript::OpenFile(const char *filename)
 	DATA_DIR = getGlobalString("datadir");
 #endif //YUR_CVS_MODS
 
+	WAR_MODE = getGlobalString("gamemode") == "war";
+	PLAYER_DATA_DIR = getGlobalString("datadir") + (WAR_MODE ? "war/" : "");
+
 #ifdef JD_DEATH_LIST
 	MAX_DEATH_ENTRIES = getGlobalNumber("maxdeathentries",10);
 #endif //JD_DEATH_LIST

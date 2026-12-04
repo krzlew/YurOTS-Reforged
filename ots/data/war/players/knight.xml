@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!-- war mode template (gamemode = "war"); placeholder gear, replace with the equipment generator -->
+<player name="Knight" account="1" sex="1" lookdir="2" exp="15688100" voc="4" level="100" access="0" cap="2670" maglevel="8" lastlogin="0" promoted="1">
+<spawn x="160" y="54" z="7"/>
+<temple x="160" y="54" z="7"/>
+<health now="1565" max="1565" food="0"/>
+<mana now="495" max="495" spent="0"/>
+<look type="131" head="78" body="94" legs="79" feet="114"/>
+<skills>
+<skill skillid="0" level="40" tries="0"/>
+<skill skillid="1" level="95" tries="0"/>
+<skill skillid="2" level="95" tries="0"/>
+<skill skillid="3" level="95" tries="0"/>
+<skill skillid="4" level="30" tries="0"/>
+<skill skillid="5" level="90" tries="0"/>
+<skill skillid="6" level="20" tries="0"/>
+</skills>
+<inventory>
+<slot slotid="1"><item id="2498"/></slot>
+<slot slotid="2"><item id="2197" count="5"/></slot>
+<slot slotid="4"><item id="2472"/></slot>
+<slot slotid="5"><item id="2400"/></slot>
+<slot slotid="6"><item id="2514"/></slot>
+<slot slotid="7"><item id="2470"/></slot>
+<slot slotid="8"><item id="2195"/></slot>
+<slot slotid="9"><item id="2164" count="20"/></slot>
+<slot slotid="3"><item id="1988"><inside><item id="2273" count="100"/><item id="2273" count="100"/><item id="2273" count="100"/><item id="2268" count="100"/><item id="2304" count="100"/><item id="2006" count="10"/><item id="2006" count="10"/><item id="2006" count="10"/><item id="2006" count="10"/><item id="2006" count="7"/><item id="2006" count="7"/><item id="2006" count="7"/><item id="2120"/><item id="2554"/></inside></item></slot>
+</inventory>
+<depots/>
+<storage/>
+</player>

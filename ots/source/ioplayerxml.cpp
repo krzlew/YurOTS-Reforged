@@ -39,8 +39,7 @@ IOPlayerXML::IOPlayerXML(){
 }
 
 bool IOPlayerXML::loadPlayer(Player* player, std::string name){
-	std::string datadir = g_config.getGlobalString("datadir");
-	std::string filename = datadir + "players/" + name + ".xml";
+	std::string filename = g_config.PLAYER_DATA_DIR + "players/" + name + ".xml";
 	std::transform (filename.begin(),filename.end(), filename.begin(), tolower);
 
 	xmlDocPtr doc;	
@@ -671,7 +670,7 @@ bool IOPlayerXML::loadPlayer(Player* player, std::string name){
 
 bool IOPlayerXML::playerExists(const std::string& name)
 {
-	std::string filename = g_config.getGlobalString("datadir") + "players/" + name + ".xml";
+	std::string filename = g_config.PLAYER_DATA_DIR + "players/" + name + ".xml";
 	std::transform(filename.begin(), filename.end(), filename.begin(), tolower);
 	return std::ifstream(filename).good();
 }
@@ -742,8 +741,9 @@ bool IOPlayerXML::SaveContainer(xmlNodePtr nodeitem,Container* ccontainer)
 
 
 bool IOPlayerXML::savePlayer(Player* player){
-	std::string datadir = g_config.getGlobalString("datadir");
-	std::string filename = datadir + "players/" + player->getName() + ".xml";
+	if (g_config.WAR_MODE)	// war characters come back as they were
+		return true;
+	std::string filename = g_config.PLAYER_DATA_DIR + "players/" + player->getName() + ".xml";
 	std::transform (filename.begin(),filename.end(), filename.begin(), tolower);
     std::stringstream sb;
     
@@ -952,9 +952,8 @@ bool IOPlayerXML::savePlayer(Player* player){
 #ifdef ELEM_VIP_LIST
 bool IOPlayerXML::LoadVIP(Player* player)
 {
-	std::string datadir = g_config.getGlobalString("datadir");
 	std::stringstream filename;
-	filename << datadir << "vip/" << player->accountNumber << ".xml";
+	filename << g_config.PLAYER_DATA_DIR << "vip/" << player->accountNumber << ".xml";
 
 	xmlDocPtr doc;
 	xmlMutexLock(xmlmutex);
@@ -988,9 +987,8 @@ bool IOPlayerXML::LoadVIP(Player* player)
 
 bool IOPlayerXML::SaveVIP(Player* player) 
 {
-	std::string datadir = g_config.getGlobalString("datadir");
 	std::stringstream filename;
-	filename << datadir << "vip/" << player->accountNumber << ".xml";
+	filename << g_config.PLAYER_DATA_DIR << "vip/" << player->accountNumber << ".xml";
 	   
 	xmlDocPtr doc;        
 	xmlMutexLock(xmlmutex);    

@@ -124,6 +124,12 @@ public:
 	std::string DATA_DIR;
 #endif //YUR_CVS_MODS
 
+	// gamemode = "war" (config.lua)
+	bool WAR_MODE;
+	// where accounts/, players/ and vip/ (XML) are: datadir, or datadir/war/ in
+	// war mode, which holds the public account and its characters
+	std::string PLAYER_DATA_DIR;
+
 #ifdef JD_DEATH_LIST
 	size_t MAX_DEATH_ENTRIES;
 #endif //JD_DEATH_LIST

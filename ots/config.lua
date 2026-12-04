@@ -61,8 +61,16 @@ logintriestime = 300
 maxconnections = 500
 maxconnectionsperip = 50
 
--- world type. options: pvp, no-pvp, pvp-enforced
-worldtype = "pvp"
+-- game mode (OTS_GAMEMODE). options:
+--   normal: players make accounts and characters on the website, level up, buy
+--           houses and form guilds; everything is saved
+--   war:    the public account 1 (password 1) holds level 100 characters, one
+--           per vocation, with full gear (data/war/); several people can play
+--           one character at a time, nothing is saved, houses are closed
+gamemode = os.getenv("OTS_GAMEMODE") or "normal"
+
+-- world type (OTS_WORLDTYPE). options: pvp, no-pvp, pvp-enforced
+worldtype = os.getenv("OTS_WORLDTYPE") or "pvp"
 
 -- max number of players allowed
 maxplayers = "28"
@@ -80,7 +88,7 @@ exhaustedadd = 300
 pzlocked = 10*1000
 
 -- allow multiple logins of the same char
-allowclones = 0
+allowclones = gamemode == "war" and 1 or 0
 
 -- vocation names
 vocations = {"a sorcerer", "a druid", "a paladin", "a knight"}
@@ -121,10 +129,10 @@ accmakertime = 3600
 capsystem = "no"
 
 -- do you want players to learn spells before they can use them? (yes/no)
-learnspells = "yes"
+learnspells = gamemode == "war" and "no" or "yes"
 
 -- do you want to give premium account to all players? (yes/no)
-freepremmy = "no"
+freepremmy = gamemode == "war" and "yes" or "no"
 
 -- do you want premium players to wait in queue as others? (yes/no)
 queuepremmy = "yes"
