@@ -2333,7 +2333,7 @@ bool Player::removeItem(int itemid, int count)
 			Container *container = dynamic_cast<Container*>(item);
 			if (item->getID() == itemid)
 			{
-				if (item->isStackable() && item->getItemCountOrSubtype()-count > 1)
+				if (item->isStackable() && item->getItemCountOrSubtype()-count > 0)
 				{
 					item->setItemCountOrSubtype(item->getItemCountOrSubtype()-count);
 					count = 0;
