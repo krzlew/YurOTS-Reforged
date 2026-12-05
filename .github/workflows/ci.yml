@@ -118,6 +118,9 @@ jobs:
           python3 ots/tools/wait_server.py
           python3 ots/tools/smoke_login.py --say "exura"
 
+      - name: Taking part of a stack from a hand slot
+        run: ots/tools/remove_item_test.sh yurots:ci
+
       # war mode in its own project (own database), after the normal stack's server
       - name: Smoke test (war)
         env:
