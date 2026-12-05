@@ -40,7 +40,12 @@ YurOTS Reforged starts from the original YurOTS 0.9.4f, which is imported as-is 
   - status icons were sent on every tick to players in a fight;
   - burning and other conditions showed distance shots they were meant to hide;
   - a thrown weapon could clear a random inventory slot;
-  - copied items got a random fluid type.
+  - copied items got a random fluid type;
+  - an `npc.xml` entry without `name`, `x`, `y` or `z` crashed the server at startup; now it is skipped with a message;
+  - action scripts got a random `stackpos` in the target position when an item was used on nothing;
+  - using an item on another item on the same tile gave the script no target;
+  - a death in a player XML file without `level` or `time` loaded random values;
+  - NPCs kept their mana in a second variable that the rest of the server never read.
 
 ## Spells and runes
 

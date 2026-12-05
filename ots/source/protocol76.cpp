@@ -387,7 +387,7 @@ void Protocol76::GetTileDescription(const Tile* tile, NetworkMessage &msg
 				if(!player->gmInvisible || (player->gmInvisible && player == p) || p->access >= player->access)
 				{
 					bool known;
-					unsigned long removedKnown;
+					unsigned long removedKnown = 0;
 					checkCreatureAsKnown((*itc)->getID(), known, removedKnown);
 					AddCreature(msg,*itc, known, removedKnown);
 					count++;
@@ -396,7 +396,7 @@ void Protocol76::GetTileDescription(const Tile* tile, NetworkMessage &msg
 			else
 			{
 				bool known;
-				unsigned long removedKnown;
+				unsigned long removedKnown = 0;
 				checkCreatureAsKnown((*itc)->getID(), known, removedKnown);
 				AddCreature(msg,*itc, known, removedKnown);
 				count++;
@@ -407,7 +407,7 @@ void Protocol76::GetTileDescription(const Tile* tile, NetworkMessage &msg
 		for (itc = tile->creatures.begin(); ((itc !=tile->creatures.end()) && (count < 10)); ++itc)
 		{
 			bool known;
-			unsigned long removedKnown;
+			unsigned long removedKnown = 0;
 			checkCreatureAsKnown((*itc)->getID(), known, removedKnown);
 			AddCreature(msg,*itc, known, removedKnown);
 			count++;
@@ -1289,7 +1289,6 @@ void Protocol76::parseLookAt(NetworkMessage &msg){
 #endif
 	
 	NetworkMessage newmsg;
-	std::stringstream ss;
 	
 	/*
 	#ifdef __DEBUG__
@@ -2125,7 +2124,7 @@ void Protocol76::sendThingMove(const Creature *creature, const Thing *thing,
 			AddAppearThing(msg,thing->pos);      
 			if (c) {
 				bool known;
-				unsigned long removedKnown;
+				unsigned long removedKnown = 0;
 				checkCreatureAsKnown(((Creature*)thing)->getID(), known, removedKnown);
 				AddCreature(msg,(Creature*)thing, known, removedKnown);
 			}
@@ -2462,7 +2461,7 @@ void Protocol76::sendThingAppear(const Thing *thing){
 		}
 		else if(CanSee(creature)){
 			bool known;
-			unsigned long removedKnown;
+			unsigned long removedKnown = 0;
 			checkCreatureAsKnown(creature->getID(), known, removedKnown);
 			AddAppearThing(msg,creature->pos);
 			AddCreature(msg,creature, known, removedKnown);		

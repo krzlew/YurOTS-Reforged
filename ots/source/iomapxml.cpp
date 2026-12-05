@@ -54,7 +54,6 @@ bool IOMapXML::loadMap(Map* map, std::string identifier){
 	}
 	std::cout << ":: W: " << map->mapwidth << "  H: " << map->mapheight << std::endl;
 
-	std::string spawnfile = "";
 	if((tmp = (char*)xmlGetProp(root, (const xmlChar *) "spawnfile"))){
 		map->spawnfile = identifier.substr(0, identifier.rfind('/') + 1);
 		map->spawnfile += tmp;

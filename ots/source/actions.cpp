@@ -403,7 +403,8 @@ bool Action::executeUse(Player *player,Item* item, PositionEx &posFrom, Position
 	script->internalAddPositionEx(luaState,posFrom);
 	//std::cout << "posTo" <<  (Position)posTo << " stack" << (int)posTo.stackpos <<std::endl;
 	Thing *thing = script->game->getThing((Position)posTo,posTo.stackpos,player);
-	if(thing && posFrom != posTo){
+	// a plain use passes the item's own position as both: scripts read it as topos
+	if(thing){
 		int thingId2 = script->AddThingToMap(thing,posTo);
 		script->internalAddThing(luaState,thing,thingId2);
 		script->internalAddPositionEx(luaState,posTo);

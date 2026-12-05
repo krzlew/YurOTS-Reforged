@@ -722,7 +722,6 @@ bool IOPlayerXML::LoadContainer(xmlNodePtr nodeitem,Container* ccontainer)
 bool IOPlayerXML::SaveContainer(xmlNodePtr nodeitem,Container* ccontainer)
 {
 	xmlNodePtr pn,nn;
-	std::stringstream sb;
 	if(ccontainer->size() != 0){
 		pn = xmlNewNode(NULL,(const xmlChar*)"inside");
 		for(int i=ccontainer->size()-1;i>=0;i--){

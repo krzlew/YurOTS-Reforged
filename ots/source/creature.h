@@ -189,7 +189,7 @@ public:
 	
 	//  virtual int sendInventory(){return 0;};
 	virtual int addItemInventory(Item* item, int pos){return 0;};
-	virtual Item* getItem(int pos){return NULL;}
+	virtual Item* getItem(int pos) const {return NULL;}
 	virtual Direction getDirection(){return direction;}
 	void addCondition(const CreatureCondition& condition, bool refresh);
 	Conditions& getConditions() {return conditions;};

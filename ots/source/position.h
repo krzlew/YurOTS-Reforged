@@ -93,7 +93,7 @@ std::ostream& operator<<(std::ostream&, const Direction&);
 
 class PositionEx : public Position{
 public:  
-	PositionEx(){ };
+	PositionEx() : stackpos(0) {};
 	~PositionEx(){};
 
 	PositionEx(int _x, int _y, int _z, int _stackpos)
@@ -118,10 +118,7 @@ public:
 	}
 
 	bool operator!=(const PositionEx p)  const {
-		if(p.x==x && p.y==y && p.z ==z && p.stackpos != stackpos)
-			return false;
-		else
-			return true;
+		return !(*this == p);
 	}
 
 };
