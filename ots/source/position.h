@@ -118,10 +118,7 @@ public:
 	}
 
 	bool operator!=(const PositionEx p)  const {
-		if(p.x==x && p.y==y && p.z ==z && p.stackpos != stackpos)
-			return false;
-		else
-			return true;
+		return !(*this == p);
 	}
 
 };
