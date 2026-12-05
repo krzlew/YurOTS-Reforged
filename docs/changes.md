@@ -45,6 +45,7 @@ YurOTS Reforged starts from the original YurOTS 0.9.4f, which is imported as-is 
   - action scripts got a random `stackpos` in the target position when an item was used on nothing;
   - using an item on another item on the same tile gave the script no target;
   - selling or giving an NPC part of a stack held in a hand or the ammo slot took the whole stack when one item would have been left;
+  - NPCs bought and took items the player was wearing or holding; now selling and quest NPCs take only what is in backpacks and bags. Asking for several items that don't stack took one and paid for all;
   - a death in a player XML file without `level` or `time` loaded random values;
   - NPCs kept their mana in a second variable that the rest of the server never read.
 

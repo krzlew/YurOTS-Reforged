@@ -2173,50 +2173,31 @@ unsigned long Player::getContainerCoins(Container* container, unsigned long coin
    return coins;
 }
 
+// NPC trades and quests (sell, doPlayerRemoveItem) see only what is inside containers:
+// worn items, and whatever is in the hands or the ammo slot, stay out of reach.
+// An item that doesn't stack counts as one.
 bool Player::getItem(int itemid, int count)
 {
-   for(int slot = 1; slot <= 10; slot++){
-       if (count <= 0){
-           return true;
-       }
-       Item *item = items[slot];
-       if (item){
-           Container *container = dynamic_cast<Container*>(item);
-           if (item->getID() == itemid){
-               if (item->isStackable()){
-                   count -= item->getItemCountOrSubtype();
-               }
-               else{
-                   return true;
-               }
-           }
-           else if(container){
-               count = getContainerItem(container, itemid, count);
-           }
-       }
-   }
-   return false;
+	for (int slot = 1; slot <= 10 && count > 0; slot++)
+	{
+		Container *container = dynamic_cast<Container*>(items[slot]);
+		if (container)
+			count = getContainerItem(container, itemid, count);
+	}
+	return count <= 0;
 }
 
 signed long Player::getContainerItem(Container* container, int itemid, int count)
 {
-   for(int number = container->size()-1; number >= 0; number--){
-       Container *subcontainer = dynamic_cast<Container*>(container->getItem(number));
-       if (container->getItem(number)->getID() == itemid){
-           if (container->getItem(number)->isStackable()){
-               count -= container->getItem(number)->getItemCountOrSubtype();
-           }
-           else{
-               count = 0;
-               return count;
-           }
-       }
-       else if(subcontainer){
-           Container *subcontainer = dynamic_cast<Container*>(container->getItem(number));
-           count = getContainerItem(subcontainer, itemid, count);
-       }
-   }
-   return count;
+	for (int number = 0; number < (int)container->size() && count > 0; number++)
+	{
+		Item *item = container->getItem(number);
+		if (item->getID() == itemid)
+			count -= item->isStackable()? item->getItemCountOrSubtype() : 1;
+		else if (Container *subcontainer = dynamic_cast<Container*>(item))
+			count = getContainerItem(subcontainer, itemid, count);
+	}
+	return count;
 }
 
 bool Player::removeCoins(signed long cost)
@@ -2323,77 +2304,46 @@ signed long Player::removeContainerCoins(Container* container, signed long cost)
    return cost;
 }
 
+// takes nothing unless all of count can be taken; see getItem for what is in reach
 bool Player::removeItem(int itemid, int count)
 {
+	if (!getItem(itemid, count))
+		return false;
+
 	for (int slot = 1; slot <= 10 && count > 0; slot++)
 	{
-		Item *item = items[slot];
-		if (item)
-		{
-			Container *container = dynamic_cast<Container*>(item);
-			if (item->getID() == itemid)
-			{
-				if (item->isStackable() && item->getItemCountOrSubtype()-count > 0)
-				{
-					item->setItemCountOrSubtype(item->getItemCountOrSubtype()-count);
-					count = 0;
-				}
-				else if(item->isStackable() && item->getItemCountOrSubtype()-count <= 0)
-				{
-					count -= item->getItemCountOrSubtype();
-					items[slot] = NULL;
-				}
-				else
-				{
-					items[slot] = NULL;
-					count = 0;
-				}
-				sendInventory(slot);
-			}
-			else if (container)
-               count = removeContainerItem(container, itemid, count);
-		}
+		Container *container = dynamic_cast<Container*>(items[slot]);
+		if (container)
+			count = removeContainerItem(container, itemid, count);
 	}
-
-	if (count <= 0)
-		return true;
-	else
-		return false;
+	return count <= 0;
 }
 
 signed long Player::removeContainerItem(Container* container, int itemid, int count)
 {
-   for(int number = 0; number < container->size(); number++){
-       if (count > 0){
-           Item *item = container->getItem(number);
-           Container *subcontainer = dynamic_cast<Container*>(item);
-           if (item->getID() == itemid){
-               if (item->isStackable() && item->getItemCountOrSubtype()-count > 0){
-                   item->setItemCountOrSubtype(item->getItemCountOrSubtype()-count);
-                   onItemUpdateContainer(container, item, number);
-                   count = 0;
-               }
-               else if(item->isStackable() && item->getItemCountOrSubtype()-count <= 0){
-                   count -= item->getItemCountOrSubtype();
-                   container->removeItem(item);
-                   onItemRemoveContainer(container, number);
-                   number--;
-               }
-               else{
-                   container->removeItem(item);
-                   onItemRemoveContainer(container, number);
-                   count = 0;
-            }
-           }
-           else if(subcontainer){
-               count = removeContainerItem(subcontainer, itemid, count);
-           }
-       }
-       else{
-           return count;
-       }
-   }
-   return count;
+	for (int number = 0; number < (int)container->size() && count > 0; number++)
+	{
+		Item *item = container->getItem(number);
+		if (item->getID() == itemid)
+		{
+			if (item->isStackable() && item->getItemCountOrSubtype() > count)
+			{
+				item->setItemCountOrSubtype(item->getItemCountOrSubtype() - count);
+				onItemUpdateContainer(container, item, number);
+				count = 0;
+			}
+			else
+			{
+				count -= item->isStackable()? item->getItemCountOrSubtype() : 1;
+				container->removeItem(item);
+				onItemRemoveContainer(container, number);
+				number--;
+			}
+		}
+		else if (Container *subcontainer = dynamic_cast<Container*>(item))
+			count = removeContainerItem(subcontainer, itemid, count);
+	}
+	return count;
 }
 
 void Player::payBack(unsigned long cost)
