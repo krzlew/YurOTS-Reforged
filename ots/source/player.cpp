@@ -975,7 +975,6 @@ void Player::addSkillTry(int skilltry)
 	int skill;
 	bool foundSkill;
 	foundSkill = false;
-	std::string skillname;
 
 	for (int slot = SLOT_RIGHT; slot <= SLOT_LEFT; slot++) {
 		if (items[slot]) {

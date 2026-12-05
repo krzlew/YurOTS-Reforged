@@ -42,8 +42,8 @@ class Protocol;
 struct Death
 {
 	std::string killer;
-	int level;
-	time_t time;
+	int level = 0;
+	time_t time = 0;
 };
 #endif //JD_DEATH_LIST
 
@@ -206,7 +206,7 @@ public:
 
 	void updateInventoryWeigth();
 
-	Item* getItem(int pos) const;
+	Item* getItem(int pos) const override;
 	Item* GetDistWeapon() const;
 
 	void addManaSpent(unsigned long spent);

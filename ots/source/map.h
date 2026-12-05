@@ -101,8 +101,7 @@ public:
 	Position minRange;
 	Position maxRange;
 
-	int zstep;	
-	bool multilevel;
+	int zstep;
 
 private:
 	bool isUnderground() const {

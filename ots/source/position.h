@@ -93,7 +93,7 @@ std::ostream& operator<<(std::ostream&, const Direction&);
 
 class PositionEx : public Position{
 public:  
-	PositionEx(){ };
+	PositionEx() : stackpos(0) {};
 	~PositionEx(){};
 
 	PositionEx(int _x, int _y, int _z, int _stackpos)

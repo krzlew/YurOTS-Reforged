@@ -5315,28 +5315,42 @@ bool Game::loadNpcs()
 	{
 		if (strcmp((const char*) npcNode->name, "npc") == 0)
 		{
-			std::string name = (const char*)xmlGetProp(npcNode, (const xmlChar *) "name");
-			int x = atoi((const char*) xmlGetProp(npcNode, (const xmlChar*) "x"));
-			int y = atoi((const char*) xmlGetProp(npcNode, (const xmlChar*) "y"));
-			int z = atoi((const char*) xmlGetProp(npcNode, (const xmlChar*) "z"));
+			// a missing attribute skips the entry (atoi and std::string crashed on NULL)
+			auto getProp = [npcNode](const char* prop, std::string& value) {
+				char* tmp = (char*)xmlGetProp(npcNode, (const xmlChar*)prop);
+				if (!tmp)
+					return false;
+				value = tmp;
+				xmlFreeOTSERV(tmp);
+				return true;
+			};
+			std::string name, x, y, z, dir;
+			if (!getProp("name", name) || !getProp("x", x) || !getProp("y", y) || !getProp("z", z))
+			{
+				std::cout << "npc.xml: an npc entry misses name, x, y or z, skipped" << std::endl;
+				npcNode = npcNode->next;
+				continue;
+			}
 
 			Npc* mynpc = new Npc(name, this);
 
 			if (mynpc->isLoaded())
 			{
-				mynpc->pos = Position(x, y, z);
+				mynpc->pos = Position(atoi(x.c_str()), atoi(y.c_str()), atoi(z.c_str()));
 
 				if (!placeCreature(mynpc->pos, mynpc))
 				{
 					std::cout << "Could not place " << name << "!" << std::endl;
+					delete mynpc;
 					xmlFreeDoc(doc);
 					return false;
 				}
 
-				const char* tmp = (const char*)xmlGetProp(npcNode, (const xmlChar*) "dir");
-				if (tmp)
-					mynpc->setDirection((Direction)atoi(tmp));
+				if (getProp("dir", dir))
+					mynpc->setDirection((Direction)atoi(dir.c_str()));
 			}
+			else
+				delete mynpc;
 		}
 		npcNode = npcNode->next;
 	}

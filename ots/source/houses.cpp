@@ -654,7 +654,6 @@ bool Houses::SaveHouseItems(Game* game)
 bool Houses::SaveContainer(xmlNodePtr nodeitem, Container* ccontainer)
 {
 	xmlNodePtr pn,nn;
-	std::stringstream sb;
 	if (ccontainer->size() != 0)
 	{
 		pn = xmlNewNode(NULL,(const xmlChar*)"inside");
