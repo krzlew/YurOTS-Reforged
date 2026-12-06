@@ -71,7 +71,7 @@ The 2006 release declared spells and runes in `spells.xml` without scripts, so c
 | 0.10.0 | SQL backend in the OTHire/TFS table layout, MyAAC website |
 | 0.10.1 | `pbkdf2` passwords with a salt per account, limits on wrong passwords |
 | 0.10.2 | Limits on connections per IP and in total, idle timeout |
-| 0.11.0 | Houses in SQL and on the website, `!buyhouse`/`!leavehouse` |
+| 0.11.0 | Houses in SQL and on the website, `!buyhouse`/`!leavehouse`, the price on the door of a free house |
 | | Guilds managed on the website |
 | | Premium per account, the same in the game and on the website |
 | | Game modes (normal and war) and the war equipment generator |
