@@ -52,10 +52,25 @@ The runtime image then also needs `libasan8` and `libubsan1`.
 | `ots/tools/hash_password.py` | Prints the SQL that sets an account's `pbkdf2` password |
 | `ots/tools/list_items.py` | Writes `docs/items.tsv` from `items.otb`: `cd ots && tools/list_items.py data > ../docs/items.tsv` |
 | `ots/tools/make_war_gear.py` | Builds `ots/tools/war_gear.html`, see [Game modes](game-modes.md#equipment-generator) |
+| `ots/tools/patch_client.py` | Makes a copy of the 7.6 client that logs in to a local server, see [below](#a-local-client) |
 | `web/install.py` | Runs the MyAAC installer over HTTP |
 | `web/e2e_test.py` | End to end, website and game together. It signs up with the proof of work, after checking a sign-up without it is refused. It logs in to the game, founds a guild and checks the game shows it, deletes the character, and checks the Houses page |
 
 The Python scripts need only the standard library. They default to `127.0.0.1:7171` and `http://localhost:8080`.
+
+## A local client
+
+The original 7.6 client logs in to the servers whose host names are built into `Tibia.exe`. For a server on your machine, make a patched copy instead of using an IP changer:
+
+```sh
+python3 -I ots/tools/patch_client.py Tibia.exe Tibia-local.exe            # 127.0.0.1
+python3 -I ots/tools/patch_client.py Tibia.exe Tibia-lan.exe --host 192.168.1.20
+```
+
+- **What it changes:** each login host name in the copy becomes `--host`, padded to the same length (so the address can be at most as long as the shortest host name, 16 characters). The original is left alone. The port stays 7171.
+- **No RSA key:** 7.6 sends the login unencrypted; the key came with 7.7.
+- **Your own copy:** the project ships no client files. Put the patched copy next to the original's `Tibia.dat`, `Tibia.spr` and `Tibia.pic`.
+- **Windows client:** on macOS or Linux it runs under Wine or CrossOver.
 
 ## CI
 
