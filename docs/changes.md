@@ -50,7 +50,8 @@ YurOTS Reforged starts from the original YurOTS 0.9.4f, which is imported as-is 
   - NPCs bought and took items the player was wearing or holding; now selling and quest NPCs take only what is in backpacks and bags. Asking for several items that don't stack took one and paid for all;
   - a death in a player XML file without `level` or `time` loaded random values;
   - NPCs kept their mana in a second variable that the rest of the server never read.
-  - the druid and sorcerer spell sellers taught Force Strike (`exori mort`) for Energy Strike; now they teach `exori vis`.
+  - the druid and sorcerer spell sellers taught Force Strike (`exori mort`) for Energy Strike; now they teach `exori vis`;
+  - the boatmen Fargum and Nimral share one script that offered both destinations, so each sold a trip to its own town (a step along the pier). Now each offers only the other town, and the passenger leaving no longer gets "Good bye then.";
 
 ## Spells and runes
 
