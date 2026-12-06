@@ -39,13 +39,13 @@ function onCreatureSay(cid, type, msg)
   	if (msgcontains(msg, 'hi') and (focus == 0)) and getDistanceToCreature(cid) < 4 then
   		selfSay('Hello ' .. creatureGetName(cid) .. '! I sell ham, meat, carrots, apples, brown breads, brown mushrooms and eggs (everything for 9gps).')
   		focus = cid
-  		talk_start = os.clock()
+  		talk_start = os.time()
 
   	elseif msgcontains(msg, 'hi') and (focus ~= cid) and getDistanceToCreature(cid) < 4 then
   		selfSay('Sorry, ' .. creatureGetName(cid) .. '! I talk to you in a minute.')
 
 	elseif focus == cid then
-		talk_start = os.clock()
+		talk_start = os.time()
 
 		if msgcontains(msg, 'brown bread') then
 			buy(cid,2691,1,8)
@@ -77,7 +77,7 @@ end
 
 
 function onThink()
-  	if (os.clock() - talk_start) > 30 then
+  	if (os.time() - talk_start) > 30 then
   		if focus > 0 then
   			selfSay('Next Please...')
   		end

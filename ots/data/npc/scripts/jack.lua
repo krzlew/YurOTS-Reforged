@@ -38,22 +38,22 @@
   	if ((string.find(msg, '(%a*)hi(%a*)')) and (focus == 0)) and getDistanceToCreature(cid) < 4 then
   		selfSay('Hello, ' .. creatureGetName(cid) .. '! I sell beer and wine for 10 gp.')
   		focus = cid
-  		talk_start = os.clock()
+  		talk_start = os.time()
   	end	if string.find(msg, '(%a*)hi(%a*)') and (focus ~= cid) and getDistanceToCreature(cid) < 4 then
   		selfSay('Leave us alone, ' .. creatureGetName(cid) .. '!')
   	end
   	if msgcontains(msg, 'buy beer') and focus == cid then
   		buy(cid,2006,3,10)
-  		talk_start = os.clock()
+  		talk_start = os.time()
   	end
  
   	if msgcontains(msg, 'buy wine') and focus == cid then
   		buy(cid,2006,15,10)
-  		talk_start = os.clock()
+  		talk_start = os.time()
   	end
  
   	if msgcontains(msg, 'quest') and focus == cid then
-  		talk_start = os.clock()
+  		talk_start = os.time()
   		queststatus = getPlayerStorageValue(cid,5019)
  
   		if queststatus == -1 then
@@ -63,11 +63,11 @@
   		end
   	end	if msgcontains(msg, 'ship') and focus == cid then
   		selfSay('My ship is on the desert. It doesn\'t look well but still can sail. Of course if you know how to steer it.')
-  		talk_start = os.clock()
+  		talk_start = os.time()
   	end
  
   	if msgcontains(msg, 'steer') and focus == cid then
-  		talk_start = os.clock()
+  		talk_start = os.time()
   		queststatus = getPlayerStorageValue(cid,5019)
  
   		if queststatus == -1 then
@@ -78,7 +78,7 @@
   	end
  
   	if msgcontains(msg, 'artifact') and focus == cid then
-  		talk_start = os.clock()
+  		talk_start = os.time()
   		queststatus = getPlayerStorageValue(cid,5019)
  
   		if queststatus == -1 then
@@ -108,7 +108,7 @@
  
  
   function onThink()
-  	if (os.clock() - talk_start) > 30 then
+  	if (os.time() - talk_start) > 30 then
   		if focus > 0 then
   			selfSay('Go away.')
   		end

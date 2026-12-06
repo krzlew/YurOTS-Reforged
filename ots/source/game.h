@@ -242,7 +242,9 @@ public:
 
 	bool creatureThrowRune(Creature *creature, const Position& centerpos, const MagicEffectClass& me);
 	bool creatureCastSpell(Creature *creature, const Position& centerpos, const MagicEffectClass& me);
-	bool creatureSaySpell(Creature *creature, const std::string &text);
+	// casts the spell in text; refused (if given) is set when the words are a spell of the
+	// player's vocation that can't be cast yet, and the player was told why
+	bool creatureSaySpell(Creature *creature, const std::string &text, bool* refused = nullptr);
 
 	void playerAutoWalk(Player* player, std::list<Direction>& path);
 	bool playerUseItemEx(Player *player, const Position& posFrom,const unsigned char  stack_from,

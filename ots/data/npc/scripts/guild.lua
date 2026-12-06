@@ -55,7 +55,7 @@ function onCreatureSay(cid, type, msg)
   		selfSay('Hello ' .. cname .. '! How can I help you?')
   		talk_state = 0
   		focus = cid
-  		talk_start = os.clock()
+  		talk_start = os.time()
 
 	elseif msgcontains(msg, 'hi') and (focus ~= cid) and getDistanceToCreature(cid) < 4 then
   		selfSay('Sorry, ' .. cname .. '! I talk to you in a minute.')
@@ -67,7 +67,7 @@ function onCreatureSay(cid, type, msg)
   			talk_start = 0
   	elseif focus == cid and guildsOnWebsite() then	-- SQL mode: the website manages guilds
   		selfSay('Guilds are founded and managed on our website now.')
-  		talk_start = os.clock()
+  		talk_start = os.time()
   	elseif focus == cid then
   		if talk_state == 0 then
   			msg = string.lower(msg)
@@ -89,7 +89,7 @@ function onCreatureSay(cid, type, msg)
   					selfSay('Sorry, you need level ' .. leaderlevel .. ' to found a guild.')
   				end
 
-  				talk_start = os.clock()
+  				talk_start = os.time()
 
   			elseif msgcontains(msg, 'join')  then	-- join a guild when invited
   				gstat = getPlayerGuildStatus(cname)
@@ -106,7 +106,7 @@ function onCreatureSay(cid, type, msg)
   					talk_state = 0
   				end
 
-  				talk_start = os.clock()
+  				talk_start = os.time()
 
   			elseif msgcontains(msg, 'exclude') or msgcontains(msg, 'kick') then		-- kick player from a guild
   				gstat = getPlayerGuildStatus(cname)
@@ -119,7 +119,7 @@ function onCreatureSay(cid, type, msg)
   					talk_state = 0
   				end
 
-  				talk_start = os.clock()
+  				talk_start = os.time()
 
   			elseif msgcontains(msg, 'invite') then		-- invite player to a guild
   				gstat = getPlayerGuildStatus(cname)
@@ -132,7 +132,7 @@ function onCreatureSay(cid, type, msg)
   					talk_state = 0
   				end
 
-  				talk_start = os.clock()
+  				talk_start = os.time()
 
   			elseif msgcontains(msg, 'leave') then		-- leave a guild
   				gstat = getPlayerGuildStatus(cname)
@@ -195,7 +195,7 @@ function onCreatureSay(cid, type, msg)
   			end
 
   		else	-- talk_state != 0
-  			talk_start = os.clock()
+  			talk_start = os.time()
 
   			if talk_state == 1 then		-- get name of new guild
   				gname = msg
@@ -431,7 +431,7 @@ end
 
 
 function onThink()
-  	if (os.clock() - talk_start) > 45 then
+  	if (os.time() - talk_start) > 45 then
   		if focus > 0 then
   			selfSay('Next Please...')
   		end

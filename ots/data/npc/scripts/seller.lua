@@ -39,13 +39,13 @@ function onCreatureSay(cid, type, msg)
   	if (msgcontains(msg, 'hi') and (focus == 0)) and getDistanceToCreature(cid) < 4 then
   		selfSay('Hello, ' .. creatureGetName(cid) .. '! I sell ropes (50gp), shovels (20gp), backpacks (10gp), manafluids (100gp), lifefluids (60gp), fishing rods (100gp) and torches (2gp). I buy vials (10gp).')
   		focus = cid
-  		talk_start = os.clock()
+  		talk_start = os.time()
 
   	elseif msgcontains(msg, 'hi') and (focus ~= cid) and getDistanceToCreature(cid) < 4 then
   		selfSay('Sorry, ' .. creatureGetName(cid) .. '! I talk to you in a minute.')
 
 	elseif focus == cid then
-		talk_start = os.clock()
+		talk_start = os.time()
 
 		if msgcontains(msg, 'rope') then
 			buy(cid,2120,1,50)
@@ -78,7 +78,7 @@ end
 
 
 function onThink()
-  	if (os.clock() - talk_start) > 30 then
+  	if (os.time() - talk_start) > 30 then
   		if focus > 0 then
   			selfSay('Next Please...')
   		end

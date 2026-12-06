@@ -37,10 +37,10 @@ function onCreatureSay(cid, type, msg)
   	if (msgcontains(msg, 'hi') and (focus == 0)) and getDistanceToCreature(cid) < 4 then
   		selfSay('Hello ' .. creatureGetName(cid) .. '! I buy swords, clubs, axes, helmets, boots, legs, shields and armors.')
   		focus = cid
-  		talk_start = os.clock()
+  		talk_start = os.time()
 	elseif msgcontains(msg, 'hi') and (focus ~= cid) and getDistanceToCreature(cid) < 4 then
   		selfSay('Sorry, ' .. creatureGetName(cid) .. '! I talk to you in a minute.')
-  	elseif focus == cid then		talk_start = os.clock()		if msgcontains(msg, 'royal helmet') then
+  	elseif focus == cid then		talk_start = os.time()		if msgcontains(msg, 'royal helmet') then
   			sell(cid,2498,1,20000)
   		elseif msgcontains(msg, 'warrior helmet') then
   			sell(cid,2475,1,3000)
@@ -168,7 +168,7 @@ end
 
 
 function onThink()
-  	if (os.clock() - talk_start) > 30 then
+  	if (os.time() - talk_start) > 30 then
   		if focus > 0 then
   			selfSay('Next Please...')
   		end
