@@ -29,7 +29,7 @@ YurOTS Reforged starts from the original YurOTS 0.9.4f, which is imported as-is 
   - a stack overwrite in `/info`;
   - a race when handing sockets to connection threads;
   - unaligned reads.
-- **Runes:** they show their charges in the client.
+- **Runes:** their charges stay on the server and show on look, as in the original 7.6 client. A charge byte in item packets made the client crash (debug assertion) when it saw a rune, for example in an opened backpack.
 - **Crash:** when a monster's ground spell failed (for example "not enough room"), the server read a missing player and crashed.
 - **Invisible GMs:** a teleporting invisible GM (`/a`, `/goto`, ...) no longer sends players who can't see him a "creature removed" for a creature their client doesn't know, which showed the client's debug screen.
 - **No-PvP:** switching the world to no-PvP (`/pvp 0`) now stops fights already going on. Before, it only stopped new targets.
