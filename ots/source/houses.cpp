@@ -225,8 +225,11 @@ Position House::getFrontDoor() const
 std::string House::getDescription() const
 {
 	std::stringstream doortext;
-	doortext << "You see a door.\n It belongs to house '" << name << "'.\n " << 
-		(owner.empty()? "Nobody" : owner) << " owns this house.";	
+	doortext << "You see a door.\n It belongs to house '" << name << "'.\n " <<
+		(owner.empty()? "Nobody" : owner) << " owns this house.";
+	// a free house says what it costs (houses are closed in war mode)
+	if (owner.empty() && !g_config.WAR_MODE)
+		doortext << "\n It costs " << getPrice() << " gold coins.";
 	return doortext.str();
 }
 
