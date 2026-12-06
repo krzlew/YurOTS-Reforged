@@ -8,7 +8,7 @@ A modernized fork of YurOTS, Yurez's Open Tibia Server for **Tibia 7.6** from 20
 | --- | --- |
 | Build with CMake on a current Linux toolchain and modern C++ | Done: GCC 14, C++20, Lua 5.4, no Boost, no compiler warnings |
 | Run in Docker: database, server and website | Done: MariaDB 11.4, the server, [MyAAC](https://github.com/slawkens/myaac); a release needs only `compose.yml` and `.env` |
-| Keep the 7.6 protocol and the original gameplay | Kept. Bug fixes and the completed spells change some behaviour |
+| Keep the 7.6 protocol and the original gameplay | Kept, and tested with the original Tibia 7.6 client. Bug fixes and the completed spells change some behaviour |
 
 What the server does today:
 - **Accounts and characters** are made on the website and stored in MariaDB. Passwords are `pbkdf2` with a salt per account.
@@ -42,7 +42,7 @@ Then install the website once:
 3. Open `http://localhost:8080/install`.
 4. Empty `MYAAC_INSTALL_IPS` again.
 
-Players connect with a Tibia 7.6 client through an IP changer pointed at `OTS_IP`, or with [YurOTS Client](https://github.com/krzlew/YurOTS-Client). The sample account is `111111` / `tibia`; change its password before going public.
+Players connect with the original Tibia 7.6 client through an IP changer pointed at `OTS_IP`, or with [YurOTS Client](https://github.com/krzlew/YurOTS-Client) using the original 7.60 `Tibia.dat` and `Tibia.spr`. For a server on your own machine, `ots/tools/patch_client.py` makes a copy of the client that logs in to it (see [Development](docs/development.md#a-local-client)). The sample account is `111111` / `tibia`; change its password before going public.
 
 ## Documentation
 
