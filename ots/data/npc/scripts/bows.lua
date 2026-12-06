@@ -37,13 +37,13 @@ function onCreatureSay(cid, type, msg)
   	if (msgcontains(msg, 'hi') and (focus == 0)) and getDistanceToCreature(cid) < 4 then
   		selfSay('Hello ' .. creatureGetName(cid) .. '! I sell crossbows (200gps), bows (100gps), arrows (100gps), bolts (150gps) and spears (100gps).')
   		focus = cid
-  		talk_start = os.clock()
+  		talk_start = os.time()
 
   	elseif msgcontains(msg, 'hi') and (focus ~= cid) and getDistanceToCreature(cid) < 4 then
   		selfSay('Sorry, ' .. creatureGetName(cid) .. '! I talk to you in a minute.')
 
   	elseif focus == cid then
-		talk_start = os.clock()
+		talk_start = os.time()
 
 		if msgcontains(msg, 'crossbow') then
 			buy(cid,2455,1,200)
@@ -71,7 +71,7 @@ end
 
 
 function onThink()
-  	if (os.clock() - talk_start) > 30 then
+  	if (os.time() - talk_start) > 30 then
   		if focus > 0 then
   			selfSay('Next Please...')
   		end

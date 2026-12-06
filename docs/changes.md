@@ -24,6 +24,7 @@ YurOTS Reforged starts from the original YurOTS 0.9.4f, which is imported as-is 
 - **Linux:**
   - NPC files are lowercase, because the server looks them up in lowercase and Linux file names are case-sensitive. Before, no NPC loaded on Linux.
   - SIGTERM and SIGINT log everyone out, save and exit.
+  - NPCs timed their conversations with `os.clock()`, which counts CPU time on Linux, so they never said "Next Please..." and stayed with a player who neither left nor said bye. They now use `os.time()`.
 - **Connections:** on Linux the server accepted one new connection per second (a wrong argument to `select`). Now it accepts them right away.
 - **Memory:** undefined behaviour and memory errors found with ASan and UBSan, including:
   - a stack overwrite in `/info`;
@@ -34,6 +35,7 @@ YurOTS Reforged starts from the original YurOTS 0.9.4f, which is imported as-is 
 - **Invisible GMs:** a teleporting invisible GM (`/a`, `/goto`, ...) no longer sends players who can't see him a "creature removed" for a creature their client doesn't know, which showed the client's debug screen.
 - **No-PvP:** switching the world to no-PvP (`/pvp 0`) now stops fights already going on. Before, it only stopped new targets.
 - **Commands on 64-bit:** command parameters were cut wrongly, because a 32-bit copy of "not found" never matched on 64-bit systems.
+- **Spell words:** words of a spell of the player's vocation that the player hasn't learned, or lacks the magic level for, went out as plain chat with no reason given. Now nothing is said and the player gets "You need to learn this spell first." or "You do not have enough magic level."
 - **Smaller ones:**
   - `maxdepotitems` was read under a wrong name and ignored;
   - the depot limit didn't count the backpack being put in;
@@ -48,6 +50,7 @@ YurOTS Reforged starts from the original YurOTS 0.9.4f, which is imported as-is 
   - NPCs bought and took items the player was wearing or holding; now selling and quest NPCs take only what is in backpacks and bags. Asking for several items that don't stack took one and paid for all;
   - a death in a player XML file without `level` or `time` loaded random values;
   - NPCs kept their mana in a second variable that the rest of the server never read.
+  - the druid and sorcerer spell sellers taught Force Strike (`exori mort`) for Energy Strike; now they teach `exori vis`.
 
 ## Spells and runes
 
@@ -57,6 +60,7 @@ The 2006 release declared spells and runes in `spells.xml` without scripts, so c
 - **Rune-making spells:** the 13 spells that make runes from a blank rune.
 - **Lua functions:** new functions for spell scripts back them: `getCreatureId`, `getTopItemId`, `canCastAt`, `sendMagicEffect`, `curePoison`, `paralyze`, `destroyFields`, `desintegrate`, `animateDead`, `convinceCreature`.
 - **Monster attacks:** attacks that pointed at missing spells now work (Demon, Witch, Old Widow, Orshabaal, fire devils and others).
+- **Spell sellers:** they answer `spells`, `offer` or `list` with what they teach and the prices, and say so in their greeting. The four scripts share one helper in `data/npc/scripts/lib/npc.lua`.
 
 ## New features
 

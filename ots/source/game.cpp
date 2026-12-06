@@ -4236,7 +4236,7 @@ void Game::CreateManaDamageUpdate(Creature* creature, Creature* attackCreature, 
 	}
 }
 
-bool Game::creatureSaySpell(Creature *creature, const std::string &text)
+bool Game::creatureSaySpell(Creature *creature, const std::string &text, bool* refused)
 {
 	OTSYS_THREAD_LOCK_CLASS lockClass(gameLock, "Game::creatureSaySpell()");
 
@@ -4268,16 +4268,24 @@ bool Game::creatureSaySpell(Creature *creature, const std::string &text)
 		if(tmp){
 			std::map<std::string, Spell*>::iterator sit = tmp->find(temp);
 			if( sit != tmp->end() ) {
-				if(player->maglevel >= sit->second->getMagLv()){
+				// a spell of the vocation that can't be cast: say why, and keep the
+				// words out of the chat (the caller says nothing when refused is set)
 #ifdef YUR_LEARN_SPELLS
-					if (g_config.LEARN_SPELLS && !player->knowsSpell(temp))
-						ret = false;
-					else
+				if (g_config.LEARN_SPELLS && !player->knowsSpell(temp)) {
+					player->sendCancel("You need to learn this spell first.");
+					if (refused)
+						*refused = true;
+				}
+				else
 #endif //YUR_LEARN_SPELLS
-					{
-						sit->second->getSpellScript()->castSpell(creature, creature->pos, var);
-						ret = true;
-					}
+				if(player->maglevel < sit->second->getMagLv()) {
+					player->sendCancel("You do not have enough magic level.");
+					if (refused)
+						*refused = true;
+				}
+				else {
+					sit->second->getSpellScript()->castSpell(creature, creature->pos, var);
+					ret = true;
 				}
 			}
 		}

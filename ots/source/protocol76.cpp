@@ -1392,9 +1392,12 @@ void Protocol76::parseSay(NetworkMessage &msg)
 		channelId = msg.GetU16();
 	std::string text = msg.GetString();
 	
-	if(game->creatureSaySpell(player, text))
+	bool refused = false;
+	if(game->creatureSaySpell(player, text, &refused))
 		type = SPEAK_SAY;
-	
+	else if(refused)
+		return;	// an unlearned spell or too low magic level: the player was told, nothing is said
+
 	switch (type)
 	{
 	case SPEAK_SAY:

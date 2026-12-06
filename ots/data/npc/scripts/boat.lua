@@ -38,7 +38,7 @@ function onCreatureSay(cid, type, msg)
 		if isPremium(cid) then
 			selfSay('Hello ' .. creatureGetName(cid) .. '! I can take you to the The City (20gp) or Dragon Land (50gp). Where do you want to go?')
 			focus = cid
-			talk_start = os.clock()
+			talk_start = os.time()
 		else
 			selfSay('Sorry, only premium players can travel by boat.')
 			focus = 0
@@ -49,7 +49,7 @@ function onCreatureSay(cid, type, msg)
   		selfSay('Sorry, ' .. creatureGetName(cid) .. '! I talk to you in a minute.')
 
   	elseif focus == cid then
-		talk_start = os.clock()
+		talk_start = os.time()
 
 		if msgcontains(msg, 'dragon land') then
 			if pay(cid,50) then
@@ -86,7 +86,7 @@ end
 
 
 function onThink()
-  	if (os.clock() - talk_start) > 30 then
+  	if (os.time() - talk_start) > 30 then
   		if focus > 0 then
   			selfSay('Next Please...')
   		end

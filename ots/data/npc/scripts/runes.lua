@@ -39,13 +39,13 @@ function onCreatureSay(cid, type, msg)
   	if (msgcontains(msg, 'hi') and (focus == 0)) and getDistanceToCreature(cid) < 4 then
   		selfSay('Hello ' .. creatureGetName(cid) .. '! I sell runes, wands and rods.')
   		focus = cid
-  		talk_start = os.clock()
+  		talk_start = os.time()
 
   	elseif msgcontains(msg, 'hi') and (focus ~= cid) and getDistanceToCreature(cid) < 4 then
   		selfSay('Sorry, ' .. creatureGetName(cid) .. '! I talk to you in a minute.')
 
 	elseif focus == cid then
-		talk_start = os.clock()
+		talk_start = os.time()
 
 		if msgcontains(msg, 'runes') then
 			selfSay('I sell hmms (40gps), uhs (40gps), gfbs (60gps), explosions (60gps), sds (90gps) and blank runes (5gps). To buy more runes say "10 uh" or "100 sd".')		elseif msgcontains(msg, 'wands') then
@@ -121,7 +121,7 @@ end
 
 
 function onThink()
-  	if (os.clock() - talk_start) > 30 then
+  	if (os.time() - talk_start) > 30 then
   		if focus > 0 then
   			selfSay('Next Please...')
   		end

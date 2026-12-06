@@ -42,7 +42,7 @@ function onCreatureSay(cid, type, msg)
   		selfSay('Hello ' .. cname .. '! Are you ready to face your destiny?')
   		talk_state = 0
   		focus = cid
-  		talk_start = os.clock()	elseif msgcontains(msg, 'hi') and (focus ~= cid) and getDistanceToCreature(cid) < 4 then
+  		talk_start = os.time()	elseif msgcontains(msg, 'hi') and (focus ~= cid) and getDistanceToCreature(cid) < 4 then
   		selfSay('Sorry, ' .. cname .. '! I talk to you in a minute.')
 
   	elseif msgcontains(msg, 'bye') and focus == cid and getDistanceToCreature(cid) < 4 then
@@ -50,7 +50,7 @@ function onCreatureSay(cid, type, msg)
  		talk_state = 0
  		focus = 0
  		talk_start = 0
-  	elseif focus == cid then		talk_start = os.clock()
+  	elseif focus == cid then		talk_start = os.time()
   		if talk_state == 0 then			if msgcontains(msg, 'yes') then		-- wanna go to mainland
   				level = getPlayerLevel(cname)
 
@@ -121,7 +121,7 @@ end
 
 
 function onThink()
-  	if (os.clock() - talk_start) > 45 then
+  	if (os.time() - talk_start) > 45 then
   		if focus > 0 then
   			selfSay('Next Please...')
   		end
