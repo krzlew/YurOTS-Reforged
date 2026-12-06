@@ -52,6 +52,7 @@ YurOTS Reforged starts from the original YurOTS 0.9.4f, which is imported as-is 
   - NPCs kept their mana in a second variable that the rest of the server never read.
   - the druid and sorcerer spell sellers taught Force Strike (`exori mort`) for Energy Strike; now they teach `exori vis`;
   - the boatmen Fargum and Nimral share one script that offered both destinations, so each sold a trip to its own town (a step along the pier). Now each offers only the other town, and the passenger leaving no longer gets "Good bye then.";
+  - a command (`!exp`, `/a`, ...) came back to the player as a red line after its answer, attached to nothing. Now the player sees it as their own orange speech before the answer ("Yurez: !exp"), and nobody else sees it;
 
 ## Spells and runes
 

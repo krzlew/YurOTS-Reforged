@@ -249,11 +249,14 @@ bool Commands::exeCommand(Creature *creature, const std::string &cmd){
 			return false;
 		}
 	}
+	// show the command to the player who used it, like orange speech in the default
+	// channel ("Yurez: !exp"), before its answer; nobody else sees it
+	if(player)
+		player->onCreatureSay(player, SPEAK_MONSTER1, cmd);
+
 	//execute command
 	CommandFunc cfunc = it->second->f;
 	(this->*cfunc)(creature, str_command, str_param);
-	if(player)
-		player->sendTextMessage(MSG_RED_TEXT,cmd.c_str());
 
 	return true;
 }
