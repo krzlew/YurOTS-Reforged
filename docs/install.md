@@ -42,7 +42,8 @@ Change the password of `111111` before the server goes public (see [Operations](
 ### Connecting
 
 - **The original Tibia 7.6 client**: use an IP changer pointed at `OTS_IP`. Keep the host port at 7171, because the character list advertises port 7171.
-- **[YurOTS Client](https://github.com/krzlew/YurOTS-Client)**: an OTClient preset for this server.
+- **[YurOTS Client](https://github.com/krzlew/YurOTS-Client)**: an OTClient preset for this server. It needs the original 7.60 `Tibia.dat` and `Tibia.spr`: community-extended files mark runes as stackable, and the client then misreads every packet with a rune in it.
+- **A server on your own machine:** `ots/tools/patch_client.py` makes a copy of the 7.6 client that logs in to it, see [Development](development.md#a-local-client).
 
 ### Where things are
 
