@@ -33,6 +33,9 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4
           find ots -name '*.lua' -print0 | xargs -0 -n1 luac5.4 -p
 
+      - name: NPC dialogue test
+        run: lua5.4 ots/tools/npc_dialogue_test.lua
+
       - name: Check the war equipment generator is up to date
         run: |
           cd ots && python3 tools/make_war_gear.py
@@ -120,6 +123,9 @@ jobs:
 
       - name: What NPC trades take from a player
         run: ots/tools/remove_item_test.sh yurots:ci
+
+      - name: NPC trades wait for yes
+        run: ots/tools/npc_confirm_test.sh yurots:ci
 
       # war mode in its own project (own database), after the normal stack's server
       - name: Smoke test (war)

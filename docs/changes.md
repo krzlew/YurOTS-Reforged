@@ -52,7 +52,18 @@ YurOTS Reforged starts from the original YurOTS 0.9.4f, which is imported as-is 
   - NPCs kept their mana in a second variable that the rest of the server never read.
   - the druid and sorcerer spell sellers taught Force Strike (`exori mort`) for Energy Strike; now they teach `exori vis`;
   - the boatmen Fargum and Nimral share one script that offered both destinations, so each sold a trip to its own town (a step along the pier). Now each offers only the other town, and the passenger leaving no longer gets "Good bye then.";
+  - Mad bought "chain legs" as brass legs; the furniture seller sold a purple tapestry as "pink tapestry"; it sold the square blue and red pillows for "round blue pillow" and "round red pillow", because "blue pillow" matched first; Lector's greeting said 9 gold where he charges 8;
   - a command (`!exp`, `/a`, ...) came back to the player as a red line after its answer, attached to nothing. Now the player sees it as their own orange speech before the answer ("Yurez: !exp"), and nobody else sees it;
+
+## NPC dialogue
+
+The 2006 NPCs acted on the first word they recognised: saying "scarf" bought a scarf, and a guild leader's typed name was acted on as typed. Now:
+
+- **Asking first:** buying, selling to an NPC, boat travel, learning a spell, promotion and premium ask "Do you want to buy a scarf for 1000 gold?" and act only on `yes`. `no` cancels; naming something else asks about that instead.
+- **Guild Master:** found, invite, kick, pass leadership, vice-leader, member and nick say the names back before acting ("Do you want to invite Bob to Dark Knights as Recruit?"). A guild is made only on `yes`; before, typing its name made it, and a founding left half way left an empty guild.
+- **The Oracle:** asks for the vocation, then the city, then once with both answers ("So you want to be a sorcerer and live in The City? This cannot be undone."). `no` goes back to the vocation.
+- **Prices in gold:** NPCs say "1000 gold", not "1k" or "gp".
+- **Shared code:** shops are tables of keywords, items and prices in their scripts; `data/npc/scripts/lib/npc.lua` matches whole words, the longest first ("magic plate armor" before "plate armor"), and keeps the question.
 
 ## Spells and runes
 

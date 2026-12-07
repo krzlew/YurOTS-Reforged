@@ -29,10 +29,6 @@ end
 function onCreatureTurn(creature)
 end
 
-function msgcontains(txt, str)
-	return (string.find(txt, str) and not string.find(txt, '(%w+)' .. str) and not string.find(txt, str .. '(%w+)'))
-end
-
 -- the destinations more than 10 squares from this boatman
 function reachable()
 	local sx, sy, sz = selfGetPosition()
@@ -52,9 +48,10 @@ function onCreatureSay(cid, type, msg)
 		if isPremium(cid) then
 			local offer = {}
 			for _, d in ipairs(reachable()) do
-				table.insert(offer, d.name .. ' (' .. d.price .. 'gp)')
+				table.insert(offer, d.name .. ' (' .. d.price .. ' gold)')
 			end
 			selfSay('Hello ' .. creatureGetName(cid) .. '! I can take you to ' .. table.concat(offer, ' or ') .. '. Where do you want to go?')
+			npcForget()
 			focus = cid
 			talk_start = os.time()
 		else
@@ -68,6 +65,9 @@ function onCreatureSay(cid, type, msg)
 
 	elseif focus == cid then
 		talk_start = os.time()
+		if npcAnswer(cid, msg) then
+			return
+		end
 
 		if msgcontains(msg, 'bye') and getDistanceToCreature(cid) < 4 then
 			selfSay('Good bye, ' .. creatureGetName(cid) .. '!')
@@ -86,14 +86,18 @@ function onCreatureSay(cid, type, msg)
 				end
 				if here then
 					selfSay('We are already in ' .. d.name .. '.')
-				elseif pay(cid, d.price) then
-					selfSay('Let\'s go!')
-					-- drop the focus first: the passenger leaving is not a good bye
-					focus = 0
-					talk_start = 0
-					selfSay('/send ' .. creatureGetName(cid) .. ', ' .. d.x .. ' ' .. d.y .. ' ' .. d.z)
 				else
-					selfSay('Sorry, you don\'t have enough money.')
+					npcAsk(cid, 'Do you want to sail to ' .. d.name .. ' for ' .. d.price .. ' gold?', function()
+						if pay(cid, d.price) then
+							selfSay('Let\'s go!')
+							-- drop the focus first: the passenger leaving is not a good bye
+							focus = 0
+							talk_start = 0
+							selfSay('/send ' .. creatureGetName(cid) .. ', ' .. d.x .. ' ' .. d.y .. ' ' .. d.z)
+						else
+							selfSay('Sorry, you don\'t have enough money.')
+						end
+					end)
 				end
 				return
 			end
