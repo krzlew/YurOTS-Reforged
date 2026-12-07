@@ -49,6 +49,9 @@ The runtime image then also needs `libasan8` and `libubsan1`.
 | `ots/tools/wait_server.py` | Waits until the server answers a status query (a port check is not enough behind Docker) |
 | `ots/tools/login_limit_test.py` | Checks the wrong-password limit |
 | `ots/tools/connection_test.py` | Checks many connections at once, the idle timeout, the limit per IP, and that the in-game account maker is off |
+| `ots/tools/npc_dialogue_test.lua` | Plays NPC conversations without a server (`lua5.4`, server functions stubbed): every trade, trip, spell, promotion, guild action and the Oracle's choice asks first and acts only on `yes`, every shop keyword reaches its own item, prices are said in gold |
+| `ots/tools/remove_item_test.sh` | Starts the server image with a test NPC and checks what NPC trades take from a player |
+| `ots/tools/npc_confirm_test.sh` | Starts the server image with a test NPC that sells through `lib/npc.lua` and checks that a trade waits for `yes` |
 | `ots/tools/hash_password.py` | Prints the SQL that sets an account's `pbkdf2` password |
 | `ots/tools/list_items.py` | Writes `docs/items.tsv` from `items.otb`: `cd ots && tools/list_items.py data > ../docs/items.tsv` |
 | `ots/tools/make_war_gear.py` | Builds `ots/tools/war_gear.html`, see [Game modes](game-modes.md#equipment-generator) |
@@ -76,13 +79,13 @@ python3 -I ots/tools/patch_client.py Tibia.exe Tibia-lan.exe --host 192.168.1.20
 
 Every pull request and every push to `main` runs `.github/workflows/ci.yml`:
 
-1. a Lua syntax check of every script, and a check that `war_gear.html` is up to date;
+1. a Lua syntax check of every script, the NPC dialogue test, and a check that `war_gear.html` is up to date;
 2. both image builds, the server with `YUROTS_WERROR=ON` (no compiler warnings);
 3. against the compose stack:
    - **SQL mode:** `--import-xml` (39 houses), the smoke test, the wrong-password and connection tests, and account 1 refused. Then a restart, which saves and reloads the houses.
    - **Website:** `web/install.py`, `web/e2e_test.py`, and the installer's admin account logging in to the game.
    - **Backup and restore:** back up, delete a character, restore, check it is back.
-   - **XML mode:** the smoke test.
+   - **XML mode:** the smoke test, then the NPC trade tests with a test NPC.
    - **War mode,** in a second compose project: the public account, and two people on one character at once.
 
 The job fails if a server log contains a Lua error.

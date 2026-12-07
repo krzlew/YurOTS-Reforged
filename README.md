@@ -14,6 +14,7 @@ What the server does today:
 - **Accounts and characters** are made on the website and stored in MariaDB. Passwords are `pbkdf2` with a salt per account.
 - **Houses** are bought in the game with `!buyhouse`.
 - **Guilds** are managed on the website.
+- **NPCs** ask before every trade, trip or other paid or lasting action, and act on `yes`.
 - **Premium** belongs to the account.
 - **Two game modes:**
   - **normal:** levelling, houses and guilds;

@@ -53,6 +53,7 @@ function onCreatureSay(cid, type, msg)
 	if string.find(msg, '(%a*)hi(%a*)') and focus == 0 and getDistanceToCreature(cid) < 4 then
 		if getPlayerVocation(cid) == 1 then
 			selfSay('Hello ' .. creatureGetName(cid) .. '! What spell do you want to learn? Ask me for spells to hear my offer.')
+			npcForget()
 			focus = cid
 			talk_start = os.time()
 		else
@@ -64,6 +65,9 @@ function onCreatureSay(cid, type, msg)
 
 	elseif focus == cid then
 		talk_start = os.time()
+		if npcAnswer(cid, msg) then
+			return
+		end
 
 		if string.find(msg, '(%a*)bye(%a*)') and getDistanceToCreature(cid) < 4 then
 			selfSay('Good bye, ' .. creatureGetName(cid) .. '!')

@@ -1,3 +1,6 @@
+-- The Guild Master founds and manages guilds in XML mode (in SQL mode the
+-- website does). Each action collects the names it needs, then says them back
+-- in one question (npcAsk in lib/npc.lua) and acts only on 'yes'.
 focus = 0
 talk_start = 0
 target = 0
@@ -21,426 +24,330 @@ LEADER = 4
 allow_pattern = '^[a-zA-Z0-9 -]+$'
 
 function onThingMove(creature, thing, oldpos, oldstackpos)
-
 end
-
 
 function onCreatureAppear(creature)
-
 end
-
 
 function onCreatureDisappear(cid, pos)
-  	if focus == cid then
-          selfSay('Good bye then.')
-          focus = 0
-          talk_start = 0
-  	end
+	if focus == cid then
+		selfSay('Good bye then.')
+		focus = 0
+		talk_start = 0
+	end
 end
-
 
 function onCreatureTurn(creature)
-
 end
 
-function msgcontains(txt, str)
-  	return (string.find(txt, str) and not string.find(txt, '(%w+)' .. str) and not string.find(txt, str .. '(%w+)'))
+function whatElse()
+	selfSay('What else can I do for you?')
 end
 
+-- nil when text is fine as a name, rank or nick, else why not
+function badText(text, what, maxlen)
+	if string.len(text) > maxlen then
+		return 'Sorry, ' .. what .. ' cannot be longer than ' .. maxlen .. ' characters.'
+	elseif not string.find(text, allow_pattern) then
+		return 'Sorry, ' .. what .. ' contains illegal characters.'
+	end
+	return nil
+end
 
 function onCreatureSay(cid, type, msg)
-  	cname = creatureGetName(cid)
+	cname = creatureGetName(cid)
 
-  	if (msgcontains(msg, 'hi') and (focus == 0)) and getDistanceToCreature(cid) < 4 then
-  		selfSay('Hello ' .. cname .. '! How can I help you?')
-  		talk_state = 0
-  		focus = cid
-  		talk_start = os.time()
+	if msgcontains(msg, 'hi') and focus == 0 and getDistanceToCreature(cid) < 4 then
+		selfSay('Hello ' .. cname .. '! How can I help you?')
+		npcForget()
+		talk_state = 0
+		focus = cid
+		talk_start = os.time()
 
-	elseif msgcontains(msg, 'hi') and (focus ~= cid) and getDistanceToCreature(cid) < 4 then
-  		selfSay('Sorry, ' .. cname .. '! I talk to you in a minute.')
+	elseif msgcontains(msg, 'hi') and focus ~= cid and getDistanceToCreature(cid) < 4 then
+		selfSay('Sorry, ' .. cname .. '! I talk to you in a minute.')
 
-  	elseif msgcontains(msg, 'bye') and (focus == cid) and getDistanceToCreature(cid) < 4 then
-  			selfSay('Good bye, ' .. cname .. '!')
-  			talk_state = 0
-  			focus = 0
-  			talk_start = 0
-  	elseif focus == cid and guildsOnWebsite() then	-- SQL mode: the website manages guilds
-  		selfSay('Guilds are founded and managed on our website now.')
-  		talk_start = os.time()
-  	elseif focus == cid then
-  		if talk_state == 0 then
-  			msg = string.lower(msg)
+	elseif msgcontains(msg, 'bye') and focus == cid and getDistanceToCreature(cid) < 4 then
+		selfSay('Good bye, ' .. cname .. '!')
+		npcForget()
+		talk_state = 0
+		focus = 0
+		talk_start = 0
+
+	elseif focus == cid and guildsOnWebsite() then	-- SQL mode: the website manages guilds
+		selfSay('Guilds are founded and managed on our website now.')
+		talk_start = os.time()
+
+	elseif focus == cid then
+		talk_start = os.time()
+		if npcAnswer(cid, msg) then
+			return
+		end
+
+		if talk_state == 0 then
+			msg = string.lower(msg)
 
 			if msgcontains(msg, 'found') then	-- found a new guild
-  				level = getPlayerLevel(cname)
+				if getPlayerLevel(cname) >= leaderlevel then
+					gstat = getPlayerGuildStatus(cname)
 
-  				if level >= leaderlevel then
-  					gstat = getPlayerGuildStatus(cname)
+					if gstat == NONE or gstat == INVITED then
+						selfSay('What name your guild should have?')
+						talk_state = 1
+					else
+						selfSay('Sorry, you are member of a guild.')
+					end
+				else
+					selfSay('Sorry, you need level ' .. leaderlevel .. ' to found a guild.')
+				end
 
-  					if gstat == NONE or gstat == INVITED then
-  						selfSay('What name your guild should have?')
-  						talk_state = 1
-  					elseif gstat == MEMBER or gstat == VICE or gstat == LEADER then
-  						selfSay('Sorry, you are member of a guild.')
-  						talk_state = 0
-  					end
-  				else
-  					selfSay('Sorry, you need level ' .. leaderlevel .. ' to found a guild.')
-  				end
+			elseif msgcontains(msg, 'join') then	-- join a guild when invited
+				gstat = getPlayerGuildStatus(cname)
 
-  				talk_start = os.time()
+				if gstat == NONE then
+					selfSay('Sorry, you are not invited to any guild.')
+				elseif gstat == INVITED then
+					local g = getPlayerGuildName(cname)
+					npcAsk(cid, 'Do you want to join ' .. g .. '?', function()
+						setPlayerGuildStatus(cname, MEMBER)
+						selfSay('You are now member of ' .. g .. '.')
+					end, whatElse)
+				else
+					selfSay('Sorry, you are a member of a guild.')
+				end
 
-  			elseif msgcontains(msg, 'join')  then	-- join a guild when invited
-  				gstat = getPlayerGuildStatus(cname)
+			elseif msgcontains(msg, 'exclude') or msgcontains(msg, 'kick') then	-- kick player from a guild
+				gstat = getPlayerGuildStatus(cname)
 
-  				if gstat == NONE then
-  					selfSay('Sorry, you are not invited to any guild.')
-  					talk_state = 0
-  				elseif gstat == INVITED then
-  					gname = getPlayerGuildName(cname)
-  					selfSay('Do you want to join ' .. gname .. '?')
-  					talk_state = 3
-  				elseif gstat == MEMBER or gstat == VICE or gstat == LEADER then
-  					selfSay('Sorry, you are a member of a guild.')
-  					talk_state = 0
-  				end
+				if gstat == VICE or gstat == LEADER then
+					selfSay('Who do you want to kick today?')
+					talk_state = 4
+				else
+					selfSay('Sorry, only leader and vice-leaders can kick players from a guild.')
+				end
 
-  				talk_start = os.time()
+			elseif msgcontains(msg, 'invite') then	-- invite player to a guild
+				gstat = getPlayerGuildStatus(cname)
 
-  			elseif msgcontains(msg, 'exclude') or msgcontains(msg, 'kick') then		-- kick player from a guild
-  				gstat = getPlayerGuildStatus(cname)
+				if gstat == VICE or gstat == LEADER then
+					selfSay('Who do you want to invite to your guild?')
+					talk_state = 5
+				else
+					selfSay('Sorry, only leader and vice-leaders can invite players to a guild.')
+				end
 
-  				if gstat == VICE or gstat == LEADER then
-  					selfSay('Who do you want to kick today?')
-  					talk_state = 4
-  				else
-  					selfSay('Sorry, only leader and vice-leaders can kick players from a guild.')
-  					talk_state = 0
-  				end
+			elseif msgcontains(msg, 'leave') then	-- leave a guild
+				gstat = getPlayerGuildStatus(cname)
 
-  				talk_start = os.time()
+				if gstat == NONE or gstat == INVITED then
+					selfSay('You are not in a guild.')
+				else
+					local g = getPlayerGuildName(cname)
+					local question = 'Do you want to leave ' .. g .. '?'
+					if gstat == LEADER then
+						question = 'You are the leader of ' .. g .. '. If you leave, no one can invite new players. Are you sure?'
+					end
+					npcAsk(cid, question, function()
+						clearPlayerGuild(cname)
+						selfSay('You have left ' .. g .. '.')
+					end, whatElse)
+				end
 
-  			elseif msgcontains(msg, 'invite') then		-- invite player to a guild
-  				gstat = getPlayerGuildStatus(cname)
+			elseif msgcontains(msg, 'pass') then	-- pass leadership
+				if getPlayerGuildStatus(cname) == LEADER then
+					selfSay('Who do you want to be a new leader?')
+					talk_state = 8
+				else
+					selfSay('Sorry, only leader can resign from his position.')
+				end
 
-  				if gstat == VICE or gstat == LEADER then
-  					selfSay('Who do you want to invite to your guild?')
-  					talk_state = 5
-  				else
-  					selfSay('Sorry, only leader and vice-leaders can invite players to a guild.')
-  					talk_state = 0
-  				end
-
-  				talk_start = os.time()
-
-  			elseif msgcontains(msg, 'leave') then		-- leave a guild
-  				gstat = getPlayerGuildStatus(cname)
-
-  				if gstat == NONE or gstat == INVITED then
-  					selfSay('You are not in a guild.')
-  					talk_state = 0
-  				elseif gstat == MEMBER or gstat == VICE then
-  					gname = getPlayerGuildName(cname)
-  					selfSay('Do you want to leave ' .. gname .. '?')
-  					talk_state = 7
-  				elseif gstat == LEADER then
-  					selfSay('You are a leader of a guild. If you leave, no one can invite new players. Are you sure?')
-  					talk_state = 7
-  				end
-
-  			elseif msgcontains(msg, 'pass') then		-- pass leadership
-  				gstat = getPlayerGuildStatus(cname)
-
-  				if gstat == LEADER then
-  					selfSay('Who do you want to be a new leader?')
-  					talk_state = 8
-  				else
-  					selfSay('Sorry, only leader can resign from his position.')
-  					talk_state = 0
-  				end
-
-  			elseif msgcontains(msg, 'vice') then		-- set vice leader
-  				gstat = getPlayerGuildStatus(cname)
-
-				if gstat == LEADER then
+			elseif msgcontains(msg, 'vice') then	-- set vice leader
+				if getPlayerGuildStatus(cname) == LEADER then
 					selfSay('Which member do you want to promote to vice-leader?')
-  					talk_state = 9
-  				else
-  					selfSay('Sorry, only leader can promote member to vice-leader.')
-  					talk_state = 0
-  				end
+					talk_state = 9
+				else
+					selfSay('Sorry, only leader can promote member to vice-leader.')
+				end
 
-  			elseif msgcontains(msg, 'member') then		-- remove vice-leader
-  				gstat = getPlayerGuildStatus(cname)
+			elseif msgcontains(msg, 'member') then	-- remove vice-leader
+				if getPlayerGuildStatus(cname) == LEADER then
+					selfSay('Which vice-leader do you want to demote to regular member?')
+					talk_state = 10
+				else
+					selfSay('Sorry, only leader can demote vice-leaders to members.')
+				end
 
-  				if gstat == LEADER then
-  					selfSay('Which vice-leader do you want to demote to regular member?')
-  					talk_state = 10
-  				else
-  					selfSay('Sorry, only leader can demote vice-leaders to members.')
-  					talk_state = 0
-  				end
+			elseif msgcontains(msg, 'nick') or msgcontains(msg, 'title') then	-- set nick
+				if getPlayerGuildStatus(cname) == LEADER then
+					selfSay('Whose nick do you want to change?')
+					talk_state = 11
+				else
+					selfSay('Sorry, only leader can change nicks.')
+				end
+			end
 
-  			elseif msgcontains(msg, 'nick') or msgcontains(msg, 'title') then	-- set nick
-  				gstat = getPlayerGuildStatus(cname);
+		else	-- talk_state != 0: msg is a name, rank or nick, as typed
+			local state = talk_state
+			talk_state = 0
 
-  				if gstat == LEADER then
-  					selfSay('Whom player do you want to change nick?')
-  					talk_state = 11
-  				else
-  					selfSay('Sorry, only leader can change nicks.')
-  					talk_state = 0
-  				end
-  			end
+			if state == 1 then		-- name of the new guild
+				local bad = badText(msg, 'guild name', maxnamelen)
+				if bad then
+					selfSay(bad)
+				else
+					gname = msg
+					selfSay('And what rank do you wish to have?')
+					talk_state = 2
+				end
 
-  		else	-- talk_state != 0
-  			talk_start = os.time()
-
-  			if talk_state == 1 then		-- get name of new guild
-  				gname = msg
-
-  				if string.len(gname) <= maxnamelen then
- 					if string.find(gname, allow_pattern) then
- 						if foundNewGuild(gname) == 0 then
+			elseif state == 2 then	-- rank of the leader
+				local bad = badText(msg, 'rank name', maxranklen)
+				if bad then
+					selfSay(bad)
+				else
+					local g, r = gname, msg
+					-- the guild is made only now: a founding left half way leaves no empty guild
+					npcAsk(cid, 'Do you want to found the guild ' .. g .. ' and take the rank ' .. r .. '?', function()
+						if foundNewGuild(g) == 0 then
 							selfSay('Sorry, there is already a guild with that name.')
- 							talk_state = 0
- 						else
- 							selfSay('And what rank do you wish to have?')
- 							talk_state = 2
- 						end
- 					else
- 						selfSay('Sorry, guild name contains illegal characters.')
- 						talk_state = 0
- 					end
-  				else
-  					selfSay('Sorry, guild name cannot be longer than ' .. maxnamelen .. ' characters.')
-  					talk_state = 0
-  				end
+						else
+							setPlayerGuild(cname, LEADER, r, g)
+							selfSay('You are now leader of ' .. g .. '.')
+						end
+					end, whatElse)
+				end
 
-  			elseif talk_state == 2 then		-- get rank of leader
-  				grank = msg
+			elseif state == 4 then	-- kick player
+				local p = msg
+				local g = getPlayerGuildName(cname)
 
-  				if string.len(grank) <= maxranklen then
- 					if string.find(grank, allow_pattern) then
- 						setPlayerGuild(cname,LEADER,grank,gname)
- 						selfSay('You are now leader of your new guild.')
- 						talk_state = 0
- 					else
-						selfSay('Sorry, rank name contains illegal characters.')
- 						talk_state = 0
- 					end
-  				else
-  					selfSay('Sorry, rank name cannot be longer than ' .. maxranklen .. ' characters.')
-  					talk_state = 0
-  				end
+				if cname == p then
+					selfSay('To kick yourself say leave.')
+				elseif g ~= getPlayerGuildName(p) then
+					selfSay('Sorry, ' .. p .. ' is not in your guild.')
+				elseif getPlayerGuildStatus(cname) <= getPlayerGuildStatus(p) then
+					selfSay('Sorry, vice-leaders can kick only regular members.')
+				else
+					npcAsk(cid, 'Do you want to kick ' .. p .. ' from ' .. g .. '?', function()
+						clearPlayerGuild(p)
+						selfSay('You kicked ' .. p .. ' from your guild.')
+					end, whatElse)
+				end
 
-  			elseif talk_state == 3 then		-- join a guild
-  				if msg == 'yes' then
-  					setPlayerGuildStatus(cname, MEMBER)
-  					selfSay('You are now member of a guild.')
-  					talk_state = 0
-  				else
-  					selfSay('What else can I do for you?')
-  					talk_state = 0
-  				end
+			elseif state == 5 then	-- name of the invited player
+				gstat = getPlayerGuildStatus(msg)
 
-  			elseif talk_state == 4 then		-- kick player
-  				pname = msg
-  				gname = getPlayerGuildName(cname)
-  				gname2 = getPlayerGuildName(pname)
+				if gstat == MEMBER or gstat == VICE or gstat == LEADER then
+					selfSay('Sorry, ' .. msg .. ' is in another guild.')
+				else
+					pname = msg
+					selfSay('And what rank do you wish to give him/her?')
+					talk_state = 6
+				end
 
-  				if cname == pname then
-  					selfSay('To kick yourself say leave.')
-  					talk_state = 0
-  				elseif gname == gname2 then
-  					gstat2 = getPlayerGuildStatus(pname)
+			elseif state == 6 then	-- rank of the invited player
+				local bad = badText(msg, 'rank name', maxranklen)
+				if bad then
+					selfSay(bad)
+				else
+					local p, r, g = pname, msg, getPlayerGuildName(cname)
+					npcAsk(cid, 'Do you want to invite ' .. p .. ' to ' .. g .. ' as ' .. r .. '?', function()
+						setPlayerGuild(p, INVITED, r, g)
+						selfSay('You have invited ' .. p .. ' to your guild.')
+					end, whatElse)
+				end
 
-  					if gstat > gstat2 then
-  						clearPlayerGuild(pname)
-  						selfSay('You kicked ' .. pname .. ' from your guild.')
-  						talk_state = 0
-  					else
-  						selfSay('Sorry, vice-leaders can kick only regular members.')
-  						talk_state = 0
-  					end
-  				else
-  					selfSay('Sorry, ' .. pname .. ' is not in your guild.')
-  					talk_state = 0
-  				end
+			elseif state == 8 then	-- pass leadership
+				local p = msg
+				local g = getPlayerGuildName(cname)
 
-  			elseif talk_state == 5 then		-- get invited name
-  				pname = msg
-  				gstat = getPlayerGuildStatus(pname)
+				if getPlayerLevel(p) < leaderlevel then
+					selfSay('Sorry, ' .. p .. ' is not online.')
+				elseif g ~= getPlayerGuildName(p) then
+					selfSay('Sorry, ' .. p .. ' is not in your guild.')
+				else
+					npcAsk(cid, 'Do you want to make ' .. p .. ' the new leader of ' .. g
+							.. '? You will become a regular member.', function()
+						setPlayerGuildStatus(cname, MEMBER)
+						setPlayerGuildStatus(p, LEADER)
+						selfSay(p .. ' is a new leader of ' .. g .. '.')
+					end, whatElse)
+				end
 
-  				if gstat == MEMBER or gstat == VICE or gstat == LEADER then
-  					selfSay('Sorry, ' .. pname .. ' is in another guild.')
-  					talk_state = 0
-  				else
-  					selfSay('And what rank do you wish to give him/her?')
-  					talk_state = 6
-  				end
+			elseif state == 9 or state == 10 then	-- set vice-leader or regular member
+				local p = msg
+				local g = getPlayerGuildName(cname)
+				local s = getPlayerGuildStatus(p)
 
-  			elseif talk_state == 6 then		-- get invited rank
-  				grank = msg
+				if cname == p then
+					selfSay('To resign from leadership say pass.')
+				elseif g ~= getPlayerGuildName(p) then
+					selfSay('Sorry, ' .. p .. ' is not in your guild.')
+				elseif s == INVITED then
+					selfSay('Sorry, ' .. p .. ' hasn\'t joined your guild yet.')
+				elseif state == 9 and s == VICE then
+					selfSay(p .. ' is already a vice-leader.')
+				elseif state == 10 and s == MEMBER then
+					selfSay(p .. ' is already a regular member.')
+				elseif state == 9 then
+					npcAsk(cid, 'Do you want to make ' .. p .. ' a vice-leader of ' .. g .. '?', function()
+						setPlayerGuildStatus(p, VICE)
+						selfSay(p .. ' is now a vice-leader of your guild.')
+					end, whatElse)
+				else
+					npcAsk(cid, 'Do you want to make ' .. p .. ' a regular member of ' .. g .. '?', function()
+						setPlayerGuildStatus(p, MEMBER)
+						selfSay(p .. ' is now a regular member of your guild.')
+					end, whatElse)
+				end
 
-  				if string.len(grank) <= maxranklen then
- 					if string.find(grank, allow_pattern) then
- 						gname = getPlayerGuildName(cname)
- 						setPlayerGuild(pname, INVITED, grank, gname)
- 						selfSay('You have invited ' .. pname .. ' to your guild.')
- 						talk_state = 0
- 					else
- 						selfSay('Sorry, rank name contains illegal characters.')
- 						talk_state = 0
- 					end
-  				else
-					selfSay('Sorry, rank name cannot be longer than ' .. maxranklen .. ' characters.')
-  					talk_state = 0
-  				end
+			elseif state == 11 then	-- name of player to change nick
+				if getPlayerGuildName(cname) == getPlayerGuildName(msg) then
+					pname = msg
+					selfSay('And what nick do you want him to have (say none to clear)?')
+					talk_state = 12
+				else
+					selfSay('Sorry, ' .. msg .. ' is not in your guild.')
+				end
 
-  			elseif talk_state == 7 then		-- leave a guild
-  				if msg == 'yes' then
-  					clearPlayerGuild(cname)
-  					selfSay('You have left your guild.')
-  					talk_state = 0
-  				else
-					selfSay('What else can I do for you?')
-  					talk_state = 0
-  				end
-
-  			elseif talk_state == 8 then		-- pass leadership
-  				pname = msg
-  				level = getPlayerLevel(pname)
-
-  				if level >= leaderlevel then
-  					gname = getPlayerGuildName(cname)
-  					gname2 = getPlayerGuildName(pname)
-
-  					if gname == gname2 then
-  						setPlayerGuildStatus(cname,MEMBER)
-  						setPlayerGuildStatus(pname,LEADER)
-  						gname = getPlayerGuildName(cname)
-  						selfSay(pname .. ' is a new leader of ' .. gname .. '.')
-  						talk_state = 0
-  					else
-  						selfSay('Sorry, ' .. pname .. ' is not in your guild.')
-  						talk_state = 0;
-  					end
-  				else
-  					selfSay('Sorry, ' .. pname .. ' is not online.')
-  					talk_state = 0
-  				end
-
-  			elseif talk_state == 9 then		-- set vice-leader
-  				pname = msg
-  				gname = getPlayerGuildName(cname)
-  				gname2 = getPlayerGuildName(pname)
-
-  				if cname == pname then
-  					selfSay('To resign from leadership say pass.')
-  					talk_state = 0
-  				elseif gname == gname2 then
-  					gstat = getPlayerGuildStatus(pname)
-
-  					if gstat == INVITED then
-						selfSay('Sorry, ' .. pname .. ' hasn\'t joined your guild yet.');
-						talk_state = 0
-  					elseif gstat == VICE then
-  						selfSay(pname .. ' is already a vice-leader.')
-						talk_state = 0
-  					elseif gstat == MEMBER then
-  						setPlayerGuildStatus(pname, VICE)
-  						selfSay(pname .. ' is now a vice-leader of your guild.')
-						talk_state = 0
-  					end
-  				else
-  					selfSay('Sorry, ' .. pname .. ' is not in your guild.')
-  					talk_state = 0
-  				end
-
-  			elseif talk_state == 10 then	-- set member
-  				pname = msg
-  				gname = getPlayerGuildName(cname)
-  				gname2 = getPlayerGuildName(pname)
-
-  				if cname == pname then
-  					selfSay('To resign from leadership say pass.')
-  					talk_state = 0
-  				elseif gname == gname2 then
-  					gstat = getPlayerGuildStatus(pname)
-
-  					if gstat == INVITED then
-  						selfSay('Sorry, ' .. pname .. ' hasn\'t joined your guild yet.');
-  						talk_state = 0
-  					elseif gstat == VICE then
-  						setPlayerGuildStatus(pname, MEMBER)
-  						selfSay(pname .. ' is now a regular member of your guild.')
-  						talk_state = 0
-  					elseif gstat == MEMBER then
-  						selfSay(pname .. ' is already a regular member.')
-  						talk_state = 0
-  					end
-  				else
-  					selfSay('Sorry, ' .. pname .. ' is not in your guild.')
-  					talk_state = 0
-  				end
-
-  			elseif talk_state == 11 then	-- get name of player to change nick
-  				pname = msg
-				gname = getPlayerGuildName(cname)
-  				gname2 = getPlayerGuildName(pname)
-
-  				if gname == gname2 then
-  					selfSay('And what nick do you want him to have (say none to clear)?')
-  					talk_state = 12
-  				else
-  					selfSay('Sorry, ' .. pname .. ' is not in your guild.')
-  					talk_state = 0
-  				end
-
-  			elseif talk_state == 12 then	-- get nick
-  				if msg == 'none' then
-  					setPlayerGuildNick(pname, '')
-  					selfSay(pname .. ' now has no nick.')
-  					talk_state = 0
-  				else
-  					if string.len(msg) <= maxnicklen then
- 						if string.find(msg, allow_pattern) then
- 							setPlayerGuildNick(pname, msg)
- 							selfSay('You have changed ' .. pname .. '\'s nick.')
- 							talk_state = 0
- 						else
-							selfSay('Sorry, nick contains illegal characters.')
- 							talk_state = 0
- 						end
-  					else
-  						selfSay('Sorry, nick cannot be longer than ' .. maxnicklen .. ' characters.')
-  						talk_state = 0
-  					end
-  				end
-  			end
-  		end
-  	end
+			elseif state == 12 then	-- nick
+				local p = pname
+				if string.lower(msg) == 'none' then
+					npcAsk(cid, 'Do you want to clear ' .. p .. '\'s nick?', function()
+						setPlayerGuildNick(p, '')
+						selfSay(p .. ' now has no nick.')
+					end, whatElse)
+				else
+					local bad = badText(msg, 'nick', maxnicklen)
+					if bad then
+						selfSay(bad)
+					else
+						local n = msg
+						npcAsk(cid, 'Do you want to set ' .. p .. '\'s nick to ' .. n .. '?', function()
+							setPlayerGuildNick(p, n)
+							selfSay('You have changed ' .. p .. '\'s nick.')
+						end, whatElse)
+					end
+				end
+			end
+		end
+	end
 end
-
 
 function onCreatureChangeOutfit(creature)
-
 end
 
-
 function onThink()
-  	if (os.time() - talk_start) > 45 then
-  		if focus > 0 then
-  			selfSay('Next Please...')
-  		end
-  			focus = 0
-  	end
- 	if focus ~= 0 then
- 		if getDistanceToCreature(focus) > 5 then
- 			selfSay('Good bye then.')
- 			focus = 0
- 		end
- 	end
+	if (os.time() - talk_start) > 45 then
+		if focus > 0 then
+			selfSay('Next Please...')
+		end
+		focus = 0
+	end
+	if focus ~= 0 then
+		if getDistanceToCreature(focus) > 5 then
+			selfSay('Good bye then.')
+			focus = 0
+		end
+	end
 end

@@ -1,0 +1,261 @@
+-- NPC dialogues without a server (#39): loads lib/npc.lua and an NPC script
+-- with the server functions stubbed, plays conversations and checks what the
+-- NPC says and does. Every trade, trip, spell and guild action must ask first.
+--
+-- usage: lua5.4 ots/tools/npc_dialogue_test.lua
+local dir = (arg and arg[0] or ''):match('^(.*)/[^/]*$') or '.'
+local scripts = dir .. '/../data/npc/scripts/'
+
+local failed = 0
+local function check(what, ok)
+	print((ok and 'ok   ' or 'FAIL ') .. what)
+	if not ok then
+		failed = failed + 1
+	end
+end
+
+-- a fresh NPC: its own globals, the lib and the script loaded into them
+local function npc(script, opts)
+	opts = opts or {}
+	local n = {said = {}, done = {}}
+	local env = setmetatable({}, {__index = _G})
+	local names = {[1] = 'Yurez', [2] = 'Bob'}
+	local guilds = opts.guilds or {}	-- player name -> {status, guild, rank, nick}
+	local function did(...)
+		table.insert(n.done, table.concat({...}, ' '))
+	end
+	env.selfSay = function(text) table.insert(n.said, text) end
+	env.selfGetPosition = function() return 100, 100, 7 end
+	env.creatureGetPosition = function() return 101, 100, 7 end
+	env.selfMoveTo = function() end
+	env.selfAttackCreature = function() end
+	env.creatureGetName = function(cid) return names[cid] end
+	env.buy = function(cid, id, count, price) did('buy', id, count, price) end
+	env.sell = function(cid, id, count, price) did('sell', id, count, price) end
+	env.pay = function(cid, price) did('pay', price) return opts.money ~= false end
+	env.learnSpell = function(cid, words, price) did('learn', words, price) end
+	env.isPremium = function() return true end
+	env.isPromoted = function() return false end
+	env.getPlayerLevel = function(name) return opts.level or 100 end
+	env.getPlayerVocation = function() return opts.vocation or 1 end
+	env.setPlayerVocation = function(cid, v) did('vocation', v) end
+	env.setPlayerMasterPos = function(cid, x, y, z) did('temple', x, y, z) end
+	env.getPlayerStorageValue = function() return -1 end
+	env.setPlayerStorageValue = function() end
+	env.doPlayerRemoveItem = function() return -1 end
+	env.guildsOnWebsite = function() return false end
+	env.foundNewGuild = function(g) did('found', g) return 1 end
+	env.getPlayerGuildStatus = function(p) return guilds[p] and guilds[p][1] or 0 end
+	env.getPlayerGuildName = function(p) return guilds[p] and guilds[p][2] or '' end
+	env.setPlayerGuild = function(p, s, r, g) did('guild', p, s, r, g) end
+	env.setPlayerGuildStatus = function(p, s) did('status', p, s) end
+	env.clearPlayerGuild = function(p) did('clear', p) end
+	env.setPlayerGuildNick = function(p, nick) did('nick', p, nick) end
+	assert(loadfile(scripts .. 'lib/npc.lua', 't', env))()
+	assert(loadfile(scripts .. script, 't', env))()
+	n.env = env
+	-- the player says text; returns what the NPC said and did in reply
+	function n.say(text, cid)
+		n.said, n.done = {}, {}
+		env.onCreatureSay(cid or 1, 1, text)
+		return table.concat(n.said, ' | '), table.concat(n.done, ', ')
+	end
+	return n
+end
+
+local function has(text, part)
+	return string.find(text, part, 1, true) ~= nil
+end
+
+-- msgcontains: whole words, plain text
+do
+	local n = npc('aol.lua')
+	local m = n.env.msgcontains
+	check('msgcontains finds a word', m('i want a sword', 'sword'))
+	check('msgcontains skips a word inside another', not m('swords', 'sword') and not m('uhs', 'uh'))
+	check('msgcontains finds a later whole word', m('swords and a sword', 'sword'))
+	check('msgcontains takes no patterns', not m('magic plate armor', 'm.a') and m('10 uh', '10 uh'))
+	check('msgcontains ignores case', m('Hi there', 'hi'))
+end
+
+-- buying asks first
+do
+	local n = npc('aol.lua')
+	n.say('hi')
+	local said, done = n.say('scarf')
+	check('naming an item asks', said == 'Do you want to buy a scarf for 1000 gold?' and done == '')
+	said, done = n.say('yes')
+	check('yes buys it', done == 'buy 2661 1 1000')
+	said, done = n.say('yes')
+	check('a second yes buys nothing', done == '')
+
+	n.say('scarf')
+	said, done = n.say('no')
+	check('no buys nothing', said == 'Then not.' and done == '')
+
+	n.say('scarf')
+	said, done = n.say('aol')
+	check('another item asks about that one', said == 'Do you want to buy an amulet of loss for 10000 gold?' and done == '')
+	said, done = n.say('yes')
+	check('yes then buys only the second', done == 'buy 2173 1 10000')
+
+	n.say('scarf')
+	said, done = n.say('yes', 2)
+	check('another player cannot answer', done == '')
+	n.env.focus = 0	-- timeout
+	n.say('hi')
+	said, done = n.say('yes')
+	check('a new conversation forgets the question', done == '')
+end
+
+-- selling asks first; the longest keyword wins; lists are not items
+do
+	local n = npc('loot.lua')
+	n.say('hi')
+	local said, done = n.say('magic plate armor')
+	check('longest keyword wins', said == 'Do you want to sell a magic plate armor for 100000 gold?')
+	n.say('yes')
+	said, done = n.say('swords')
+	check('a list is said, not sold', has(said, 'I buy giant (10000 gold)') and done == '')
+	said = n.say('chain legs')
+	n.say('yes')
+	check('chain legs are chain legs', n.done[1] == 'sell 2648 1 50')
+end
+
+-- runes: charges in the question
+do
+	local n = npc('runes.lua')
+	n.say('hi')
+	check('10 uh', n.say('10 uh') == 'Do you want to buy an ultimate healing rune with 10 charges for 400 gold?')
+	check('uh', n.say('uh') == 'Do you want to buy an ultimate healing rune with 1 charge for 40 gold?')
+	check('100 sd', n.say('100 sd') == 'Do you want to buy a sudden death rune with 100 charges for 9000 gold?')
+	local _, done = n.say('yes')
+	check('100 sd bought', done == 'buy 2268 100 9000')
+end
+
+-- every keyword of every shop reaches its own entry
+for _, script in ipairs({'aol.lua', 'bows.lua', 'food.lua', 'furniture.lua', 'jack.lua', 'loot.lua',
+		'rookeq.lua', 'runes.lua', 'seller.lua'}) do
+	local n = npc(script)
+	local bad = {}
+	for _, kind in ipairs({'buy', 'sell'}) do
+		for _, e in ipairs(n.env.shop[kind] or {}) do
+			for _, word in ipairs(type(e[1]) == 'string' and {e[1]} or e[1]) do
+				n.say('hi')
+				n.say(word)
+				local _, done = n.say('yes')
+				if done ~= kind .. ' ' .. e[3] .. ' ' .. e[4] .. ' ' .. e[5] then
+					table.insert(bad, word)
+				end
+				n.env.focus = 0
+			end
+		end
+	end
+	check(script .. ': every keyword trades its own item' .. (#bad > 0 and ' (' .. table.concat(bad, ', ') .. ')' or ''), #bad == 0)
+end
+
+-- nothing an NPC says from a shop greeting or list is priced in k or gp
+for _, script in ipairs({'aol.lua', 'bows.lua', 'food.lua', 'furniture.lua', 'jack.lua', 'loot.lua',
+		'rookeq.lua', 'runes.lua', 'seller.lua', 'boat.lua', 'promote.lua'}) do
+	local n = npc(script)
+	local text = n.say('hi')
+	for _, e in ipairs(n.env.shop and n.env.shop.say or {}) do
+		text = text .. ' ' .. table.concat(type(e[2]) == 'string' and {e[2]} or e[2], ' ')
+	end
+	check(script .. ': prices in gold', not string.find(text, '%d+k%f[%W]') and not string.find(text, '%f[%w]gps?%f[%W]'))
+end
+
+-- boat
+do
+	local n = npc('boat.lua')
+	n.say('hi')
+	local said, done = n.say('dragon land')
+	check('boat asks', said == 'Do you want to sail to Dragon Land for 50 gold?' and done == '')
+	said, done = n.say('yes')
+	check('yes pays and sails', done == 'pay 50' and has(said, '/send Yurez, 122 119 7'))
+end
+
+-- spells
+do
+	local n = npc('spells_sorc.lua')
+	n.say('hi')
+	local said, done = n.say('great fireball')
+	check('a spell asks', has(said, 'Do you want to learn great fireball for') and done == '')
+	said, done = n.say('yes')
+	check('yes teaches it', has(done, 'learn adori gran flam'))
+end
+
+-- promotion
+do
+	local n = npc('promote.lua')
+	n.say('hi')
+	local said, done = n.say('promotion')
+	check('promotion asks in gold', said == 'Do you want to buy promotion for 20000 gold?' and done == '')
+	said, done = n.say('yes')
+	check('yes promotes', done == 'pay 20000' and has(said, '/promote Yurez'))
+end
+
+-- oracle: one question with both answers
+do
+	local n = npc('oracle.lua')
+	n.say('hi')
+	n.say('yes')
+	n.say('sorcerer')
+	local said, done = n.say('city')
+	check('oracle asks with both answers', has(said, 'So you want to be a sorcerer and live in The City?') and done == '')
+	said, done = n.say('no')
+	check('no goes back to the vocation', has(said, 'What vocation') and done == '')
+	n.say('druid')
+	n.say('the city')
+	said, done = n.say('yes')
+	check('yes sets the vocation and sends', done == 'vocation 2, temple 160 54 7' and has(said, '/send Yurez, 160 54 7'))
+end
+
+-- guild master: names said back before acting
+do
+	local guilds = {Yurez = {4, 'Dark Knights'}, Bob = {2, 'Dark Knights'}}
+	local n = npc('guild.lua', {guilds = guilds})
+	n.say('hi')
+	n.say('invite')
+	n.say('Alice')
+	local said, done = n.say('Recruit')
+	check('invite says it back', said == 'Do you want to invite Alice to Dark Knights as Recruit?' and done == '')
+	said, done = n.say('yes')
+	check('yes invites', done == 'guild Alice 1 Recruit Dark Knights')
+
+	n.say('kick')
+	said, done = n.say('Bob')
+	check('kick says it back', said == 'Do you want to kick Bob from Dark Knights?' and done == '')
+	said, done = n.say('no')
+	check('no keeps Bob', done == '')
+
+	n.say('pass')
+	said = n.say('Bob')
+	check('pass leadership says it back', has(said, 'make Bob the new leader of Dark Knights'))
+	n.say('no')
+
+	n.say('nick')
+	n.say('Bob')
+	said = n.say('Slayer')
+	check('nick says it back', said == 'Do you want to set Bob\'s nick to Slayer?')
+	local _, done2 = n.say('yes')
+	check('yes sets the nick', done2 == 'nick Bob Slayer')
+end
+
+do
+	local n = npc('guild.lua', {guilds = {}})
+	n.say('hi')
+	n.say('found')
+	local said, done = n.say('New Order')
+	check('the guild is not made on its name', done == '')
+	said, done = n.say('Lord')
+	check('found says it back', said == 'Do you want to found the guild New Order and take the rank Lord?' and done == '')
+	said, done = n.say('yes')
+	check('yes founds it', done == 'found New Order, guild Yurez 4 Lord New Order')
+end
+
+if failed > 0 then
+	print(failed .. ' failed')
+	os.exit(1)
+end
+print('all passed')
