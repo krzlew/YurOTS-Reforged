@@ -1,6 +1,6 @@
 -- Obi sells furniture.
 -- Naming an item asks first, 'yes' trades it (shopSay in lib/npc.lua).
--- shop.buy / shop.sell: {keywords, text in the question, item id, count, price in gold}
+-- shop.buy / shop.sell: {keywords, text in the question, item id, count, price in gold}; see shopSay
 -- shop.say: {keywords, reply}
 shop = {
 	buy = {

@@ -1,14 +1,14 @@
 -- Perac sells distance weapons and ammunition.
 -- Naming an item asks first, 'yes' trades it (shopSay in lib/npc.lua).
--- shop.buy / shop.sell: {keywords, text in the question, item id, count, price in gold}
+-- shop.buy / shop.sell: {keywords, text in the question, item id, count, price in gold}; see shopSay
 -- shop.say: {keywords, reply}
 shop = {
 	buy = {
 		{'crossbow', 'a crossbow', 2455, 1, 200},
 		{'bow', 'a bow', 2456, 1, 100},
-		{{'arrow', 'arrows'}, '50 arrows', 2544, 50, 100},
-		{{'bolt', 'bolts'}, '50 bolts', 2543, 50, 150},
-		{{'spear', 'spears'}, '10 spears', 2389, 10, 100},
+		{'arrow', 'an arrow', 2544, 1, 2},
+		{'bolt', 'a bolt', 2543, 1, 3},
+		{'spear', 'a spear', 2389, 1, 10},
 	},
 }
 
@@ -39,8 +39,8 @@ function onCreatureSay(cid, type, msg)
 	msg = string.lower(msg)
 
 	if msgcontains(msg, 'hi') and focus == 0 and getDistanceToCreature(cid) < 4 then
-		selfSay('Hello ' .. creatureGetName(cid) .. '! I sell crossbows (200 gold), bows (100 gold), 50 arrows (100 gold),')
-		selfSay('50 bolts (150 gold) and 10 spears (100 gold).')
+		selfSay('Hello ' .. creatureGetName(cid) .. '! I sell crossbows (200 gold), bows (100 gold), arrows (2 gold), bolts (3 gold) and spears (10 gold).')
+		selfSay('Say "50 arrows" for more than one.')
 		npcForget()
 		focus = cid
 		talk_start = os.time()

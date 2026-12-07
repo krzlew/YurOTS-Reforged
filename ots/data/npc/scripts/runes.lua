@@ -1,24 +1,14 @@
 -- Dark Rodo sells runes, wands and rods.
 -- Naming an item asks first, 'yes' trades it (shopSay in lib/npc.lua).
--- shop.buy / shop.sell: {keywords, text in the question, item id, count, price in gold}
+-- shop.buy / shop.sell: {keywords, text in the question, item id, count, price in gold}; see shopSay
 -- shop.say: {keywords, reply}
 shop = {
 	buy = {
-		{{'hmm', 'heavy magic missile'}, 'a heavy magic missile rune with 5 charges', 2311, 5, 40},
-		{{'10 hmm', '10 heavy magic missile'}, 'a heavy magic missile rune with 10 charges', 2311, 10, 80},
-		{{'100 hmm', '100 heavy magic missile'}, 'a heavy magic missile rune with 100 charges', 2311, 100, 800},
-		{{'uh', 'ultimate healing'}, 'an ultimate healing rune with 1 charge', 2273, 1, 40},
-		{{'10 uh', '10 ultimate healing'}, 'an ultimate healing rune with 10 charges', 2273, 10, 400},
-		{{'100 uh', '100 ultimate healing'}, 'an ultimate healing rune with 100 charges', 2273, 100, 4000},
-		{{'gfb', 'great fireball'}, 'a great fireball rune with 3 charges', 2304, 3, 60},
-		{{'10 gfb', '10 great fireball'}, 'a great fireball rune with 10 charges', 2304, 10, 200},
-		{{'100 gfb', '100 great fireball'}, 'a great fireball rune with 100 charges', 2304, 100, 2000},
-		{{'explosion'}, 'an explosion rune with 3 charges', 2313, 3, 60},
-		{{'10 explosion'}, 'an explosion rune with 10 charges', 2313, 10, 200},
-		{{'100 explosion'}, 'an explosion rune with 100 charges', 2313, 100, 2000},
-		{{'sd', 'sudden death'}, 'a sudden death rune with 1 charge', 2268, 1, 90},
-		{{'10 sd', '10 sudden death'}, 'a sudden death rune with 10 charges', 2268, 10, 900},
-		{{'100 sd', '100 sudden death'}, 'a sudden death rune with 100 charges', 2268, 100, 9000},
+		{{'hmm', 'heavy magic missile'}, 'a heavy magic missile rune', 2311, 5, 8, charges = true},
+		{{'uh', 'ultimate healing'}, 'an ultimate healing rune', 2273, 1, 40, charges = true},
+		{{'gfb', 'great fireball'}, 'a great fireball rune', 2304, 3, 20, charges = true},
+		{{'explosion'}, 'an explosion rune', 2313, 3, 20, charges = true},
+		{{'sd', 'sudden death'}, 'a sudden death rune', 2268, 1, 90, charges = true},
 		{{'blank', 'blank rune'}, 'a blank rune', 2260, 1, 5},
 		{{'inferno', 'wand of inferno'}, 'a wand of inferno', 2187, 1, 15000},
 		{{'plague', 'wand of plague'}, 'a wand of plague', 2188, 1, 5000},
@@ -33,9 +23,9 @@ shop = {
 	},
 	say = {
 		{'runes', {
-			'I sell heavy magic missile (5 charges, 40 gold), ultimate healing (1 charge, 40 gold),',
-			'great fireball and explosion (3 charges, 60 gold), sudden death (1 charge, 90 gold)',
-			'and blank runes (5 gold). For more charges say "10 uh" or "100 sd".',
+			'I sell runes by the charge: heavy magic missile (8 gold), ultimate healing (40 gold),',
+			'great fireball and explosion (20 gold), sudden death (90 gold), and blank runes (5 gold).',
+			'"uh" gets the charges the spell makes, "10 uh" a rune with 10 charges.',
 		}},
 		{'wands', {
 			'I sell wands of inferno (15000 gold), plague (5000 gold), cosmic energy (10000 gold),',

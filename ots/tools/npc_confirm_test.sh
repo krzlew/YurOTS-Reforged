@@ -1,8 +1,8 @@
 #!/bin/sh
-# NPC trades ask first (#39): a test NPC (test_npc/seller.lua) sells a scarf for
-# 10 gold through lib/npc.lua. Yurez says scarf, no, scarf, yes: one scarf
-# bought, 10 of his 17 gold coins paid. Checked in the player file saved on
-# logout.
+# NPC trades ask first and take amounts (#39): a test NPC (test_npc/seller.lua)
+# sells scarfs and ham for 1 gold each through lib/npc.lua. Yurez says scarf,
+# no, 3 scarfs, yes, 5 ham, yes: 3 scarfs, a stack of 5 ham, 8 of his 17 gold
+# coins paid. Checked in the player file saved on logout.
 #
 # usage: ots/tools/npc_confirm_test.sh [IMAGE] [PORT]   (default yurots:ci 17172)
 set -eu
@@ -25,7 +25,7 @@ docker run -d --name $name -p 127.0.0.1:$port:7171 \
 	"$image" >/dev/null
 python3 "$tools/wait_server.py" 127.0.0.1 "$port"
 python3 "$tools/smoke_login.py" --port "$port" \
-	--say scarf --say no --say scarf --say yes >/dev/null
+	--say scarf --say no --say '3 scarfs' --say yes --say '5 ham' --say yes >/dev/null
 
 # the player file is written on logout: wait until the gold is paid
 inv=
@@ -39,9 +39,9 @@ check() {	# description, pattern, expected (yes: present, no: absent)
 	case "$inv" in *"$2"*) got=yes;; *) got=no;; esac
 	if [ "$got" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1"; fail=1; fi
 }
-check "7 of 17 gold coins left" '<item id="2148" count="7"/>' yes
-check "a scarf bought" '<item id="2661"/>' yes
-inv=${inv#*<item id=\"2661\"/>}
-check "only one scarf bought" '<item id="2661"/>' no
+check "9 of 17 gold coins left" '<item id="2148" count="9"/>' yes
+check "a stack of 5 ham" '<item id="2671" count="5"/>' yes
+scarfs=$(printf '%s' "$inv" | grep -o '<item id="2661"/>' | wc -l | tr -d ' ')
+if [ "$scarfs" = 3 ]; then echo "ok   3 scarfs bought"; else echo "FAIL $scarfs scarfs bought, not 3"; fail=1; fi
 if docker logs $name 2>&1 | grep -q "Lua error"; then echo "FAIL Lua error in the log"; fail=1; fi
 exit $fail
