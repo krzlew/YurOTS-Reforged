@@ -315,6 +315,24 @@ do
 	check('yes founds it', done == 'found New Order, guild Yurez 4 Lord New Order')
 end
 
+-- NPCs whose greeting doesn't say what they do answer job, offer and help
+do
+	local n = npc('guild.lua', {guilds = {}})
+	n.say('hi')
+	local said, done = n.say('job')
+	check('guild master explains on job', has(said, 'Say found to found one (level 50)') and has(said, 'invite or kick') and done == '')
+	check('guild master explains on offer', has(n.say('offer'), 'I found and manage guilds'))
+
+	n = npc('oracle.lua')
+	n.say('hi')
+	said = n.say('job')
+	check('oracle explains on job', has(said, 'From level 8 I give you a vocation'))
+	said = n.say('help')
+	check('oracle explains on help and still waits', has(said, 'Are you ready?'))
+	n.say('yes')
+	check('then yes still asks the vocation', has(n.said[1], 'What vocation'))
+end
+
 if failed > 0 then
 	print(failed .. ' failed')
 	os.exit(1)

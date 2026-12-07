@@ -87,7 +87,10 @@ function onCreatureSay(cid, type, msg)
 		end
 
 		if talk_state == 0 then		-- ready to go to the mainland?
-			if msgcontains(msg, 'yes') then
+			if msgcontains(msg, 'job') or msgcontains(msg, 'offer') or msgcontains(msg, 'help') then
+				selfSay('From level ' .. mainlevel .. ' I give you a vocation and send you to the mainland.'
+						.. ' You choose only once. Are you ready?')
+			elseif msgcontains(msg, 'yes') then
 				if getPlayerLevel(cname) >= mainlevel then
 					askVocation()
 				else

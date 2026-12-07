@@ -87,7 +87,13 @@ function onCreatureSay(cid, type, msg)
 		if talk_state == 0 then
 			msg = string.lower(msg)
 
-			if msgcontains(msg, 'found') then	-- found a new guild
+			if msgcontains(msg, 'job') or msgcontains(msg, 'offer') or msgcontains(msg, 'help') then
+				selfSay('I found and manage guilds. Say found to found one (level ' .. leaderlevel
+						.. '), join to accept an invitation or leave to leave your guild.')
+				selfSay('Leaders and vice-leaders can invite or kick. Leaders can pass the leadership,'
+						.. ' make a member vice or a vice-leader member again, and set a nick.')
+
+			elseif msgcontains(msg, 'found') then	-- found a new guild
 				if getPlayerLevel(cname) >= leaderlevel then
 					gstat = getPlayerGuildStatus(cname)
 
