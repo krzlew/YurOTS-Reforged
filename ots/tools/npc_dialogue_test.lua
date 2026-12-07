@@ -30,7 +30,7 @@ local function npc(script, opts)
 	env.selfMoveTo = function() end
 	env.selfAttackCreature = function() end
 	env.creatureGetName = function(cid) return names[cid] end
-	env.buy = function(cid, id, count, price) did('buy', id, count, price) end
+	env.buy = function(cid, id, count, price, amount) did('buy', id, count, price, amount) end
 	env.sell = function(cid, id, count, price) did('sell', id, count, price) end
 	env.pay = function(cid, price) did('pay', price) return opts.money ~= false end
 	env.learnSpell = function(cid, words, price) did('learn', words, price) end
@@ -85,7 +85,7 @@ do
 	local said, done = n.say('scarf')
 	check('naming an item asks', said == 'Do you want to buy a scarf for 1000 gold?' and done == '')
 	said, done = n.say('yes')
-	check('yes buys it', done == 'buy 2661 1 1000')
+	check('yes buys it', done == 'buy 2661 1 1000 1')
 	said, done = n.say('yes')
 	check('a second yes buys nothing', done == '')
 
@@ -97,7 +97,7 @@ do
 	said, done = n.say('aol')
 	check('another item asks about that one', said == 'Do you want to buy an amulet of loss for 10000 gold?' and done == '')
 	said, done = n.say('yes')
-	check('yes then buys only the second', done == 'buy 2173 1 10000')
+	check('yes then buys only the second', done == 'buy 2173 1 10000 1')
 
 	n.say('scarf')
 	said, done = n.say('yes', 2)
@@ -133,6 +133,63 @@ do
 	check('100 sd bought', done == 'buy 2268 100 9000')
 end
 
+-- amounts: items, stacks, fluids, runes by the charge
+do
+	local n = npc('food.lua')
+	n.say('hi')
+	local said, done = n.say('5 ham')
+	check('5 ham asks for the total', said == 'Do you want to buy 5 hams for 40 gold?' and done == '')
+	said, done = n.say('yes')
+	check('5 ham bought in one trade', done == 'buy 2671 1 40 5')
+	check('2 meat', n.say('i want 2 meat') == 'Do you want to buy 2 pieces of meat for 16 gold?')
+	check('hams counts as ham', n.say('3 hams') == 'Do you want to buy 3 hams for 24 gold?')
+	check('101 ham is too many', n.say('101 ham') == 'Sorry, I trade 1 to 100 at once.')
+	check('0 ham is too few', n.say('0 ham') == 'Sorry, I trade 1 to 100 at once.')
+	check('100 ham', n.say('100 ham') == 'Do you want to buy 100 hams for 800 gold?')
+
+	n = npc('bows.lua')
+	n.say('hi')
+	check('a bare arrow is one arrow', n.say('arrow') == 'Do you want to buy an arrow for 2 gold?')
+	check('arrows is one arrow too', n.say('arrows') == 'Do you want to buy an arrow for 2 gold?')
+	said = n.say('30 arrows')
+	local _, done2 = n.say('yes')
+	check('30 arrows', said == 'Do you want to buy 30 arrows for 60 gold?' and done2 == 'buy 2544 1 60 30')
+
+	n = npc('seller.lua')
+	n.say('hi')
+	said = n.say('5 mana fluids')
+	_, done2 = n.say('yes')
+	check('5 mana fluids', said == 'Do you want to buy 5 mana fluids for 500 gold?' and done2 == 'buy 2006 7 500 5')
+	check('2 torches', n.say('2 torches') == 'Do you want to buy 2 torches for 4 gold?')
+	said = n.say('sell 4 vials')
+	_, done2 = n.say('yes')
+	check('selling 4 vials', said == 'Do you want to sell 4 vials for 40 gold?' and done2 == 'sell 2006 4 40')
+
+	n = npc('runes.lua')
+	n.say('hi')
+	check('hmm gets the spell\'s charges', n.say('hmm') == 'Do you want to buy a heavy magic missile rune with 5 charges for 40 gold?')
+	said = n.say('2 uh')
+	_, done2 = n.say('yes')
+	check('2 uh is one rune with 2 charges', said == 'Do you want to buy an ultimate healing rune with 2 charges for 80 gold?'
+			and done2 == 'buy 2273 2 80')
+	check('101 charges are too many', n.say('101 sd') == 'Sorry, a rune holds 1 to 100 charges.')
+	check('3 wands of vortex', n.say('3 wands of vortex') == 'Do you want to buy 3 wands of vortex for 1500 gold?')
+
+	n = npc('loot.lua')
+	n.say('hi')
+	said = n.say('sell 3 swords')
+	_, done2 = n.say('yes')
+	check('selling 3 swords', said == 'Do you want to sell 3 swords for 75 gold?' and done2 == 'sell 2376 3 75')
+	check('swords without a number is the list', has(n.say('swords'), 'I buy giant'))
+	check('2 boots of haste', n.say('2 boots of haste') == 'Do you want to sell 2 boots of haste for 8000 gold?')
+	check('a payout over 1000000 gold is refused', n.say('20 mpa') == 'Sorry, I cannot pay more than 1000000 gold at once.')
+	check('10 mpa is paid', n.say('10 mpa') == 'Do you want to sell 10 magic plate armors for 1000000 gold?')
+
+	n = npc('furniture.lua')
+	n.say('hi')
+	check('5 boxes', n.say('5 boxes') == 'Do you want to buy 5 boxes for 2500 gold?')
+end
+
 -- every keyword of every shop reaches its own entry
 for _, script in ipairs({'aol.lua', 'bows.lua', 'food.lua', 'furniture.lua', 'jack.lua', 'loot.lua',
 		'rookeq.lua', 'runes.lua', 'seller.lua'}) do
@@ -144,7 +201,11 @@ for _, script in ipairs({'aol.lua', 'bows.lua', 'food.lua', 'furniture.lua', 'ja
 				n.say('hi')
 				n.say(word)
 				local _, done = n.say('yes')
-				if done ~= kind .. ' ' .. e[3] .. ' ' .. e[4] .. ' ' .. e[5] then
+				local want = kind .. ' ' .. e[3] .. ' ' .. e[4] .. ' ' .. e[5] .. (kind == 'buy' and ' 1' or '')
+				if e.charges then
+					want = 'buy ' .. e[3] .. ' ' .. e[4] .. ' ' .. e[4] * e[5]
+				end
+				if done ~= want then
 					table.insert(bad, word)
 				end
 				n.env.focus = 0

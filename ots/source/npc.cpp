@@ -564,29 +564,38 @@ int NpcScript::luaActionAttackCreature(lua_State *L){
 
 
 #ifdef TLM_BUY_SELL
+// buy(cid, itemid, count, cost[, amount]): takes cost once and gives amount
+// items made with count (a rune's charges, a fluid's type), or of an item that
+// stacks count * amount pieces in stacks of up to 100
 int NpcScript::luaBuyItem(lua_State *L)
 {
-	int cost = (int)lua_tonumber(L, -1);
-	int count = (int)lua_tonumber(L, -2);
-	int itemid = (int)lua_tonumber(L, -3);
-	int cid = (int)lua_tonumber(L, -4);
-	lua_pop(L,4);
+	int args = lua_gettop(L);
+	int cid = (int)lua_tonumber(L, 1);
+	int itemid = (int)lua_tonumber(L, 2);
+	int count = (int)lua_tonumber(L, 3);
+	int cost = (int)lua_tonumber(L, 4);
+	int amount = args >= 5 ? (int)lua_tonumber(L, 5) : 1;
+	lua_pop(L, args);
 
 	Npc* mynpc = getNpc(L);
 	Creature* creature = mynpc->game->getCreatureByID(cid);
 	Player* player = creature? dynamic_cast<Player*>(creature) : NULL;
 
-	if (player)
+	if (player && amount >= 1 && amount <= 100)
 	{
-		if (player->getCoins(cost)) 
+		if (player->getCoins(cost) && player->removeCoins(cost))
 		{
-			if (player->removeCoins(cost)) // double check
+			if (Item::items[itemid].stackable)
 			{
-				player->TLMaddItem(itemid, count);
-				mynpc->doSay("Here you are.");
+				for (int left = count * amount; left > 0; left -= 100)
+					player->TLMaddItem(itemid, (unsigned char)std::min(left, 100));
 			}
 			else
-				mynpc->doSay("Sorry, you do not have enough money.");
+			{
+				for (int i = 0; i < amount; i++)
+					player->TLMaddItem(itemid, (unsigned char)count);
+			}
+			mynpc->doSay("Here you are.");
 		}
 		else
 			mynpc->doSay("Sorry, you do not have enough money.");
@@ -609,12 +618,14 @@ int NpcScript::luaSellItem(lua_State *L)
 
 	if (player)
 	{
-		if (player->getItem(itemid, count))
+		if (cost/10000 > 100)	// payBack refuses it, after the items are taken
+			mynpc->doSay("Sorry, I cannot pay that much at once.");
+		else if (player->getItem(itemid, count))
 		{
 			if (player->removeItem(itemid, count)) // double check
 			{
 				player->payBack(cost);
-				mynpc->doSay("Thanks for this item!");
+				mynpc->doSay(count > 1 ? "Thanks for these items!" : "Thanks for this item!");
 			}
 			else
 				mynpc->doSay("Sorry, you do not have that item.");
