@@ -70,8 +70,9 @@ private:
 	static std::vector<Guild*> guilds;
 
 public:
-	// SQL mode: the website manages guilds in the database, the server only
-	// reads a player's guild from there; guilds.xml and the NPC are not used
+	// SQL mode: the website and the Guild Master (IOGuildSQL::guildAction)
+	// manage guilds in the database; guilds.xml and this class's lists are
+	// not used
 	static bool OnWebsite();
 	static bool Load();
 	static bool Save();

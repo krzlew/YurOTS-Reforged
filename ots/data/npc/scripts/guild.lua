@@ -1,6 +1,10 @@
--- The Guild Master founds and manages guilds in XML mode (in SQL mode the
--- website does). Each action collects the names it needs, then says them back
--- in one question (npcAsk in lib/npc.lua) and acts only on 'yes'.
+-- The Guild Master founds and manages guilds. Each action collects the names it
+-- needs, then says them back in one question (npcAsk in lib/npc.lua) and acts
+-- only on 'yes'.
+-- XML mode: guilds.xml, with the 2006 rules and rank names (onCreatureSay).
+-- SQL mode: the website's tables and rules, shared with the website, which
+-- also handles rank names, the message of the day, description and logo
+-- (sqlSay; guildAction and guildInfo check and write in the server).
 focus = 0
 talk_start = 0
 target = 0
@@ -54,6 +58,114 @@ function badText(text, what, maxlen)
 	return nil
 end
 
+-- SQL mode: a check or write by the server; says why not and returns false
+function sqlDo(cid, action, arg, check)
+	local err = guildAction(cid, action, arg, check)
+	if err then
+		selfSay(err)
+		return false
+	end
+	return true
+end
+
+-- SQL mode: arg as typed (a guild name, player name or nick) goes to the check,
+-- then the question; 'yes' writes it and says done
+function sqlAsk(cid, action, arg, question, done)
+	if sqlDo(cid, action, arg, true) then
+		npcAsk(cid, question, function()
+			if sqlDo(cid, action, arg, false) then
+				selfSay(done)
+			end
+		end, whatElse)
+	end
+end
+
+-- SQL mode: the questions after a keyword, by talk_state
+sql_asks = {
+	found = {'What name should your guild have?', function(cid, g, arg)
+		sqlAsk(cid, 'found', arg, 'Do you want to found the guild ' .. arg .. '?', 'You are now the leader of ' .. arg .. '.')
+	end},
+	join = {nil, function(cid, g, arg)
+		sqlAsk(cid, 'join', arg, 'Do you want to join ' .. arg .. '?', 'You are now a member of ' .. arg .. '.')
+	end},
+	invite = {'Who do you want to invite to your guild?', function(cid, g, arg)
+		sqlAsk(cid, 'invite', arg, 'Do you want to invite ' .. arg .. ' to ' .. g.guild .. '?', 'You have invited ' .. arg .. ' to your guild.')
+	end},
+	kick = {'Who do you want to kick today?', function(cid, g, arg)
+		sqlAsk(cid, 'kick', arg, 'Do you want to kick ' .. arg .. ' from ' .. g.guild .. '?', 'You kicked ' .. arg .. ' from your guild.')
+	end},
+	pass = {'Who do you want to be the new leader?', function(cid, g, arg)
+		sqlAsk(cid, 'pass', arg, 'Do you want to make ' .. arg .. ' the new leader of ' .. g.guild
+				.. '? You will get the lowest rank.', arg .. ' is the new leader of ' .. g.guild .. '.')
+	end},
+	vice = {'Which member do you want to promote to vice-leader?', function(cid, g, arg)
+		sqlAsk(cid, 'vice', arg, 'Do you want to make ' .. arg .. ' a vice-leader of ' .. g.guild .. '?', arg .. ' is now a vice-leader of your guild.')
+	end},
+	member = {'Which vice-leader do you want to demote to regular member?', function(cid, g, arg)
+		sqlAsk(cid, 'member', arg, 'Do you want to make ' .. arg .. ' a regular member of ' .. g.guild .. '?', arg .. ' is now a regular member of your guild.')
+	end},
+	nick = {'What nick do you want (say none to clear it)?', function(cid, g, arg)
+		if string.lower(arg) == 'none' then
+			sqlAsk(cid, 'nick', '', 'Do you want to clear your nick?', 'You have no nick now.')
+		else
+			sqlAsk(cid, 'nick', arg, 'Do you want your nick to be ' .. arg .. '?', 'Your nick is now ' .. arg .. '.')
+		end
+	end},
+}
+
+sql_keywords = {
+	{'found', 'found'}, {'join', 'join'}, {'leave', 'leave'}, {'invite', 'invite'},
+	{'kick', 'kick'}, {'exclude', 'kick'}, {'pass', 'pass'}, {'vice', 'vice'},
+	{'member', 'member'}, {'nick', 'nick'}, {'title', 'nick'},
+}
+
+sql_action = nil	-- the action whose name, player or nick comes next
+
+function sqlSay(cid, msg)
+	local g = guildInfo(cid)
+
+	if sql_action then	-- msg is a name, player or nick, as typed
+		local action = sql_action
+		sql_action = nil
+		sql_asks[action][2](cid, g, msg)
+		return
+	end
+
+	if msgcontains(msg, 'job') or msgcontains(msg, 'offer') or msgcontains(msg, 'help') then
+		selfSay('I found and manage guilds. Say found to found one, join to accept an invitation, leave to leave'
+				.. ' your guild or nick to set your nick.')
+		selfSay('Leaders and vice-leaders can invite. Leaders can kick, pass the leadership, and make a member'
+				.. ' vice or a vice-leader member again. Ranks, the message of the day, description and logo are on the website.')
+		return
+	end
+
+	local action = nil
+	for _, k in ipairs(sql_keywords) do
+		if action == nil and msgcontains(msg, k[1]) then
+			action = k[2]
+		end
+	end
+	if action == nil then
+		return
+	end
+
+	if action == 'leave' then
+		sqlAsk(cid, 'leave', '', 'Do you want to leave ' .. g.guild .. '?', 'You have left ' .. g.guild .. '.')
+	elseif action == 'join' then
+		if sqlDo(cid, 'join', '', true) then
+			if #g.invites == 1 then
+				sql_asks.join[2](cid, g, g.invites[1])
+			else
+				selfSay('You are invited to ' .. table.concat(g.invites, ' and ') .. '. Which guild do you want to join?')
+				sql_action = 'join'
+			end
+		end
+	elseif sqlDo(cid, action, '', true) then
+		selfSay(sql_asks[action][1])
+		sql_action = action
+	end
+end
+
 function onCreatureSay(cid, type, msg)
 	cname = creatureGetName(cid)
 
@@ -61,6 +173,7 @@ function onCreatureSay(cid, type, msg)
 		selfSay('Hello ' .. cname .. '! How can I help you?')
 		npcForget()
 		talk_state = 0
+		sql_action = nil
 		focus = cid
 		talk_start = os.time()
 
@@ -74,9 +187,11 @@ function onCreatureSay(cid, type, msg)
 		focus = 0
 		talk_start = 0
 
-	elseif focus == cid and guildsOnWebsite() then	-- SQL mode: the website manages guilds
-		selfSay('Guilds are founded and managed on our website now.')
+	elseif focus == cid and guildsOnWebsite() then	-- SQL mode
 		talk_start = os.time()
+		if not npcAnswer(cid, msg) then
+			sqlSay(cid, msg)
+		end
 
 	elseif focus == cid then
 		talk_start = os.time()

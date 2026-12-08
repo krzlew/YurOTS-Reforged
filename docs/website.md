@@ -111,7 +111,7 @@ The work makes mass sign-ups expensive, but it does not stop a determined attack
 
 ## Guilds, houses and premium
 
-- **Guilds:** founded and managed on the website. MyAAC's defaults require a premium account and level 1; change "Guild Need Premium" and "Guild Need Level" in Admin Panel → Settings.
+- **Guilds:** founded and managed on the website, and by the Guild Master in the game. MyAAC's defaults require a premium account and level 1 to found one; change "Guild Need Premium" and "Guild Need Level" in Admin Panel → Settings, and the Guild Master follows them.
 - **Houses:** the Houses page lists every house with its town, size, price and owner. Houses are bought in the game, not on the website.
 - **Premium:** an account's premium end date. Admin Panel → Accounts and Mass Account Actions change it.
 

@@ -33,6 +33,7 @@
 #include "npc.h"
 #include "luascript.h"
 #include "player.h"
+#include "ioguildsql.h"
 
 extern LuaScript g_config;
 
@@ -437,6 +438,10 @@ int NpcScript::registerFunctions()
 	lua_register(luaState, "setPlayerGuildNick", NpcScript::luaSetPlayerGuildNick);
 	lua_register(luaState, "setPlayerGuildTitle", NpcScript::luaSetPlayerGuildNick);	// old
 	lua_register(luaState, "guildsOnWebsite", NpcScript::luaGuildsOnWebsite);
+#ifdef __USE_MYSQL__
+	lua_register(luaState, "guildAction", NpcScript::luaGuildAction);
+	lua_register(luaState, "guildInfo", NpcScript::luaGuildInfo);
+#endif
 #endif //YUR_GUILD_SYSTEM
 
 #ifdef YUR_PREMIUM_PROMOTION
@@ -875,6 +880,75 @@ int NpcScript::luaSetPlayerGuildNick(lua_State* L)
 
 	return 0;
 }
+
+#ifdef __USE_MYSQL__
+// SQL mode. guildAction(cid, action, arg, check): nil, or what to tell the
+// player (see IOGuildSQL::guildAction). Players whose guild changed and who
+// are online see it at once.
+int NpcScript::luaGuildAction(lua_State* L)
+{
+	int cid = (int)lua_tonumber(L, 1);
+	std::string action = lua_isstring(L, 2) ? lua_tostring(L, 2) : "";
+	std::string arg = lua_isstring(L, 3) ? lua_tostring(L, 3) : "";
+	bool check = lua_toboolean(L, 4);
+	lua_settop(L, 0);
+
+	Npc* mynpc = getNpc(L);
+	Creature* creature = mynpc->game->getCreatureByID(cid);
+	Player* player = creature? dynamic_cast<Player*>(creature) : NULL;
+	if (!player)
+	{
+		lua_pushstring(L, "Sorry, something went wrong. Try again later.");
+		return 1;
+	}
+
+	std::vector<std::string> changed;
+	std::string error = IOGuildSQL::guildAction(action, player, arg, check, changed);
+	for (const std::string& name : changed)
+	{
+		Player* p = dynamic_cast<Player*>(mynpc->game->getCreatureByName(name));
+		if (p)
+			Guilds::ReloadGuildInfo(p);
+	}
+
+	if (error.empty())
+		lua_pushnil(L);
+	else
+		lua_pushstring(L, error.c_str());
+	return 1;
+}
+
+// SQL mode. guildInfo(cid): {guild = name or '', level = 0-3, owner = bool,
+// invites = {guild names}}
+int NpcScript::luaGuildInfo(lua_State* L)
+{
+	int cid = (int)lua_tonumber(L, 1);
+	lua_settop(L, 0);
+
+	Npc* mynpc = getNpc(L);
+	Creature* creature = mynpc->game->getCreatureByID(cid);
+	Player* player = creature? dynamic_cast<Player*>(creature) : NULL;
+	GuildOfPlayer info;
+	if (player)
+		info = IOGuildSQL::playerGuild(player->getName());
+
+	lua_newtable(L);
+	lua_pushstring(L, info.guild.c_str());
+	lua_setfield(L, -2, "guild");
+	lua_pushinteger(L, info.level);
+	lua_setfield(L, -2, "level");
+	lua_pushboolean(L, info.owner);
+	lua_setfield(L, -2, "owner");
+	lua_newtable(L);
+	for (size_t i = 0; i < info.invites.size(); i++)
+	{
+		lua_pushstring(L, info.invites[i].c_str());
+		lua_rawseti(L, -2, (lua_Integer)i + 1);
+	}
+	lua_setfield(L, -2, "invites");
+	return 1;
+}
+#endif
 #endif //YUR_GUILD_SYSTEM
 
 

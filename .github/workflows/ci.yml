@@ -90,6 +90,13 @@ jobs:
         env:
           MYAAC_INSTALL_IPS: "*"
         run: |
+          # a Guild Master next to where new characters start (e2e_test.py --guild-master)
+          sed '$d' ots/data/world/npc.xml > "$RUNNER_TEMP/npc.xml"
+          printf '<npc name="Guild Master" x="162" y="54" z="7" dir="3"/>\n</npclist>\n' >> "$RUNNER_TEMP/npc.xml"
+          printf 'services:\n  ots:\n    volumes:\n      - %s/npc.xml:/srv/ots/data/world/npc.xml:ro\n' "$RUNNER_TEMP" > "$RUNNER_TEMP/guild-master.yml"
+          export COMPOSE_FILE="$COMPOSE_FILE:$RUNNER_TEMP/guild-master.yml"
+          docker compose up -d --no-build ots
+          python3 ots/tools/wait_server.py
           docker compose up -d --no-build web
           timeout 60 sh -c 'until curl -sf -o /dev/null http://127.0.0.1:8080/; do sleep 1; done'
           python3 web/install.py --url http://127.0.0.1:8080 --account 7654321 --password Admin1234 --email admin@example.com
@@ -97,7 +104,7 @@ jobs:
           timeout 60 sh -c 'until docker compose exec -T -u www-data web php aac settings:set core.account_create_ip_block_cooldown 0; do sleep 2; done'
           # the e2e test founds a guild with a free account
           docker compose exec -T -u www-data web php aac settings:set core.guild_need_premium false
-          python3 web/e2e_test.py --url http://127.0.0.1:8080
+          python3 web/e2e_test.py --url http://127.0.0.1:8080 --guild-master
           python3 ots/tools/smoke_login.py --account 7654321 --password Admin1234 --character Admin
 
       - name: Backup and restore

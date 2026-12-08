@@ -84,6 +84,10 @@ public:
 	static int luaSetPlayerGuild(lua_State* L);
 	static int luaClearPlayerGuild(lua_State* L);
 	static int luaSetPlayerGuildNick(lua_State* L);
+#ifdef __USE_MYSQL__
+	static int luaGuildAction(lua_State* L);
+	static int luaGuildInfo(lua_State* L);
+#endif
 #endif //YUR_GUILD_SYSTEM
 
 #ifdef YUR_PREMIUM_PROMOTION
