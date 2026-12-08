@@ -43,7 +43,17 @@ local function npc(script, opts)
 	env.getPlayerStorageValue = function() return -1 end
 	env.setPlayerStorageValue = function() end
 	env.doPlayerRemoveItem = function() return -1 end
-	env.guildsOnWebsite = function() return false end
+	env.guildsOnWebsite = function() return opts.sql == true end
+	-- SQL mode: opts.refuse[action .. ' ' .. arg] is the server's answer to a
+	-- check; writes are recorded
+	env.guildAction = function(cid, action, arg, check)
+		local err = (opts.refuse or {})[action .. ' ' .. arg]
+		if not check and not err then
+			did(action, arg)
+		end
+		return err
+	end
+	env.guildInfo = function() return opts.info or {guild = '', level = 0, owner = false, invites = {}} end
 	env.foundNewGuild = function(g) did('found', g) return 1 end
 	env.getPlayerGuildStatus = function(p) return guilds[p] and guilds[p][1] or 0 end
 	env.getPlayerGuildName = function(p) return guilds[p] and guilds[p][2] or '' end
@@ -313,6 +323,67 @@ do
 	check('found says it back', said == 'Do you want to found the guild New Order and take the rank Lord?' and done == '')
 	said, done = n.say('yes')
 	check('yes founds it', done == 'found New Order, guild Yurez 4 Lord New Order')
+end
+
+-- guild master, SQL mode: the server checks, the NPC says the names back
+do
+	local info = {guild = 'Dark Knights', level = 3, owner = true, invites = {}}
+	local n = npc('guild.lua', {sql = true, info = info, refuse = {['invite Nobody'] = 'Sorry, there is no character named Nobody.'}})
+	n.say('hi')
+	check('sql: invite asks whom', n.say('invite') == 'Who do you want to invite to your guild?')
+	local said, done = n.say('Alice')
+	check('sql: invite says it back', said == 'Do you want to invite Alice to Dark Knights?' and done == '')
+	said, done = n.say('yes')
+	check('sql: yes invites', done == 'invite Alice' and said == 'You have invited Alice to your guild.')
+	n.say('invite')
+	said, done = n.say('Nobody')
+	check('sql: a failing check answers before any question', said == 'Sorry, there is no character named Nobody.' and done == '')
+	check('sql: and asks nothing', n.say('yes') == '')
+
+	n.say('pass')
+	said = n.say('Bob')
+	check('sql: pass says it back', has(said, 'make Bob the new leader of Dark Knights'))
+	_, done = n.say('no')
+	check('sql: no passes nothing', done == '')
+
+	n.say('nick')
+	said = n.say('Slayer')
+	_, done = n.say('yes')
+	check('sql: own nick', said == 'Do you want your nick to be Slayer?' and done == 'nick Slayer')
+	n.say('nick')
+	n.say('none')
+	_, done = n.say('yes')
+	check('sql: none clears the nick', done == 'nick ')
+
+	check('sql: job mentions the website', has(n.say('job'), 'on the website'))
+end
+
+do
+	local n = npc('guild.lua', {sql = true, refuse = {['leave '] = 'You are not in a guild.'}})
+	n.say('hi')
+	n.say('found')
+	local said, done = n.say('New Order')
+	check('sql: found says it back', said == 'Do you want to found the guild New Order?' and done == '')
+	said, done = n.say('yes')
+	check('sql: yes founds it', done == 'found New Order' and said == 'You are now the leader of New Order.')
+	check('sql: leave outside a guild', n.say('leave') == 'You are not in a guild.')
+end
+
+do
+	local n = npc('guild.lua', {sql = true, info = {guild = '', level = 0, owner = false, invites = {'Dark Knights'}}})
+	n.say('hi')
+	local said, done = n.say('join')
+	check('sql: one invite asks about it', said == 'Do you want to join Dark Knights?' and done == '')
+	_, done = n.say('yes')
+	check('sql: yes joins', done == 'join Dark Knights')
+
+	n = npc('guild.lua', {sql = true, info = {guild = '', level = 0, owner = false, invites = {'Dark Knights', 'Old Guard'}}})
+	n.say('hi')
+	said = n.say('join')
+	check('sql: several invites ask which', said == 'You are invited to Dark Knights and Old Guard. Which guild do you want to join?')
+	said = n.say('Old Guard')
+	_, done = n.say('yes')
+	check('sql: then joins that one', said == 'Do you want to join Old Guard?' and done == 'join Old Guard')
 end
 
 -- NPCs whose greeting doesn't say what they do answer job, offer and help

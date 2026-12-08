@@ -221,9 +221,10 @@ CREATE TABLE IF NOT EXISTS house_items (
   CONSTRAINT fk_house_items_house FOREIGN KEY (house_id) REFERENCES houses (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
--- Guilds are managed on the website (MyAAC). The server reads a player's guild,
--- rank (level 3 leader, 2 vice-leader, 1 member) and nick from here at login
--- and at each server save; guild invites are website only.
+-- Guilds are managed on the website (MyAAC) and by the Guild Master NPC, with
+-- the same rules. The server reads a player's guild, rank (level 3 leader,
+-- 2 vice-leader, 1 member) and nick from here at login, at each server save,
+-- and right after the Guild Master changes it.
 CREATE TABLE IF NOT EXISTS guilds (
   id            INT NOT NULL AUTO_INCREMENT,
   name          VARCHAR(255) NOT NULL,

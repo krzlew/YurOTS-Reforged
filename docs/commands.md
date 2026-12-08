@@ -57,7 +57,7 @@ Commands and the access level they need are set in `ots/data/commands.xml`. A ch
 
 ## Guild master keywords
 
-In SQL mode guilds are managed on the website, and the guild master only says so (see [Houses, guilds and premium](gameplay.md#guilds)). In XML mode, say these to the guild master NPC.
+Say these to the guild master NPC. Each action names what it will do and waits for `yes`. `job`, `offer` or `help` lists them. In SQL mode the website's rules apply (see [Houses, guilds and premium](gameplay.md#guilds)): there are no rank questions, `nick` sets your own nick, and `join` asks which guild when several invited you.
 
 | Keyword | Description |
 | --- | --- |

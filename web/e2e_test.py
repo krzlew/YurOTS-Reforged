@@ -7,12 +7,16 @@
    The sign-up needs the proof of work (web/pow-guard.php); without it, it is refused.
 4. Founds a guild on the website and checks the game shows the character in it,
    then deletes the guild.
+   With --guild-master (a Guild Master next to where new characters start):
+   founds a guild through the NPC and checks the website lists it; invites a
+   second character on the website, joins and leaves in the game, joins again,
+   is kicked in the game, and checks the website after each step.
 5. Deletes the character on the website and checks the game refuses it.
 6. Checks the Houses page lists the server's houses (from the database).
 
 The Guilds step needs core.guild_need_premium off (the test account is free).
 
-usage: e2e_test.py [--url http://localhost:8080] [--host 127.0.0.1] [--port 7171]
+usage: e2e_test.py [--url http://localhost:8080] [--host 127.0.0.1] [--port 7171] [--guild-master]
 """
 import argparse
 import hashlib
@@ -49,11 +53,76 @@ def solve_pow(page):
     return {"pow_challenge": pow_["challenge"], "pow_nonce": str(nonce)}
 
 
+def guilds_in_game(a, request, csrf, rnd, account, password, name):
+    """Guilds managed through the Guild Master in SQL mode, seen on the website."""
+
+    def talk(character, *texts, look=None):
+        args = [sys.executable, SMOKE, "--host", a.host, "--port", str(a.port), "--account", account,
+                "--password", password, "--character", character]
+        for text in ("hi",) + texts:
+            args += ["--say", text]
+        if look:
+            args += ["--expect-look", look]
+        if subprocess.run(args).returncode != 0:
+            sys.exit("%s talking to the Guild Master (%s) failed" % (character, ", ".join(texts)))
+
+    def guild_page(guild):
+        return text_of(request("index.php/guilds?" + urllib.parse.urlencode({"action": "show", "guild": guild})))
+
+    # found in the game: the founder sees it at once, the website lists it
+    guild = "Clan " + "".join(rnd.choice("bdfgklmnprstvz") + rnd.choice("aeiou") for _ in range(3)).capitalize()
+    talk(name, "found", guild, "yes", look="You are the Leader of %s." % guild)
+    if name not in guild_page(guild):
+        sys.exit("the website does not list guild %s founded in the game: %s" % (guild, guild_page(guild)[:600]))
+    print("game: founded guild %s, the website lists it" % guild)
+
+    # a second character, invited on the website, joins in the game
+    member = "Member " + "".join(rnd.choice("bdfgklmnprstvz") + rnd.choice("aeiou") for _ in range(3)).capitalize()
+    form = request("index.php/account/characters/create")
+    page = text_of(request("index.php/account/characters/create", {
+        "csrf_token": csrf(form), "save": "1", "name": member, "sex": "1", "vocation": "4", "town": "1"}))
+    if member not in page or "Errors" in page:
+        sys.exit("creating character %s failed: %s" % (member, page[:600]))
+    def invite_and_join():
+        invite = "index.php/guilds?" + urllib.parse.urlencode({"action": "invite", "guild": guild})
+        page = text_of(request(invite, {"csrf_token": csrf(request(invite)), "todo": "save", "name": member}))
+        if "has been invited" not in page:
+            sys.exit("inviting %s on the website failed: %s" % (member, page[:600]))
+        talk(member, "join", "yes", look="You are a Member of %s." % guild)
+        if member not in guild_page(guild):
+            sys.exit("the website does not list %s, who joined %s in the game" % (member, guild))
+        print("game: %s joined %s after a website invite, the website lists them" % (member, guild))
+
+    invite_and_join()
+
+    # left in the game
+    talk(member, "leave", "yes")
+    if member in guild_page(guild):
+        sys.exit("the website still lists %s, who left %s in the game" % (member, guild))
+    print("game: %s left %s, the website no longer lists them" % (member, guild))
+
+    invite_and_join()
+
+    # kicked in the game
+    talk(name, "kick", member, "yes")
+    if member in guild_page(guild):
+        sys.exit("the website still lists %s, kicked from %s in the game" % (member, guild))
+    print("game: kicked %s from %s, the website no longer lists them" % (member, guild))
+
+    # the character can't be deleted while it owns a guild
+    form = request("index.php/guilds?" + urllib.parse.urlencode({"action": "delete_guild", "guild": guild}))
+    page = text_of(request("index.php/guilds?" + urllib.parse.urlencode({"action": "delete_guild", "guild": guild}),
+                           {"csrf_token": csrf(form), "todo": "save"}))
+    if "has been deleted" not in page:
+        sys.exit("deleting guild %s failed: %s" % (guild, page[:600]))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="http://localhost:8080")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=7171)
+    ap.add_argument("--guild-master", action="store_true", help="a Guild Master stands next to new characters")
     a = ap.parse_args()
 
     base = a.url.rstrip("/") + "/"
@@ -154,6 +223,9 @@ def main():
     if "has been deleted" not in page:
         sys.exit("deleting guild %s failed: %s" % (guild, page[:600]))
     print("website: deleted guild %s" % guild)
+
+    if a.guild_master:
+        guilds_in_game(a, request, csrf, rnd, account, password, name)
 
     # delete the character on the website
     form = request("index.php/account/characters/delete")

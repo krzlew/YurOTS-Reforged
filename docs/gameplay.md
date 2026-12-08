@@ -34,15 +34,18 @@ Owners and sub-owners manage access with house spells (see [Commands](commands.m
 
 ## Guilds
 
-In SQL mode guilds are managed on the website:
-- founding and invitations;
-- ranks and nicks;
-- leaving and disbanding.
-
-The Guild Master NPC tells players to use the website.
+In SQL mode guilds are managed both on the website and by the Guild Master NPC, in the same database tables and under the same rules:
+- **Both:** founding (MyAAC's "Guild Need Level" and "Guild Need Premium" settings apply to both), inviting, joining, kicking, leaving, passing the leadership, vice-leader and member ranks, and nicks.
+- **Website only:** rank names, the message of the day, description and logo, and disbanding.
+- **Rules from the website:**
+  - vice-leaders and leaders invite;
+  - leaders kick and change ranks;
+  - the owner can't leave or be kicked, and passes the leadership first;
+  - a player sets their own nick (up to 15 characters).
 
 The server reads a character's guild, rank and nick from the database:
 - when the character logs in;
+- right after the Guild Master changes it, for everyone involved who is online;
 - at every server save (`autosave`, 10 minutes by default), so website changes reach online players within that time.
 
 The look text shows them, for example "He is the Leader of Old Guard (Boss)", and guild members share a guild chat channel.

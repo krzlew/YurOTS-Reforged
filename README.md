@@ -13,7 +13,7 @@ A modernized fork of YurOTS, Yurez's Open Tibia Server for **Tibia 7.6** from 20
 What the server does today:
 - **Accounts and characters** are made on the website and stored in MariaDB. Passwords are `pbkdf2` with a salt per account.
 - **Houses** are bought in the game with `!buyhouse`.
-- **Guilds** are managed on the website.
+- **Guilds** are managed on the website and by the Guild Master in the game.
 - **NPCs** ask before every trade, trip or other paid or lasting action, and act on `yes`. They take amounts ("5 ham", "100 uh").
 - **Premium** belongs to the account.
 - **Two game modes:**

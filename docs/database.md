@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Accounts, players, items, depots, VIP lists | MySQL / MariaDB tables | `data/accounts/`, `data/players/`, `data/vip/` |
 | House owners, lists, items | `houses`, `house_lists`, `house_items` | `data/houses/`, `data/houseitems.xml` |
-| Guilds | website tables, managed on the website | `data/guilds.xml`, managed by the Guild Master |
+| Guilds | website tables, managed on the website and by the Guild Master | `data/guilds.xml`, managed by the Guild Master |
 | Premium | `accounts.premium_ends_at` | `premiumEnds` in the account file |
 | Website | works | does not work (MyAAC reads the database) |
 | Passwords | `pbkdf2` with a random salt per account | `plain` in the sample files; `pbkdf2`/`sha1`/`md5` possible |
@@ -30,7 +30,7 @@ The schema is `ots/sql/schema.sql`. Compose loads it when the `db-data` volume i
 | `player_items`, `player_depotitems` | Inventory and depots: one row per item. `sid` numbers the items; `pid` is the slot or depot, or the `sid` of the container the item is in |
 | `towns` | Towns and their temples |
 | `houses`, `house_lists`, `house_items` | House owners (player ids), access lists, items left in houses |
-| `guilds`, `guild_ranks`, `guild_membership`, `guild_invites` | Guilds (written by the website, read by the server) |
+| `guilds`, `guild_ranks`, `guild_membership`, `guild_invites` | Guilds (written by the website and the Guild Master) |
 | `myaac_*` | The website's own tables, created by its installer |
 
 ## Importing the XML data

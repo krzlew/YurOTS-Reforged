@@ -57,7 +57,7 @@ The runtime image then also needs `libasan8` and `libubsan1`.
 | `ots/tools/make_war_gear.py` | Builds `ots/tools/war_gear.html`, see [Game modes](game-modes.md#equipment-generator) |
 | `ots/tools/patch_client.py` | Makes a copy of the 7.6 client that logs in to a local server, see [below](#a-local-client) |
 | `web/install.py` | Runs the MyAAC installer over HTTP |
-| `web/e2e_test.py` | End to end, website and game together. It signs up with the proof of work, after checking a sign-up without it is refused. It logs in to the game, founds a guild and checks the game shows it, deletes the character, and checks the Houses page |
+| `web/e2e_test.py` | End to end, website and game together. It signs up with the proof of work, after checking a sign-up without it is refused. It logs in to the game, founds a guild and checks the game shows it. With `--guild-master` (CI places one next to new characters) it founds a guild through the NPC, invites a second character on the website, joins and kicks in the game, and checks the website after each step. Then it deletes the character and checks the Houses page |
 
 The Python scripts need only the standard library. They default to `127.0.0.1:7171` and `http://localhost:8080`.
 

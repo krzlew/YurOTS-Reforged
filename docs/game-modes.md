@@ -18,6 +18,7 @@ A ready-to-fight server:
 - **Nothing is saved:** after dying or logging out, a character comes back as it was. Kills and deaths are not recorded. In the database the server only updates the online flag the website shows.
 - **One temple:** everyone starts and respawns in the same temple, the one set in the character files.
 - **Houses are closed:** no owners, and `!buyhouse` is refused.
+- **Guilds are closed:** the Guild Master refuses every guild action.
 - **Website:** it only informs, see [Website](website.md#war-mode).
 
 ### Setting up a war server
