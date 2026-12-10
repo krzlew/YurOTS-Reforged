@@ -14,7 +14,7 @@ You need Docker with the compose plugin. The stack has three services:
 
 You need two files: `compose.yml` and `.env`. They come either from the release page or from a checkout.
 
-- **From a release:** download `compose.yml` and `env.example` from the [release page](https://github.com/krzlew/YurOTS-Reforged/releases) into an empty folder. Rename `env.example` to `.env`. The images are pulled from the GitHub Container Registry for amd64 and arm64 (`ghcr.io/krzlew/yurots` and `ghcr.io/krzlew/yurots-web`). `OTS_VERSION` in `.env` picks the release, for example `0.11.0`; `latest` is the newest.
+- **From a release:** download `compose.yml` and `env.example` from the [release page](https://github.com/krzlew/YurOTS-Reforged/releases) into an empty folder. Rename `env.example` to `.env`. The images are pulled from the GitHub Container Registry for amd64 and arm64 (`ghcr.io/krzlew/yurots` and `ghcr.io/krzlew/yurots-web`). `OTS_VERSION` in `.env` picks the release, for example `0.11.1`; `latest` is the newest.
 - **From a checkout,** to build the images yourself: `cp .env.example .env`, and uncomment `COMPOSE_FILE=compose.yml:compose.dev.yml` there. `compose.dev.yml` adds the build sections, so `docker compose up -d --build` builds both images from the checkout.
 
 Then:

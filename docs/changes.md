@@ -97,5 +97,9 @@ The 2006 release declared spells and runes in `spells.xml` without scripts, so c
 | | Running a release from `compose.yml` and `.env` alone; the server creates the database tables |
 | | A weekly pull request that moves the website to the newest MyAAC `develop` commit, checked by CI |
 | | Documentation split into `docs/`, including HTTPS for the website behind nginx |
+| 0.11.1 | NPCs ask before every paid or lasting action, take amounts ("5 ham") and sell runes by the charge |
+| | The Guild Master manages guilds in the game alongside the website (SQL mode) |
+| | Orlan sells premium by the day |
+| | Learning a spell shows sparkles to everyone around and a status line |
 
 Details are in the other pages of this documentation. The original features and credits are in [History](history.md).
