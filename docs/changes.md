@@ -67,6 +67,7 @@ The 2006 NPCs acted on the first word they recognised: saying "scarf" bought a s
 - **Amounts:** a number in the message is how many, with the total in the question: "5 ham", "30 arrows", "5 mana fluids", "sell 3 swords". A bare item name is one item. 1 to 100 at once, and an NPC pays at most 1000000 gold at once (it refuses before taking the items). Before, a number was ignored, apart from fixed packs: 50 arrows, 10 spears, and Dark Rodo's 10- and 100-charge runes.
 - **Runes by the charge:** the number is the charges on one rune: "2 uh" is an ultimate healing rune with 2 charges, "100 sd" one with 100. A bare "uh" has the charges the spell makes. The price per charge is as before.
 - **Premium by the day:** Orlan sells 1, 7 or 30 days of premium for 10000 gold a day ("7 days") and adds them to the account himself. He offered "10 premmy hours for 10000" and then gave 10 days, because `/premmy` counts days since premium moved to the account.
+- **Learning a spell:** everyone around sees blue sparkles on the learner, as when a spell is cast, and the learner gets a status line: "You have learned light. To use it say: utevo lux." Before, only the learner got the effect, and it was easy to miss.
 - **Prices in gold:** NPCs say "1000 gold", not "1k" or "gp".
 - **Shared code:** shops are tables of keywords, items and prices in their scripts; `data/npc/scripts/lib/npc.lua` matches whole words, the longest first ("magic plate armor" before "plate armor"), and keeps the question.
 

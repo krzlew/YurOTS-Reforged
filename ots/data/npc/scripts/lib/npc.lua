@@ -225,7 +225,7 @@ function spellSellerSay(cid, msg, offer)
 	local best = longestMatch(msg, offer, nil, 0)
 	if best then
 		npcAsk(cid, 'Do you want to learn ' .. best[1] .. ' for ' .. best[3] .. ' gold?', function()
-			learnSpell(cid, best[2], best[3])
+			learnSpell(cid, best[2], best[3], best[1])
 		end)
 		return true
 	end
