@@ -36,6 +36,12 @@ local function npc(script, opts)
 	env.learnSpell = function(cid, words, price) did('learn', words, price) end
 	env.isPremium = function() return true end
 	env.isPromoted = function() return false end
+	env.buyPremium = function(cid, days, price)
+		if opts.money == false then
+			return 'Sorry, you do not have enough money.'
+		end
+		did('premium', days, price)
+	end
 	env.getPlayerLevel = function(name) return opts.level or 100 end
 	env.getPlayerVocation = function() return opts.vocation or 1 end
 	env.setPlayerVocation = function(cid, v) did('vocation', v) end
@@ -264,6 +270,28 @@ do
 	check('promotion asks in gold', said == 'Do you want to buy promotion for 20000 gold?' and done == '')
 	said, done = n.say('yes')
 	check('yes promotes', done == 'pay 20000' and has(said, '/promote Yurez'))
+end
+
+-- premium in days (#51)
+do
+	local n = npc('promote.lua')
+	n.say('hi')
+	local said, done = n.say('premium')
+	check('premium lists the days', has(said, '1, 7 or 30 days') and has(said, '10000 gold a day') and done == '')
+	said, done = n.say('7')
+	check('a number asks with the total', said == 'Do you want to buy 7 days of premium for 70000 gold?' and done == '')
+	said, done = n.say('yes')
+	check('yes buys the days', done == 'premium 7 70000' and has(said, '7 days of premium more'))
+	said, done = n.say('1 day premium')
+	check('one day', said == 'Do you want to buy 1 day of premium for 10000 gold?')
+	said, done = n.say('premium 5')
+	check('other numbers are refused', has(said, 'only 1, 7 or 30') and done == '')
+
+	n = npc('promote.lua', {money = false})
+	n.say('hi')
+	n.say('30 days')
+	said, done = n.say('yes')
+	check('no money, no premium', said == 'Sorry, you do not have enough money.' and done == '')
 end
 
 -- oracle: one question with both answers

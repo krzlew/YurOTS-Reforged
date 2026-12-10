@@ -1208,23 +1208,17 @@ bool Commands::premmy(Creature* c, const std::string &cmd, const std::string &pa
 		return false;
 	}
 
-	time_t now = time(NULL);
-	time_t ends = std::max(now, target->premiumEnds) + (time_t)days*24*60*60;
-	if (!IOAccount::instance()->setPremiumEnds(target->accountNumber, ends))
+	if (!target->addPremiumDays(days))
 	{
 		if (player)
 			player->sendTextMessage(MSG_BLUE_TEXT, "Could not save the premium time.");
 		return false;
 	}
 
-	for (AutoList<Player>::listiterator it = Player::listPlayer.list.begin(); it != Player::listPlayer.list.end(); ++it)
-		if (it->second->accountNumber == target->accountNumber)
-			it->second->premiumEnds = ends;
-
 	if (player)
 	{
 		std::ostringstream info;
-		info << target->getName() << "'s account is premium until " << premiumDate(ends) << ".";
+		info << target->getName() << "'s account is premium until " << premiumDate(target->premiumEnds) << ".";
 		player->sendTextMessage(MSG_BLUE_TEXT, info.str().c_str());
 	}
 	return true;

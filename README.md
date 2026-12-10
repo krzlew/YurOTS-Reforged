@@ -15,7 +15,7 @@ What the server does today:
 - **Houses** are bought in the game with `!buyhouse`.
 - **Guilds** are managed on the website and by the Guild Master in the game.
 - **NPCs** ask before every trade, trip or other paid or lasting action, and act on `yes`. They take amounts ("5 ham", "100 uh").
-- **Premium** belongs to the account.
+- **Premium** belongs to the account. Orlan sells it by the day.
 - **Two game modes:**
   - **normal:** levelling, houses and guilds;
   - **war:** a public account with level 100 characters, where nothing is saved.

@@ -447,6 +447,7 @@ int NpcScript::registerFunctions()
 #ifdef YUR_PREMIUM_PROMOTION
 	lua_register(luaState, "isPremium", NpcScript::luaIsPremium);
 	lua_register(luaState, "isPromoted", NpcScript::luaIsPromoted);
+	lua_register(luaState, "buyPremium", NpcScript::luaBuyPremium);
 #endif //YUR_PREMIUM_PROMOTION
 
 #ifdef YUR_ROOKGARD
@@ -1057,6 +1058,34 @@ int NpcScript::luaIsPremium(lua_State* L)
 		lua_pushboolean(L, player->isPremium());
 	else
 		lua_pushboolean(L, false);
+
+	return 1;
+}
+
+// buyPremium(cid, days, price): takes the gold and adds the days to the
+// player's account. Returns nil, or what the NPC says when it can't.
+int NpcScript::luaBuyPremium(lua_State* L)
+{
+	int price = (int)lua_tonumber(L, -1);
+	int days = (int)lua_tonumber(L, -2);
+	int cid = (int)lua_tonumber(L, -3);
+	lua_pop(L, 3);
+
+	Npc* mynpc = getNpc(L);
+	Creature* creature = mynpc->game->getCreatureByID(cid);
+	Player* player = creature? dynamic_cast<Player*>(creature) : NULL;
+
+	if (!player || days < 1 || price < 0)
+		lua_pushstring(L, "Sorry, I can't do that.");
+	else if (!player->getCoins(price) || !player->removeCoins(price))
+		lua_pushstring(L, "Sorry, you do not have enough money.");
+	else if (!player->addPremiumDays(days))
+	{
+		player->payBack(price);
+		lua_pushstring(L, "Sorry, I can't write it down now. Here is your money back.");
+	}
+	else
+		lua_pushnil(L);
 
 	return 1;
 }
