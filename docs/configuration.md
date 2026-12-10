@@ -30,7 +30,7 @@ The server reads `ots/config.lua`, a Lua file. The settings that differ between 
 | `MYAAC_INSTALL_IPS` | web | empty | IPs allowed to run the website installer (space separated, `*` for any). Empty after the install |
 | `OTS_WEB_POW_BITS` | web | `20` | Proof of work for a new website account, see [Website](website.md#sign-up-protection) |
 | `OTS_STATUS_HOST`, `OTS_STATUS_PORT` | web | `ots`, `7171` | Where the website asks the game server for its status |
-| `OTS_VERSION` | compose | `latest` | The release to run: the tag of `ghcr.io/krzlew/yurots` and `yurots-web`, e.g. `0.11.0` |
+| `OTS_VERSION` | compose | `latest` | The release to run: the tag of `ghcr.io/krzlew/yurots` and `yurots-web`, e.g. `0.11.1` |
 | `COMPOSE_FILE` | compose | `compose.yml` | `compose.yml:compose.dev.yml` builds the images from a checkout instead of pulling them, see [Installation](install.md#first-run) |
 | `OTS_IMAGE`, `OTS_WEB_IMAGE` | compose.dev.yml | `yurots:dev`, `yurots-web:dev` | Names of the images built from a checkout |
 
