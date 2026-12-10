@@ -93,6 +93,7 @@ public:
 #ifdef YUR_PREMIUM_PROMOTION
 	static int luaIsPremium(lua_State* L);
 	static int luaIsPromoted(lua_State* L);
+	static int luaBuyPremium(lua_State* L);
 #endif //YUR_PREMIUM_PROMOTION
 
 #ifdef YUR_ROOKGARD

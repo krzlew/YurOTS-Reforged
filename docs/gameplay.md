@@ -62,6 +62,7 @@ Premium belongs to the account: all its characters are premium until the account
 | --- | --- |
 | Character list | The days of premium left |
 | `!premmy` | The end date |
+| Orlan | Sells 1, 7 or 30 days for 10000 gold a day |
 | `/premmy DAYS NAME` (GM) | Adds days to the account of an online player |
 | Website | Shows the same date; Admin Panel → Accounts and Mass Account Actions change it |
 

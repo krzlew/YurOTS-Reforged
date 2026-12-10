@@ -32,6 +32,7 @@ using namespace std;
 
 #include "protocol.h"
 #include "player.h"
+#include "ioaccount.h"
 #include "tools.h"
 #include "luascript.h"
 #include "const76.h"
@@ -2832,3 +2833,22 @@ int Player::getWandId() const
 }
 #endif //JD_WANDS
 
+
+
+#ifdef YUR_PREMIUM_PROMOTION
+// Premium belongs to the account: adds days to its end date (from now if it
+// has ended), saves it and gives it to every online character of the account.
+// False when it could not be saved.
+bool Player::addPremiumDays(int days)
+{
+	time_t now = time(NULL);
+	time_t ends = std::max(now, premiumEnds) + (time_t)days*24*60*60;
+	if (!IOAccount::instance()->setPremiumEnds(accountNumber, ends))
+		return false;
+
+	for (AutoList<Player>::listiterator it = listPlayer.list.begin(); it != listPlayer.list.end(); ++it)
+		if (it->second->accountNumber == accountNumber)
+			it->second->premiumEnds = ends;
+	return true;
+}
+#endif //YUR_PREMIUM_PROMOTION

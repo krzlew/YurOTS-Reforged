@@ -406,6 +406,7 @@ public:
 	bool isPremium() const { return g_config.FREE_PREMMY || premiumEnds > time(NULL); }
 	bool isPromoted() const { return promoted && isPremium(); }
 	void promote() { promoted = true; }
+	bool addPremiumDays(int days);
 #endif //YUR_PREMIUM_PROMOTION
 
 #ifdef YUR_ROOKGARD
