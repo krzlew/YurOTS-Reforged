@@ -33,7 +33,7 @@ local function npc(script, opts)
 	env.buy = function(cid, id, count, price, amount) did('buy', id, count, price, amount) end
 	env.sell = function(cid, id, count, price) did('sell', id, count, price) end
 	env.pay = function(cid, price) did('pay', price) return opts.money ~= false end
-	env.learnSpell = function(cid, words, price) did('learn', words, price) end
+	env.learnSpell = function(cid, words, price, name) did('learn', words, price, name) end
 	env.isPremium = function() return true end
 	env.isPromoted = function() return false end
 	env.buyPremium = function(cid, days, price)
@@ -259,7 +259,7 @@ do
 	local said, done = n.say('great fireball')
 	check('a spell asks', has(said, 'Do you want to learn great fireball for') and done == '')
 	said, done = n.say('yes')
-	check('yes teaches it', has(done, 'learn adori gran flam'))
+	check('yes teaches it, with the name', has(done, 'learn adori gran flam') and has(done, 'great fireball'))
 end
 
 -- promotion

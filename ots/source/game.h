@@ -535,6 +535,7 @@ protected:
 	friend class Spawn;
 	friend class SpawnManager;
 	friend class ActionScript;
+	friend class NpcScript;
 	friend class Actions;
 };
 

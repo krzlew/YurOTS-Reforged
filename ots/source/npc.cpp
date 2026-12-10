@@ -992,10 +992,14 @@ int NpcScript::luaGetPlayerVocation(lua_State* L)
 
 int NpcScript::luaLearnSpell(lua_State *L)
 {
-	int cid = (int)lua_tonumber(L, -3);
-	const char* words = lua_tostring(L, -2);
-	int cost = (int)lua_tonumber(L, -1); 
-	lua_pop(L,3);
+	// learnSpell(cid, words, price [, name])
+	int cid = (int)lua_tonumber(L, 1);
+	const char* w = lua_tostring(L, 2);
+	int cost = (int)lua_tonumber(L, 3);
+	const char* n = lua_gettop(L) >= 4 ? lua_tostring(L, 4) : NULL;
+	std::string words = w ? w : "";
+	std::string name = n ? n : "";
+	lua_settop(L, 0);
 
 	Npc* mynpc = getNpc(L);
 	Creature* creature = mynpc->game->getCreatureByID(cid);
@@ -1012,8 +1016,18 @@ int NpcScript::luaLearnSpell(lua_State *L)
 			if (player->removeCoins(cost)) // double check
 			{
 				player->learnSpell(words);
-				player->sendMagicEffect(player->pos, NM_ME_MAGIC_ENERGIE);
-				mynpc->doSay((std::string("To use it say: ") + std::string(words) + ".").c_str());
+
+				// the sparkles of a cast spell, for everyone who sees the learner
+				SpectatorVec list;
+				mynpc->game->getSpectators(Range(player->pos, true), list);
+				for (SpectatorVec::iterator it = list.begin(); it != list.end(); ++it)
+					if (Player* spectator = dynamic_cast<Player*>(*it))
+						spectator->sendMagicEffect(player->pos, NM_ME_MAGIC_ENERGIE);
+
+				std::string learned = name.empty() ? "You have learned " + words + "."
+					: "You have learned " + name + ". To use it say: " + words + ".";
+				player->sendTextMessage(MSG_INFO, learned.c_str());
+				mynpc->doSay(("To use it say: " + words + ".").c_str());
 			}
 			else
 				mynpc->doSay("Sorry, you do not have enough money.");
