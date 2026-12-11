@@ -113,6 +113,8 @@ def read_templates(datadir):
         if not name.endswith(".xml"):
             continue
         root = ET.parse(folder + name).getroot()
+        if root.get("account") != "1":  # the war characters; GM Yurez is on 111111
+            continue
         look = root.find("look")
         char = {
             "file": name,

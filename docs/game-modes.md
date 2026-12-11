@@ -13,6 +13,7 @@ The usual game:
 
 A ready-to-fight server:
 - **Characters:** the public account **1, password 1** holds four characters, one per vocation (Knight, Paladin, Sorcerer, Druid). They are level 100, promoted, and carry full gear, runes, fluids and tools.
+- **GM:** the sample account **111111, password `tibia`**, holds "GM Yurez" (access 3), as in normal mode. Change its password before the server goes public (see [Operations](operations.md#before-going-public)).
 - **Clones:** several people can play the same character at once (`allowclones`).
 - **Spells:** every spell of the vocation works without learning it (`learnspells = "no"`). Everybody is premium (`freepremmy`).
 - **Nothing is saved:** after dying or logging out, a character comes back as it was. Kills and deaths are not recorded. In the database the server only updates the online flag the website shows.
@@ -37,7 +38,7 @@ Account 1 keeps the password `1` in war mode. In a database that also holds the 
 
 ### The war characters
 
-The characters are XML player files in `ots/data/war/players/`. The public account is `ots/data/war/accounts/1.xml`. They are part of the image, so after changing them:
+The characters are XML player files in `ots/data/war/players/`. The public account is `ots/data/war/accounts/1.xml`, and the GM's is `ots/data/war/accounts/111111.xml` (the equipment generator leaves "GM Yurez" out). They are part of the image, so after changing them:
 1. rebuild the image from a checkout (`docker compose up -d --build` with `compose.dev.yml`);
 2. run `--import-xml` again.
 

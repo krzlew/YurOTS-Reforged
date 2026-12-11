@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!-- war mode: the sample GM account, as in normal mode; change its password before going public -->
+<account pass="tibia" type="0" premiumEnds="0"><characters><character name="GM Yurez"/></characters></account>
