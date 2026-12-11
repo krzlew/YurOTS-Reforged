@@ -1,49 +1,51 @@
 <?xml version="1.0"?>
-<!-- commands are described in docs/commands.md (repository root) -->
+<!-- usage and description are what !commands shows in game; docs/commands.md
+     (repository root) describes the same commands and must say the same -->
 
 <commands>
-<command cmd="/a"			access="3" />
-<command cmd="/B"			access="1" />
-<command cmd="/b"			access="3" />
-<command cmd="/c"			access="3" />
-<command cmd="/i"			access="3" />
-<command cmd="/m"			access="2" />
-<command cmd="/q"			access="3" />
-<command cmd="/reload"		access="3" />
-<command cmd="/s"			access="3" />
-<command cmd="/t"			access="2" />
-<command cmd="/z"			access="1" />
-<command cmd="/goto"		access="3" />
-<command cmd="/info"		access="2" />
-<command cmd="/closeserver"	access="3" />
-<command cmd="/openserver"	access="3" />
-<command cmd="/getonline"	access="2" />
-<command cmd="/summon"		access="3" />
-<command cmd="/kick"		access="2" />
+<command cmd="/a"			access="3" usage="/a x" description="jump forward x squares" />
+<command cmd="/B"			access="1" usage="/B message" description="broadcast a message to all players" />
+<command cmd="/b"			access="3" usage="/b nick" description="ban the player's IP until the server restarts" />
+<command cmd="/c"			access="3" usage="/c nick" description="teleport a player to you" />
+<command cmd="/i"			access="3" usage="/i id count" description="create an item" />
+<command cmd="/m"			access="2" usage="/m name" description="place a monster" />
+<command cmd="/q"			access="3" usage="/q [amount]" description="take money from yourself, or show how much you have" />
+<command cmd="/reload"		access="3" usage="/reload what" description="reload actions, commands, monsters or config" />
+<command cmd="/s"			access="3" usage="/s name" description="place an NPC" />
+<command cmd="/t"			access="2" usage="/t" description="teleport to the temple" />
+<command cmd="/z"			access="1" usage="/z effect" description="show a magic effect on your position" />
+<command cmd="/goto"		access="3" usage="/goto nick | x y z" description="teleport next to a player or to a position" />
+<command cmd="/info"		access="2" usage="/info nick" description="show information about a player" />
+<command cmd="/closeserver"	access="3" usage="/closeserver" description="only GMs can log in" />
+<command cmd="/openserver"	access="3" usage="/openserver" description="everyone can log in" />
+<command cmd="/getonline"	access="2" usage="/getonline" description="players online with their levels" />
+<command cmd="/summon"		access="3" usage="/summon name" description="place a monster as your summon" />
+<command cmd="/kick"		access="2" usage="/kick nick" description="kick a player" />
 
-<command cmd="/up"			access="3" />
-<command cmd="/down"		access="3" />
-<command cmd="/invisible"	access="3" />
-<command cmd="/owner"		access="3" />
-<command cmd="/send"		access="3" />
-<command cmd="/pvp"			access="3" />
-<command cmd="/ban"			access="3" />
-<command cmd="/save"		access="2" />
-<command cmd="/pos"			access="1" />
-<command cmd="/shutdown"	access="3" />
-<command cmd="/max"			access="3" />
-<command cmd="/clean"		access="2" />
-<command cmd="/premmy"		access="3" />
-<command cmd="/promote"		access="3" />
+<command cmd="/up"			access="3" usage="/up" description="teleport one floor up" />
+<command cmd="/down"		access="3" usage="/down" description="teleport one floor down" />
+<command cmd="/invisible"	access="3" usage="/invisible" description="switch GM invisibility" />
+<command cmd="/owner"		access="3" usage="/owner [nick]" description="set or clear the owner of the house you stand in" />
+<command cmd="/send"		access="3" usage="/send nick, x y z" description="teleport a player to a position" />
+<command cmd="/pvp"			access="3" usage="/pvp x" description="world type: 0 no-PvP, 1 PvP, 2 PvP-enforced" />
+<command cmd="/ban"			access="3" usage="/ban nick" description="ban the character" />
+<command cmd="/save"		access="2" usage="/save" description="save the server now" />
+<command cmd="/pos"			access="1" usage="/pos" description="show your position" />
+<command cmd="/shutdown"	access="3" usage="/shutdown m" description="shut the server down in m minutes" />
+<command cmd="/max"			access="3" usage="/max x" description="set the maximum number of players online" />
+<command cmd="/clean"		access="2" usage="/clean" description="remove portable items from the ground" />
+<command cmd="/premmy"		access="3" usage="/premmy x nick" description="give x days of premium to a player's account" />
+<command cmd="/promote"		access="3" usage="/promote nick" description="promote a player" />
 
-<command cmd="!exp"			access="0" />
-<command cmd="!mana"		access="0" />
-<command cmd="!report"		access="0" />
-<command cmd="!online"		access="0" />
-<command cmd="!house"		access="0" />
-<command cmd="!buyhouse"	access="0" />
-<command cmd="!leavehouse"	access="0" />
-<command cmd="!frags"		access="0" />
-<command cmd="!uptime"		access="0" />
-<command cmd="!premmy"		access="0" />
+<command cmd="!commands"	access="0" usage="!commands [command]" description="this list, or one command" />
+<command cmd="!exp"			access="0" usage="!exp" description="experience needed for the next level" />
+<command cmd="!mana"		access="0" usage="!mana" description="mana needed for the next magic level" />
+<command cmd="!report"		access="0" usage="!report message" description="send a bug report to the server owner" />
+<command cmd="!online"		access="0" usage="!online" description="players online" />
+<command cmd="!house"		access="0" usage="!house" description="reload house rights" />
+<command cmd="!buyhouse"	access="0" usage="!buyhouse" description="buy the free house whose door you face" />
+<command cmd="!leavehouse"	access="0" usage="!leavehouse" description="give up the house you stand in, without refund" />
+<command cmd="!frags"		access="0" usage="!frags" description="your unjustified kills" />
+<command cmd="!uptime"		access="0" usage="!uptime" description="server uptime" />
+<command cmd="!premmy"		access="0" usage="!premmy" description="when your account's premium ends" />
 </commands>

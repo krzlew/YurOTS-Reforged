@@ -88,6 +88,7 @@ s_defcommands Commands::defined_commands[] = {
 	{"!report",&Commands::report},
 	{"!online",&Commands::whoIsOnline},
 	{"!uptime",&Commands::showUptime},
+	{"!commands",&Commands::listCommands},
 #endif //YUR_CMD_EXT
 #ifdef TLM_HOUSE_SYSTEM
 	{"/owner",&Commands::setHouseOwner},
@@ -166,6 +167,14 @@ bool Commands::loadXml(const std::string &_datadir){
 							if(!it->second->loaded){
 								it->second->accesslevel = alevel;
 								it->second->loaded = true;
+								char* usage = (char*)xmlGetProp(p, (const xmlChar*)"usage");
+								char* description = (char*)xmlGetProp(p, (const xmlChar*)"description");
+								it->second->usage = usage ? usage : tmp;
+								it->second->description = description ? description : "";
+								if (usage)
+									xmlFreeOTSERV(usage);
+								if (description)
+									xmlFreeOTSERV(description);
 							}
 							else{
 								std::cout << "Duplicated command " << tmp << std::endl;
@@ -208,6 +217,8 @@ bool Commands::reload(){
 	for(CommandMap::iterator it = commandMap.begin(); it != commandMap.end(); ++it){
 		it->second->accesslevel = 1;
 		it->second->loaded = false;
+		it->second->usage.clear();
+		it->second->description.clear();
 	}
 	game->resetCommandTag();
 	this->loadXml(datadir);
@@ -258,6 +269,45 @@ bool Commands::exeCommand(Creature *creature, const std::string &cmd){
 	CommandFunc cfunc = it->second->f;
 	(this->*cfunc)(creature, str_command, str_param);
 
+	return true;
+}
+
+
+// !commands: the commands the caller's access allows, one blue line each
+// ("!exp - experience needed for the next level"); !commands NAME shows one.
+// A command the caller can't use is "no such command", so players don't learn
+// the GM commands.
+bool Commands::listCommands(Creature* c, const std::string &cmd, const std::string &param)
+{
+	Player* player = dynamic_cast<Player*>(c);
+	if (!player)
+		return false;
+
+	auto line = [](const std::string& name, const Command* command) {
+		std::string usage = command->usage.empty() ? name : command->usage;
+		return command->description.empty() ? usage : usage + " - " + command->description;
+	};
+
+	if (param.empty())
+	{
+		for (CommandMap::iterator it = commandMap.begin(); it != commandMap.end(); ++it)
+			if (it->second->loaded && player->access >= it->second->accesslevel)
+				player->sendTextMessage(MSG_BLUE_TEXT, line(it->first, it->second).c_str());
+		return true;
+	}
+
+	std::string name = param.substr(0, param.find(' '));
+	CommandMap::iterator it = commandMap.find(name);
+	if (it == commandMap.end() && name[0] != '!' && name[0] != '/')
+	{
+		it = commandMap.find("!" + name);
+		if (it == commandMap.end())
+			it = commandMap.find("/" + name);
+	}
+	if (it != commandMap.end() && it->second->loaded && player->access >= it->second->accesslevel)
+		player->sendTextMessage(MSG_BLUE_TEXT, line(it->first, it->second).c_str());
+	else
+		player->sendTextMessage(MSG_BLUE_TEXT, "There is no such command.");
 	return true;
 }
 

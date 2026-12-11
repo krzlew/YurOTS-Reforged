@@ -59,6 +59,7 @@ protected:
 	bool createItems(Creature* c, const std::string &cmd, const std::string &param);
 	bool substract_contMoney(Creature* c, const std::string &cmd, const std::string &param);
 	bool reloadInfo(Creature* c, const std::string &cmd, const std::string &param);
+	bool listCommands(Creature* c, const std::string &cmd, const std::string &param);
 	bool testCommand(Creature* c, const std::string &cmd, const std::string &param);
 	bool getInfo(Creature* c, const std::string &cmd, const std::string &param);
 	bool closeServer(Creature* c, const std::string &cmd, const std::string &param);
@@ -128,6 +129,8 @@ struct Command{
 	CommandFunc f;
 	long accesslevel;
 	bool loaded;
+	std::string usage;		// from commands.xml, shown by !commands
+	std::string description;
 };
 
 struct s_defcommands{
