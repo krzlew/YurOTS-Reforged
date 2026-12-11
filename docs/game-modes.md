@@ -1,6 +1,6 @@
 # Game modes
 
-`OTS_GAMEMODE` (`gamemode` in `config.lua`) chooses one of two modes. `OTS_WORLDTYPE` sets the world type independently: `pvp`, `no-pvp` or `pvp-enforced`.
+`OTS_GAMEMODE` (`gamemode` in `config.lua`) chooses one of two modes. `OTS_WORLDTYPE` sets the world type independently: `pvp`, `no-pvp` or `pvp-enforced` (see [World types](#world-types)).
 
 ## Normal
 
@@ -71,3 +71,24 @@ The page is built by `ots/tools/make_war_gear.py` from:
 - the war characters.
 
 After changing any of these, rebuild the page with `cd ots && python3 tools/make_war_gear.py`. CI fails when the committed page is out of date.
+
+## World types
+
+`OTS_WORLDTYPE` (`worldtype` in `config.lua`); a GM changes it while the server runs with `/pvp 0`, `/pvp 1` or `/pvp 2`.
+
+- **pvp:** players can attack each other. Killing a player gives a skull.
+- **pvp-enforced:** players can attack each other, and killing a player gives experience instead of a skull.
+- **no-pvp:** players can't hurt each other or each other's summons:
+  - no direct attacks, and area runes and spells (great fireball, explosion, poison storm, ...) leave other players untouched;
+  - fields and bombs made by a player don't burn, poison or shock other players, neither when they land nor when a player walks in, even after their maker has left the game;
+  - nobody gets a skull.
+
+  These still work in no-PvP:
+  - area runes hit monsters;
+  - area healing heals other players;
+  - fields made by monsters hurt players;
+  - fights inside a PvP arena (`data/pvparenas.xml`);
+  - GMs (access 3) can hurt anyone;
+  - magic walls can be made anywhere outside protection zones, as in the original game, so a player can still be walled in.
+
+On Rookgaard, rookies can't hurt each other in any world type.

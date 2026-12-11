@@ -34,6 +34,7 @@ YurOTS Reforged starts from the original YurOTS 0.9.4f, which is imported as-is 
 - **Crash:** when a monster's ground spell failed (for example "not enough room"), the server read a missing player and crashed.
 - **Invisible GMs:** a teleporting invisible GM (`/a`, `/goto`, ...) no longer sends players who can't see him a "creature removed" for a creature their client doesn't know, which showed the client's debug screen.
 - **No-PvP:** switching the world to no-PvP (`/pvp 0`) now stops fights already going on. Before, it only stopped new targets.
+- **No-PvP fields and bombs:** a fire, poison or energy bomb or field thrown on a player left its burn on them. It did no harm while the thrower was online, but hurt once they logged out. A field made by a monster didn't hurt a player walking into it. Now no-PvP keeps every player-made field and burn off other players, and monster fields hurt as usual. Rookies can't hurt each other with area runes either. See [Game modes](game-modes.md#world-types).
 - **Commands on 64-bit:** command parameters were cut wrongly, because a 32-bit copy of "not found" never matched on 64-bit systems.
 - **Spell words:** words of a spell of the player's vocation that the player hasn't learned, or lacks the magic level for, went out as plain chat with no reason given. Now nothing is said and the player gets "You need to learn this spell first." or "You do not have enough magic level."
 - **Smaller ones:**

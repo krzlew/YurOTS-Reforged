@@ -86,6 +86,8 @@ public:
 	
 	virtual bool isIndirect() const;
 	virtual bool causeExhaustion(bool hasTarget) const;
+	// burn/poison/energy left by a player or a player's summon (no-PvP keeps it off players)
+	virtual bool isPlayerOwned() const { return false; }
 
 	virtual int getDamage(Creature* target, const Creature* attacker = NULL) const;
 
@@ -168,10 +170,12 @@ public:
 
 	unsigned long getOwnerID() const {return ownerid;}
 	void setOwnerID(unsigned long owner) { ownerid=owner;}
-	
+	virtual bool isPlayerOwned() const override { return playerOwned; }
+	void setPlayerOwned(bool owned) { playerOwned = owned; }
 
 protected:
 	unsigned long ownerid;
+	bool playerOwned = false;
 };
 
 

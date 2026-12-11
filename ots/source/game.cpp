@@ -175,17 +175,18 @@ void GameState::onAttack(Creature* attacker, const Position& pos, const MagicEff
 		targetCreature = (*cit);
 		targetPlayer = dynamic_cast<Player*>(targetCreature);
 		bool pvpArena = false;
+#ifdef YUR_PVP_ARENA
+		pvpArena = isPvpArena(attacker) && isPvpArena(targetCreature);
+#endif //YUR_PVP_ARENA
 
-#ifdef TR_SUMMONS
-		bool targetIsSummon = (targetCreature && targetCreature->isPlayersSummon());
-		bool summonVsPlayer = (attacker && attacker->isPlayersSummon() && targetPlayer);
-#endif //TR_SUMMONS
-
-		int damage = me->getDamage(targetCreature, attacker);
+		// no-PvP: no hit, and no burn/poison/energy either (getDamage adds those)
+		bool blocked = me->offensive && game->pvpBlocked(attacker, me->isPlayerOwned(), targetCreature);
+		int damage = blocked? 0 : me->getDamage(targetCreature, attacker);
 		int manaDamage = 0;
 
 #ifdef YUR_RINGS_AMULETS
-		damage = applyAmulets(targetPlayer, damage, me->attackType);
+		if (!blocked)
+			damage = applyAmulets(targetPlayer, damage, me->attackType);
 #endif //YUR_RINGS_AMULETS
 
 		if (damage > 0) {
@@ -202,19 +203,6 @@ void GameState::onAttack(Creature* attacker, const Position& pos, const MagicEff
 				targetPlayer->inFightTicks = (long)g_config.getGlobalNumber("pzlocked", 0);
 #endif //YUR_CVS_MODS
 				targetPlayer->sendIcons();
-			}
-
-#ifdef YUR_PVP_ARENA
-			pvpArena = isPvpArena(attacker) && isPvpArena(targetCreature);
-#endif //YUR_PVP_ARENA
-
-#ifdef TR_SUMMONS
-			if ((game->getWorldType() == WORLD_TYPE_NO_PVP && !pvpArena && summonVsPlayer) ||
-				(game->getWorldType() == WORLD_TYPE_NO_PVP && !pvpArena && attackPlayer && (targetPlayer || targetIsSummon) && attackPlayer->access < g_config.ACCESS_PROTECT)) {
-#else
-			if(game->getWorldType() == WORLD_TYPE_NO_PVP && !pvpArena && attackPlayer && targetPlayer && attackPlayer->access < ACCESS_PROTECT){
-#endif //TR_SUMMONS
-				damage = 0;
 			}
 		}
 
@@ -255,7 +243,7 @@ void GameState::onAttack(Creature* attacker, const Position& pos, const MagicEff
 		}
 
 #ifdef TLM_SKULLS_PARTY
-		if (me->offensive && game->getWorldType() == WORLD_TYPE_PVP)
+		if (me->offensive && !blocked && game->getWorldType() == WORLD_TYPE_PVP)
 			game->onPvP(attacker, targetCreature, targetCreature->health <= 0);
 #endif //TLM_SKULLS_PARTY
 
@@ -2813,16 +2801,17 @@ void Game::thingMoveInternal(Creature *creature, unsigned short from_x, unsigned
 
 			if(fieldItem) {
 				const MagicEffectTargetCreatureCondition *magicTargetCondition = fieldItem->getCondition();
+				Creature *owner = magicTargetCondition? getCreatureByID(magicTargetCondition->getOwnerID()) : NULL;
 
-				if(!(getWorldType() == WORLD_TYPE_NO_PVP && playerMoving && magicTargetCondition && magicTargetCondition->getOwnerID() != 0)) {
+				// no-PvP: a field made by a player doesn't hurt players, even after its maker left
+				if(!(magicTargetCondition && pvpBlocked(owner, magicTargetCondition->isPlayerOwned(), creatureMoving))) {
 					fieldItem->getDamage(creatureMoving);
-				}
 
-				if(magicTargetCondition && ((magicTargetCondition->attackType == ATTACK_FIRE) ||
-						(magicTargetCondition->attackType == ATTACK_POISON) ||
-						(magicTargetCondition->attackType == ATTACK_ENERGY))) {
-					Creature *c = getCreatureByID(magicTargetCondition->getOwnerID());
-					creatureMakeMagic(c, thing->pos, magicTargetCondition);
+					if(magicTargetCondition && ((magicTargetCondition->attackType == ATTACK_FIRE) ||
+							(magicTargetCondition->attackType == ATTACK_POISON) ||
+							(magicTargetCondition->attackType == ATTACK_ENERGY))) {
+						creatureMakeMagic(owner, thing->pos, magicTargetCondition);
+					}
 				}
 			}
 		}
@@ -4744,6 +4733,47 @@ void Game::playerSetAttackedCreature(Player* player, unsigned long creatureid)
 		player->eventCheckAttacking = addEvent(makeTask(2000, std::bind(&Game::checkCreatureAttacking, std::placeholders::_1, player->getID())));
 	}
 
+}
+
+// No-PvP (and rookie vs rookie): a player or a player's summon must not hurt another player or
+// another player's summon, except in arenas. With no attacker (the maker of a field or burn is
+// gone), playerOwned says whether a player made it.
+bool Game::pvpBlocked(Creature* attacker, bool playerOwned, Creature* target)
+{
+	if (!target || target->access >= g_config.ACCESS_PROTECT)
+		return false;
+
+	Player* attackPlayer = dynamic_cast<Player*>(attacker);
+#ifdef TR_SUMMONS
+	if (!attackPlayer && attacker && attacker->isPlayersSummon())
+		attackPlayer = dynamic_cast<Player*>(attacker->getMaster());
+#endif //TR_SUMMONS
+	if (attackPlayer? attackPlayer->access >= g_config.ACCESS_PROTECT : (attacker || !playerOwned))
+		return false;	// a GM, a monster, or a field made by neither player
+
+	Player* targetPlayer = dynamic_cast<Player*>(target);
+	bool targetIsSummon = false;
+#ifdef TR_SUMMONS
+	targetIsSummon = !targetPlayer && target->isPlayersSummon() && target->getMaster() != attackPlayer;
+#endif //TR_SUMMONS
+	if (!targetPlayer && !targetIsSummon)
+		return false;
+
+	bool rook = false;
+#ifdef YUR_ROOKGARD
+	rook = attackPlayer && targetPlayer && attackPlayer->isRookie() && targetPlayer->isRookie();
+#endif //YUR_ROOKGARD
+	if (getWorldType() != WORLD_TYPE_NO_PVP && !rook)
+		return false;
+
+#ifdef YUR_PVP_ARENA
+	Tile* targetTile = map->getTile(target->pos);
+	Tile* attackerTile = attacker? map->getTile(attacker->pos) : targetTile;
+	if (targetTile && attackerTile && targetTile->isPvpArena() && attackerTile->isPvpArena())
+		return false;
+#endif //YUR_PVP_ARENA
+
+	return true;
 }
 
 bool Game::canAttackTarget(Player* player, Creature* target)
