@@ -75,6 +75,12 @@ jobs:
           docker compose up -d --no-build ots
           python3 ots/tools/wait_server.py
           python3 ots/tools/smoke_login.py --say "exura" --use-slot 10
+          # !commands lists what the caller's access allows; one command by name
+          python3 ots/tools/smoke_login.py --say "!commands" --say "!commands buyhouse" --say "!commands goto" \
+            --expect-text "!exp - experience" --expect-text "!buyhouse - buy" --expect-text "There is no such command." \
+            --refuse-text "/goto"
+          python3 ots/tools/smoke_login.py --character "GM Yurez" --say "!commands" --say "!commands goto" \
+            --expect-text "!exp - experience" --expect-text "/goto nick | x y z - teleport"
           # the in-game account maker is off (accounts come from the website)
           if python3 ots/tools/smoke_login.py --create "Ci Tester,secret1,1,1"; then exit 1; fi
           # account 1 owns the character templates; its sample password must not work

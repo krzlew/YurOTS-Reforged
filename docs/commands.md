@@ -1,6 +1,6 @@
 # Commands
 
-Commands and the access level they need are set in `ots/data/commands.xml`. A character's access level is the `access` attribute in its player file (XML) or the `players.access` column (SQL); 3 is a full GM.
+Commands, the access level they need, their usage and a short description are set in `ots/data/commands.xml`. In game, `!commands` lists the commands your access level allows, from that file; keep its descriptions and the tables below saying the same. A character's access level is the `access` attribute in its player file (XML) or the `players.access` column (SQL); 3 is a full GM.
 
 ## GM commands
 
@@ -44,6 +44,8 @@ Commands and the access level they need are set in `ots/data/commands.xml`. A ch
 
 | Command | Description |
 | --- | --- |
+| `!commands` | The commands you can use, one line each |
+| `!commands name` | One command, e.g. `!commands buyhouse` |
 | `!exp` | Experience needed for the next level |
 | `!mana` | Mana needed for the next magic level |
 | `!online` | Players online |

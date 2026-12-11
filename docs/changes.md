@@ -101,5 +101,7 @@ The 2006 release declared spells and runes in `spells.xml` without scripts, so c
 | | The Guild Master manages guilds in the game alongside the website (SQL mode) |
 | | Orlan sells premium by the day |
 | | Learning a spell shows sparkles to everyone around and a status line |
+| 0.11.2 | War mode has the sample GM account (111111, GM Yurez) |
+| | `!commands` lists the commands your access level allows, `!commands name` shows one; usage and descriptions in `data/commands.xml` |
 
 Details are in the other pages of this documentation. The original features and credits are in [History](history.md).

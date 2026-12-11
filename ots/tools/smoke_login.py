@@ -6,6 +6,7 @@ Exit code 0 when every step passes.
 
 usage: smoke_login.py [--host H] [--port P] [--account N] [--password PW] [--character NAME]
                       [--say TEXT] [--use-slot N] [--expect-look TEXT]
+                      [--expect-text TEXT] [--refuse-text TEXT]
        smoke_login.py --create "Name,password,sex,vocation"   (built-in account maker, then log in)
 """
 import argparse
@@ -121,7 +122,8 @@ def account_login(host, port, account, password):
     return chars
 
 
-def game_login(host, port, account, password, character, say=(), use_slot=None, expect_look=None):
+def game_login(host, port, account, password, character, say=(), use_slot=None, expect_look=None,
+               expect_text=(), refuse_text=()):
     # 0x0A = game protocol; then OS (u16), version, GM flag, account, name, password
     payload = (b"\x0a" + struct.pack("<HHB", 2, 760, 0) + struct.pack("<I", account)
                + tstr(character) + tstr(password))
@@ -140,9 +142,23 @@ def game_login(host, port, account, password, character, say=(), use_slot=None, 
             seen_map = b"\x64" in recv_frame(s)
         if not seen_map:
             raise AssertionError("no map description received")
+        heard = b""  # what the server sent while we were talking
+        s.settimeout(0.3)
         for text in say:  # say something: 0x96, type 0x01 (say), text
             s.sendall(frame(b"\x96\x01" + tstr(text)))
-            time.sleep(2.5)  # spells are exhausted for 2 s
+            deadline = time.time() + 2.5  # spells are exhausted for 2 s
+            while time.time() < deadline:
+                try:
+                    heard += recv_frame(s)
+                except socket.timeout:
+                    pass
+        s.settimeout(10)
+        for text in expect_text:
+            if text.encode("latin-1") not in heard:
+                raise AssertionError("the server never sent %r" % text)
+        for text in refuse_text:
+            if text.encode("latin-1") in heard:
+                raise AssertionError("the server sent %r" % text)
         if use_slot is not None:
             # client item id as sent in the inventory packet (0x78 slot id)
             marker = b"\x78" + bytes([use_slot])
@@ -206,6 +222,10 @@ def main():
     ap.add_argument("--say", action="append", default=[], help="text to say after login (repeatable)")
     ap.add_argument("--use-slot", type=int, help="use the item in this inventory slot (1-10)")
     ap.add_argument("--expect-look", metavar="TEXT", help="look at the character; the description must contain TEXT")
+    ap.add_argument("--expect-text", action="append", default=[], metavar="TEXT",
+                    help="after the --say texts, the server must have sent TEXT (repeatable)")
+    ap.add_argument("--refuse-text", action="append", default=[], metavar="TEXT",
+                    help="after the --say texts, the server must not have sent TEXT (repeatable)")
     a = ap.parse_args()
 
     try:
@@ -218,7 +238,7 @@ def main():
         chars = account_login(a.host, a.port, a.account, a.password)
         print("account login ok:", ", ".join("%s @ %s:%d" % (c[0], c[2], c[3]) for c in chars))
         pid, size = game_login(a.host, a.port, a.account, a.password, a.character, a.say, a.use_slot,
-                               a.expect_look)
+                               a.expect_look, a.expect_text, a.refuse_text)
         print("game login ok: %s (id %d, first frame %d bytes), logged out" % (a.character, pid, size))
     except Exception as e:  # noqa: BLE001 - report any failure as a test failure
         print("FAIL:", e)
