@@ -264,6 +264,7 @@ public:
 	void playerSetAttackedCreature(Player* player, unsigned long creatureid);
 	// may player attack target now? (protected GMs, no-PvP worlds, Rookgaard, arenas)
 	bool canAttackTarget(Player* player, Creature* target);
+	bool pvpBlocked(Creature* attacker, bool playerOwned, Creature* target);
 
   void changeOutfitAfter(unsigned long id, int looktype, long time);
   void changeSpeed(unsigned long id, unsigned short speed);

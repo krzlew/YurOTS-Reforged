@@ -32,6 +32,9 @@
 #include <functional>
 
 #include "spells.h"
+#include "player.h"
+
+extern LuaScript g_config;
 
 Spells::Spells(Game* igame): game(igame), loaded(false), maxVoc(0){
                    
@@ -706,7 +709,17 @@ void SpellScript::internalLoadDamageVec(lua_State *L, ConditionVec& condvec)
 	unsigned long cid = (int)lua_tonumber(L, 1);
 
 	MagicEffectTargetCreatureCondition magicTargetCondition(cid);
-	
+
+	// a player's (or a player's summon's) burn/poison/energy stays harmless to players in no-PvP,
+	// even after the caster leaves
+	Creature* caster = getSpell(L)->game->getCreatureByID(cid);
+#ifdef TR_SUMMONS
+	if (caster && caster->isPlayersSummon())
+		caster = caster->getMaster();
+#endif //TR_SUMMONS
+	Player* casterPlayer = dynamic_cast<Player*>(caster);
+	magicTargetCondition.setPlayerOwned(casterPlayer && casterPlayer->access < g_config.ACCESS_PROTECT);
+
 	internalGetMagicEffect(L, magicTargetCondition);
 
 	//conditionTimeCount
