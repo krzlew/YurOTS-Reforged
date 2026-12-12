@@ -4321,13 +4321,16 @@ bool Game::playerUseItemEx(Player *player, const Position& posFrom,const unsigne
 
 	Position thingpos = getThingMapPos(player, posFrom);
 	Item *item = dynamic_cast<Item*>(getThing(posFrom, stack_from, player));
+	// the item the client named, or nothing (a stale or forged stack position)
+	if(item && item->getID() != itemid)
+		item = NULL;
 
 	if(item) {
 		//Runes
 		std::map<unsigned short, Spell*>::iterator sit = spells.getAllRuneSpells()->find(item->getID());
 		if(sit != spells.getAllRuneSpells()->end()) {
-			if( (abs(thingpos.x - player->pos.x) > 1) || (abs(thingpos.y - player->pos.y) > 1) ) {
-				player->sendCancel("To far away...");
+			if( (abs(thingpos.x - player->pos.x) > 1) || (abs(thingpos.y - player->pos.y) > 1) || thingpos.z != player->pos.z ) {
+				player->sendCancel("Too far away.");
 				ret = false;
 			}
 			else {
@@ -4392,12 +4395,15 @@ bool Game::playerUseBattleWindow(Player *player, Position &posFrom, unsigned cha
 
 	Position thingpos = getThingMapPos(player, posFrom);
 	Item *item = dynamic_cast<Item*>(getThing(posFrom, stackpos, player));
+	// the item the client named, or nothing (a stale or forged stack position)
+	if(item && item->getID() != itemid)
+		item = NULL;
 	if(item) {
 		//Runes
 		std::map<unsigned short, Spell*>::iterator sit = spells.getAllRuneSpells()->find(item->getID());
 		if(sit != spells.getAllRuneSpells()->end()) {
-			if( (abs(thingpos.x - player->pos.x) > 1) || (abs(thingpos.y - player->pos.y) > 1) ) {
-				player->sendCancel("To far away...");
+			if( (abs(thingpos.x - player->pos.x) > 1) || (abs(thingpos.y - player->pos.y) > 1) || thingpos.z != player->pos.z ) {
+				player->sendCancel("Too far away.");
 			}
 			else {
 				std::string var = std::string("");
@@ -4476,7 +4482,7 @@ void Game::playerRequestTrade(Player* player, const Position& pos,
 
 	if(!player->removeItem(tradeItem, true)) {
 		/*if( (abs(player->pos.x - pos.x) > 1) || (abs(player->pos.y - pos.y) > 1) ) {
-			player->sendCancel("To far away...");
+			player->sendCancel("Too far away.");
 			return;
 		}*/
 		player->sendCancel("Sorry, not possible.");
