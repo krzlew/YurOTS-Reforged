@@ -109,6 +109,7 @@ protected:
 #ifdef YUR_CLEAN_MAP
 	bool cleanMap(Creature* c, const std::string &cmd, const std::string &param);
 #endif //YUR_CLEAN_MAP
+	bool warBots(Creature* c, const std::string &cmd, const std::string &param);
 
 #ifdef YUR_PREMIUM_PROMOTION
 	bool promote(Creature* c, const std::string &cmd, const std::string &param);

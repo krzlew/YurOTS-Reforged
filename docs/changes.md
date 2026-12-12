@@ -105,5 +105,7 @@ The 2006 release declared spells and runes in `spells.xml` without scripts, so c
 | | Learning a spell shows sparkles to everyone around and a status line |
 | 0.11.2 | War mode has the sample GM account (111111, GM Yurez) |
 | | `!commands` lists the commands your access level allows, `!commands name` shows one; usage and descriptions in `data/commands.xml` |
+| | War mode bots: server-side players that fill the server and fight like an easy opponent (`OTS_WARBOTS`, `/bot`) |
+| | War mode mana rune (100 charges, about a mana fluid each) |
 
 Details are in the other pages of this documentation. The original features and credits are in [History](history.md).

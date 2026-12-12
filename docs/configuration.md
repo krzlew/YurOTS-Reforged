@@ -14,6 +14,7 @@ The server reads `ots/config.lua`, a Lua file. The settings that differ between 
 | `OTS_WORLDNAME` | ots, web | `YurOTS` | World name in the character list and on the website |
 | `OTS_GAMEMODE` | ots, web | `normal` | `normal` or `war`, see [Game modes](game-modes.md) |
 | `OTS_WORLDTYPE` | ots | `pvp` | `pvp`, `no-pvp` or `pvp-enforced` |
+| `OTS_WARBOTS` | ots | `0` | War mode: how many bots log in with the server, see [Bots](game-modes.md#bots) |
 | `OTS_SOURCEDATA` | ots | `XML` (compose: `SQL`) | Where accounts and players are stored: `SQL` or `XML` |
 | `OTS_PASSWORD_TYPE` | ots, web | `pbkdf2` in SQL mode, `plain` in XML mode | How passwords are stored: `pbkdf2`, `sha1`, `md5`, or `plain` (XML only). Server and website must agree |
 | `OTS_SQL_HOST`, `OTS_SQL_PORT` | ots, web | `localhost`, `3306` (compose: `db`, `3306`) | Database server |

@@ -76,7 +76,8 @@ def read_items(datadir):
         if not (flags & FLAG_PICKUPABLE) and item["group"] not in ("container", "weapon", "ammunition", "armor", "rune", "fluid"):
             continue
         if item["id"] in runes:
-            item["name"] = runes[item["id"]] + " rune"
+            name = runes[item["id"]]
+            item["name"] = name if name.endswith(" rune") else name + " rune"
         if flags & FLAG_STACKABLE:
             item["stackable"] = 1
         item.update(extra.get(item["id"], {}))

@@ -9,6 +9,7 @@ Commands, the access level they need, their usage and a short description are se
 | `/a x` | 3 | Jump forward x squares |
 | `/B message` | 1 | Broadcast a message to all players |
 | `/b nick` | 3 | Ban the player's IP (until the server restarts) |
+| `/bot add n [vocation]`, `/bot remove n\|all` | 3 | War mode: add or remove [bots](game-modes.md#bots); `/bot` alone shows how many play |
 | `/ban nick` | 3 | Ban the character |
 | `/c nick` | 3 | Teleport a player to you |
 | `/clean` | 2 | Remove portable items from the ground |

@@ -580,7 +580,12 @@ std::string Item::getDescription(bool fullDescription) const
 			}
 		}
 		else {
-			if(items[id].runeMagLevel != -1)
+			if(items[id].runeMagLevel != -1 && it.name.size() > 5 && it.name.compare(it.name.size() - 5, 5, " rune") == 0)
+			{
+				// a rune named after what it does, not after spell words (the war mana rune)
+				s << article(it.name) << " (" << (getItemCharge()? (int)getItemCharge() : 1) << "x)";
+			}
+			else if(items[id].runeMagLevel != -1)
 			{
 				s << "a spell rune for level " << it.runeMagLevel << "." << std::endl;
 

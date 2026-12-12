@@ -157,6 +157,7 @@ public:
   static int luaGetCreatureId(lua_State *L);
   static int luaGetTopItemId(lua_State *L);
   static int luaCurePoison(lua_State *L);
+  static int luaAddMana(lua_State *L);
   static int luaParalyze(lua_State *L);
   static int luaDestroyFields(lua_State *L);
   static int luaDesintegrate(lua_State *L);

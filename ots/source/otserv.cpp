@@ -49,6 +49,7 @@
 #endif
 
 #include "status.h"
+#include "warbots.h"
 #include "spells.h"
 #include "monsters.h"
 #include "actions.h"
@@ -737,6 +738,15 @@ int main(int argc, char *argv[])
 		SpawnManager::instance()->loadSpawnsXML(g_game.getSpawnFile());
 		SpawnManager::instance()->startup();
 		break;
+	}
+
+	// war mode: bots that fill the server (warbots in config.lua, /bot)
+	if(g_config.WAR_MODE){
+		int wanted = (int)g_config.getGlobalNumber("warbots", 0);
+		if(wanted > 0){
+			OTSYS_THREAD_LOCK_CLASS lockClass(g_game.gameLock, "main() - warbots");
+			std::cout << ":: War bots: " << WarBots::instance().add(wanted) << " of " << wanted << " logged in" << std::endl;
+		}
 	}
 
 #ifdef YUR_CVS_MODS

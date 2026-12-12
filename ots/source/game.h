@@ -538,6 +538,7 @@ protected:
 	friend class ActionScript;
 	friend class NpcScript;
 	friend class Actions;
+	friend class WarBots;
 };
 
 template<class ArgType>

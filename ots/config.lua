@@ -90,6 +90,11 @@ pzlocked = 10*1000
 -- allow multiple logins of the same char
 allowclones = gamemode == "war" and 1 or 0
 
+-- war mode: how many bots log in with the server (OTS_WARBOTS); clones of the
+-- war characters that walk, fight and heal like an easy opponent. GMs add and
+-- remove bots while the server runs with /bot
+warbots = tonumber(os.getenv("OTS_WARBOTS") or "0")
+
 -- vocation names
 vocations = {"a sorcerer", "a druid", "a paladin", "a knight"}
 promoted_vocations = {"a master sorcerer", "an elder druid", "a royal paladin", "an elite knight"}

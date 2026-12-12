@@ -34,6 +34,7 @@
 <command cmd="/shutdown"	access="3" usage="/shutdown m" description="shut the server down in m minutes" />
 <command cmd="/max"			access="3" usage="/max x" description="set the maximum number of players online" />
 <command cmd="/clean"		access="2" usage="/clean" description="remove portable items from the ground" />
+<command cmd="/bot"		access="3" usage="/bot add 3 [knight], /bot remove 2|all" description="war mode: add or remove bots, or show how many play" />
 <command cmd="/premmy"		access="3" usage="/premmy x nick" description="give x days of premium to a player's account" />
 <command cmd="/promote"		access="3" usage="/promote nick" description="promote a player" />
 

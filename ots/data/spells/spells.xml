@@ -2,7 +2,8 @@
 <spells maxVoc="4">
 
 
-<!--// Instant \\--><spell name="Light"					words="utevo lux"			maglv="0"	mana="20"	enabled="1"><vocation id="1" /><vocation id="2" /><vocation id="3" /><vocation id="4" /></spell>
+<!--// Instant \\-->
+<spell name="Light"					words="utevo lux"			maglv="0"	mana="20"	enabled="1"><vocation id="1" /><vocation id="2" /><vocation id="3" /><vocation id="4" /></spell>
 <spell name="Greater Light"			words="utevo gran lux"		maglv="3"	mana="60"	enabled="1"><vocation id="1" /><vocation id="2" /><vocation id="3" /><vocation id="4" /></spell>
 <spell name="Ultimate Light"		words="utevo vis lux"		maglv="12"	mana="140"	enabled="1"><vocation id="1" /><vocation id="2" /></spell>
 <spell name="Poison Storm"			words="exevo gran mas pox"	maglv="28"	mana="600"	enabled="1"><vocation id="2" /></spell>
@@ -164,6 +165,7 @@
 <rune name="Poison Wall"			id="2289"	charges="4"		maglv="5"	mana="0"	enabled="1"></rune>
 <rune name="Chameleon"				id="2291"	charges="1"		maglv="4"	mana="0"	enabled="1"></rune>
 <rune name="Ultimate Healing"		id="2273"	charges="1"		maglv="4"	mana="0"	enabled="1"></rune>
+<rune name="Mana Rune"				id="2275"	charges="100"	maglv="0"	mana="0"	enabled="1"></rune>
 <rune name="Explosion"				id="2313"	charges="3"		maglv="6"	mana="0"	enabled="1"></rune>
 <rune name="Soul Fire"				id="2308"	charges="2"		maglv="7"	mana="0"	enabled="1"></rune>
 <rune name="Fire Wall"				id="2303"	charges="4"		maglv="13"	mana="0"	enabled="1"></rune>
