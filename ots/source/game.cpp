@@ -4248,8 +4248,9 @@ bool Game::creatureSaySpell(Creature *creature, const std::string &text, bool* r
 	if(creature->access >= g_config.ACCESS_PROTECT || !player){
 		std::map<std::string, Spell*>::iterator sit = spells.getAllSpells()->find(temp);
 		if( sit != spells.getAllSpells()->end() ) {
-			sit->second->getSpellScript()->castSpell(creature, creature->pos, var);
-			ret = true;
+			ret = sit->second->getSpellScript()->castSpell(creature, creature->pos, var);
+			if (!ret && refused)
+				*refused = true;	// failed (the spell showed why): its words are not said
 		}
 	}
 	else if(player){
@@ -4273,8 +4274,11 @@ bool Game::creatureSaySpell(Creature *creature, const std::string &text, bool* r
 						*refused = true;
 				}
 				else {
-					sit->second->getSpellScript()->castSpell(creature, creature->pos, var);
-					ret = true;
+					// a spell that fails (mana, exhaustion, protection zone, ...) shows a puff
+					// and the reason; as in 7.6, its words are not said
+					ret = sit->second->getSpellScript()->castSpell(creature, creature->pos, var);
+					if (!ret && refused)
+						*refused = true;
 				}
 			}
 		}
