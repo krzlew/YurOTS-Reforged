@@ -327,7 +327,9 @@ bool SpellScript::castSpell(Creature* creature, const Position& pos, std::string
 		return false;
 	}
 
-	bool ret = (bool)(lua_toboolean(luaState, -1) > 0);
+	// scripts return a boolean, or the 0/1 of makeRune, makeArrows and makeFood
+	// (a Lua 0 is true, so numbers are compared)
+	bool ret = lua_isnumber(luaState, -1)? lua_tonumber(luaState, -1) != 0 : (bool)lua_toboolean(luaState, -1);
 	lua_pop(luaState, 1);
 
 	return ret;
@@ -927,9 +929,10 @@ int SpellScript::luaActionMakeRune(lua_State *L){
 			}
 		}*/
 
-		spell->game->creatureThrowRune(player, player->pos, magicTarget);
+		bool thrown = spell->game->creatureThrowRune(player, player->pos, magicTarget);
 
-		lua_pushinteger(L, 1);
+		// 1 only when a rune was made: a puff (no blank rune, no mana) is a failed spell
+		lua_pushinteger(L, thrown && (a == 1 || b == 1)? 1 : 0);
 		return 1;
 	}
 	lua_pushinteger(L, 0);
@@ -997,7 +1000,7 @@ int SpellScript::luaActionMakeArrows(lua_State *L){
 			}
 		}
 		
- 		lua_pushinteger(L, 1);
+ 		lua_pushinteger(L, isSuccess? 1 : 0);
  		return 1;
 	}
 	lua_pushinteger(L, 0);
@@ -1053,7 +1056,7 @@ int SpellScript::luaActionMakeFood(lua_State *L){
 			}
 		}
   
-		lua_pushinteger(L, 1);
+		lua_pushinteger(L, isSuccess? 1 : 0);
 		return 1;
 	}
 	lua_pushinteger(L, 0);
