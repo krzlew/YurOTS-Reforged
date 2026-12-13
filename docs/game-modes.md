@@ -31,7 +31,7 @@ Bots fill a war server, like the bots of a shooter: they look and fight like pla
 - **What they do:**
   - They start in the temple and walk out to where its protection zone opens to the field: the first large open ground, found by the server, not a small spot inside the temple. They roam the field up to about 15 squares around it, and head back that way after a fight to look for the next one.
   - They fight the nearest player in sight outside a protection zone, humans and other bots alike.
-  - They keep moving in a fight, so they are harder to aim at. Knights circle the target next to it, paladins stay 2–4 squares away, sorcerers and druids 3–5.
+  - They keep moving in a fight, so they are harder to aim at. Like players, they step north, east, south or west, rarely diagonally, and a diagonal step costs them an extra step of time. Knights circle the target next to it, paladins stay 2–4 squares away, sorcerers and druids 3–5.
   - Knights attack in melee and now and then with `exori`, which takes a good part of their mana. They use the mana rune to get it back.
   - Paladins use sudden death and heavy magic missiles, sorcerers and druids sudden death and great fireball.
   - They heal with ultimate healing when their health drops somewhere between 50% and 30%, though not every time. At 10% health or less they run from their opponent and heal until they are back over 50%.

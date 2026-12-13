@@ -429,41 +429,46 @@ void WarBots::walkTowards(Player* self, const Position& to, bool creaturesBlock)
 	if (!route.empty())
 		next = route.front();
 	else {
-		// no path: a plain step in the right direction
+		// no path: a plain step in the right direction, along the longer way
 		next = self->pos;
-		next.x += (to.x > self->pos.x) - (to.x < self->pos.x);
-		next.y += (to.y > self->pos.y) - (to.y < self->pos.y);
+		if (std::abs(to.x - self->pos.x) >= std::abs(to.y - self->pos.y))
+			next.x += (to.x > self->pos.x) - (to.x < self->pos.x);
+		else
+			next.y += (to.y > self->pos.y) - (to.y < self->pos.y);
 	}
 	if (next == to && !creaturesBlock)
 		return;	// the target stands there
 	if (next == self->pos)
 		return;
 
-	self->lastmove = OTSYS_TIME();
-	g_game.thingMove(self, self, next.x, next.y, next.z, 1);
+	step(self, next);
 }
 
 void WarBots::stepAway(Player* self, const Position& from)
 {
+	// players step north, east, south or west; a diagonal only when none of those helps
 	Position best = self->pos;
-	int bestDist = distance(self->pos, from);
-	for (int dx = -1; dx <= 1; ++dx) {
-		for (int dy = -1; dy <= 1; ++dy) {
-			Position p(self->pos.x + dx, self->pos.y + dy, self->pos.z);
-			Tile* tile = g_game.getTile(p);
-			if (!tile || tile->isPz() || pockets.count(key(p)) || tile->isBlocking(BLOCK_SOLID) != RET_NOERROR)
-				continue;
-			int dist = distance(p, from);
-			if (dist > bestDist) {
-				best = p;
-				bestDist = dist;
+	int bestDist = std::abs(self->pos.x - from.x) + std::abs(self->pos.y - from.y);
+	for (int diagonal = 0; diagonal <= 1 && best == self->pos; ++diagonal) {
+		for (int dx = -1; dx <= 1; ++dx) {
+			for (int dy = -1; dy <= 1; ++dy) {
+				if ((dx && dy) != (diagonal == 1) || (!dx && !dy))
+					continue;
+				Position p(self->pos.x + dx, self->pos.y + dy, self->pos.z);
+				Tile* tile = g_game.getTile(p);
+				if (!tile || tile->isPz() || pockets.count(key(p)) || tile->isBlocking(BLOCK_SOLID) != RET_NOERROR)
+					continue;
+				int dist = std::abs(p.x - from.x) + std::abs(p.y - from.y);
+				if (dist > bestDist) {
+					best = p;
+					bestDist = dist;
+				}
 			}
 		}
 	}
 	if (best == self->pos)
 		return;
-	self->lastmove = OTSYS_TIME();
-	g_game.thingMove(self, self, best.x, best.y, best.z, 1);
+	step(self, best);
 }
 
 const Position& WarBots::gateFor(const Position& temple)
@@ -554,18 +559,19 @@ void WarBots::followRoute(Bot& bot)
 		bot.route.clear();	// pushed off the route
 		return;
 	}
-	self->lastmove = OTSYS_TIME();
-	g_game.thingMove(self, self, next.x, next.y, next.z, 1);
+	step(self, next);
 	if (!(self->pos == next))
 		bot.route.clear();	// blocked (another player): plan again next time
 }
 
 void WarBots::dodge(Player* self, Player* target, int minDist, int maxDist)
 {
+	// north, east, south or west, as players move; a diagonal only when none fits
 	std::vector<Position> options;
+	for (int diagonal = 0; diagonal <= 1 && options.empty(); ++diagonal)
 	for (int dx = -1; dx <= 1; ++dx) {
 		for (int dy = -1; dy <= 1; ++dy) {
-			if (!dx && !dy)
+			if ((!dx && !dy) || (dx && dy) != (diagonal == 1))
 				continue;
 			Position p(self->pos.x + dx, self->pos.y + dy, self->pos.z);
 			int dist = distance(p, target->pos);
@@ -582,6 +588,13 @@ void WarBots::dodge(Player* self, Player* target, int minDist, int maxDist)
 	if (options.empty())
 		return;
 	const Position& to = options[random_range(0, (int)options.size() - 1)];
-	self->lastmove = OTSYS_TIME();
+	step(self, to);
+}
+
+void WarBots::step(Player* self, const Position& to)
+{
+	// a diagonal step takes longer, as in 7.6: the next one waits an extra step
+	bool diagonal = to.x != self->pos.x && to.y != self->pos.y;
+	self->lastmove = OTSYS_TIME() + (diagonal ? self->getStepDuration() : 0);
 	g_game.thingMove(self, self, to.x, to.y, to.z, 1);
 }

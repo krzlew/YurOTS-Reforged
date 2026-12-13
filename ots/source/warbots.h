@@ -76,6 +76,7 @@ private:
 	void giveUp(Bot& bot, Player* target, int64_t now);
 	void walkTowards(Player* self, const Position& to, bool creaturesBlock);
 	void stepAway(Player* self, const Position& from);
+	void step(Player* self, const Position& to);
 	bool pickWanderGoal(Bot& bot);
 	const Position& gateFor(const Position& temple);
 	void followRoute(Bot& bot);
