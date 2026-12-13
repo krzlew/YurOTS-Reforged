@@ -12,7 +12,7 @@ The usual game:
 ## War
 
 A ready-to-fight server:
-- **Characters:** the public account **1, password 1** holds four characters, one per vocation (Knight, Paladin, Sorcerer, Druid). They are level 100, promoted, and carry full gear, runes and tools. Healing and mana come from runes (ultimate healing, the mana rune), so they carry no fluids.
+- **Characters:** the public account **1, password 1** holds four characters, one per vocation (Knight, Paladin, Sorcerer, Druid). Each login comes in as a man or a woman at random, in the same outfit. They are level 100, promoted, and carry full gear, runes and tools. Healing and mana come from runes (ultimate healing, the mana rune), so they carry no fluids.
 - **Mana rune:** every war character carries one with 100 charges. It gives 75–125 mana, about as much as a mana fluid.
 - **GM:** the sample account **111111, password `tibia`**, holds "GM Yurez" (access 3), as in normal mode. Change its password before the server goes public (see [Operations](operations.md#before-going-public)).
 - **Clones:** several people can play the same character at once (`allowclones`).
@@ -27,7 +27,7 @@ A ready-to-fight server:
 
 Bots fill a war server, like the bots of a shooter: they look and fight like players and are fairly easy to beat.
 
-- **Who they are:** clones of the four war characters (Knight, Paladin, Sorcerer, Druid), logged in by the server itself, without a connection. Each is numbered, keeps its name after a death, and the name starts with `[Bot]` ("[Bot] Knight 2"), so players know who they fight; otherwise they are ordinary characters on the screen, in the battle list and on look. They count towards the players online in the game, but not on the website.
+- **Who they are:** clones of the four war characters (Knight, Paladin, Sorcerer, Druid), logged in by the server itself, without a connection. Each is numbered, keeps its name after a death, and the name starts with `[Bot]` ("[Bot] Knight 2"), so players know who they fight; each is a man or a woman at random; otherwise they are ordinary characters on the screen, in the battle list and on look. They count towards the players online in the game, but not on the website.
 - **What they do:**
   - They start in the temple and walk out to where its protection zone opens to the field: the first large open ground, found by the server, not a small spot inside the temple. They roam the field up to about 20 steps' walk from it, stay on its floor (no stairs), and head back that way after a fight to look for the next one, also out of a dead end.
   - They fight the nearest player in sight outside a protection zone, humans and other bots alike.

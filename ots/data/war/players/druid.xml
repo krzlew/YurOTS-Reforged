@@ -5,7 +5,7 @@
 <temple x="160" y="54" z="7"/>
 <health now="645" max="645" food="0"/>
 <mana now="2795" max="2795" spent="0"/>
-<look type="130" head="78" body="94" legs="79" feet="114"/>
+<look type="130" head="103" body="120" legs="109" feet="13"/>
 <skills>
 <skill skillid="0" level="20" tries="0"/>
 <skill skillid="1" level="20" tries="0"/>

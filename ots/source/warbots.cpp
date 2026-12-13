@@ -174,6 +174,7 @@ int WarBots::spawn(int n, playervoc_t vocation)
 		bot.vocation = vocation == VOCATION_NONE ? scarcest() : vocation;
 		bot.name = nameFor(bot.vocation);
 		bot.nick = pickNick(bot.name);
+		bot.female = random_range(0, 1) == 1;
 		if (!login(bot))
 			break;
 		bots.push_back(bot);
@@ -283,6 +284,17 @@ std::string WarBots::pickNick(const std::string& character)
 	}
 }
 
+void WarBots::setSex(Player* player, bool female)
+{
+	// the female outfits follow the male ones in the same order, 8 ids later
+	int offset = player->looktype - (player->sex == PLAYERSEX_FEMALE? PLAYER_FEMALE_1 : PLAYER_MALE_1);
+	if (offset < 0 || offset >= PLAYER_FEMALE_1 - PLAYER_MALE_1)
+		return;	// not a player outfit (a GM's, say): leave it
+	player->sex = female? PLAYERSEX_FEMALE : PLAYERSEX_MALE;
+	player->looktype = (female? PLAYER_FEMALE_1 : PLAYER_MALE_1) + offset;
+	player->lookmaster = player->looktype;
+}
+
 bool WarBots::login(Bot& bot)
 {
 	// the same steps as a login from the client (otserv.cpp), without a socket:
@@ -300,6 +312,7 @@ bool WarBots::login(Bot& bot)
 	// so players know who they fight; it also keeps bots out of the website's
 	// online flags, which go by the character's name
 	player->name = BOT_PREFIX + bot.nick;
+	setSex(player, bot.female);
 	if (!g_game.placeCreature(player->pos, player, &placeInQueue)) {
 		g_game.FreeThing(player);
 		return false;

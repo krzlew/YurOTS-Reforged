@@ -41,12 +41,15 @@ public:
 	int always() const { return fixed; }
 	int minPlayers() const { return minimum; }
 	int people() const;
+	// war mode: a man or a woman, in the same outfit; for bots and for people logging in
+	static void setSex(Player* player, bool female);
 
 private:
 	struct Bot {
 		std::string name;                  // the war character it is a clone of
 		playervoc_t vocation = VOCATION_NONE;
 		std::string nick;                  // what it is called in the game, kept after a death
+		bool female = false;               // picked once and kept after a death
 		Player* player = nullptr;          // our reference (useThing), freed with FreeThing
 		int64_t respawnAt = 0;             // after a death: when to log in again
 		unsigned long target = 0;

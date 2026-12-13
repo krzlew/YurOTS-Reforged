@@ -361,6 +361,9 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 						player->useThing();
 						player->setID();
 						IOPlayer::instance()->loadPlayer(player, name);
+						// war characters come in as a man or a woman at random
+						if (g_config.WAR_MODE && player->access == 0)
+							WarBots::setSex(player, random_range(0, 1) == 1);
 #ifdef YUR_LOGIN_QUEUE
 						int placeInQueue = -1;
 #endif //YUR_LOGIN_QUEUE
