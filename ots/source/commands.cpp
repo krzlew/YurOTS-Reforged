@@ -1307,7 +1307,7 @@ bool Commands::promote(Creature* c, const std::string &cmd, const std::string &p
 }
 #endif //YUR_PREMIUM_PROMOTION
 
-// /bot, /bot add 3 [knight|paladin|sorcerer|druid], /bot remove 2|all
+// /bot, /bot add 3 [knight|paladin|sorcerer|druid], /bot remove 2|all, /bot min 10
 bool Commands::warBots(Creature* c, const std::string &cmd, const std::string &param)
 {
 	Player* player = dynamic_cast<Player*>(c);
@@ -1346,7 +1346,7 @@ bool Commands::warBots(Creature* c, const std::string &cmd, const std::string &p
 		int added = bots.add(n, voc);
 		info << "Added " << added << (added == 1? " bot" : " bots");
 		if (added < n)
-			info << " (" << n - added << " could not log in)";
+			info << " (" << n - added << " more as soon as there is room)";
 		info << ", " << bots.count() << " now.";
 	}
 	else if (action == "remove") {
@@ -1358,10 +1358,27 @@ bool Commands::warBots(Creature* c, const std::string &cmd, const std::string &p
 		int removed = bots.remove(n);
 		info << "Removed " << removed << (removed == 1? " bot" : " bots") << ", " << bots.count() << " left.";
 	}
-	else if (action.empty())
-		info << bots.count() << (bots.count() == 1? " bot plays." : " bots play.") << " Usage: /bot add 3 [knight], /bot remove 2|all.";
+	else if (action == "min") {
+		int n = atoi(amount.c_str());
+		if (amount.empty() || n < 0 || n > 500) {
+			player->sendTextMessage(MSG_BLUE_TEXT, "Usage: /bot min 10 fills the server with bots up to 10 players, /bot min 0 turns it off.");
+			return true;
+		}
+		bots.setMinPlayers(n);
+		if (n)
+			info << "Bots fill the server up to " << n << " players.";
+		else
+			info << "Bots no longer fill the server; " << bots.always() << " play always.";
+	}
+	else if (action.empty()) {
+		info << bots.count() << (bots.count() == 1? " bot plays" : " bots play") << ": " << bots.always() << " always";
+		if (bots.minPlayers())
+			info << ", and enough for " << bots.minPlayers() << " players with " << bots.people()
+			     << (bots.people() == 1? " person" : " people") << " online";
+		info << ". Usage: /bot add 3 [knight], /bot remove 2|all, /bot min 10.";
+	}
 	else
-		info << "Usage: /bot add 3 [knight], /bot remove 2|all.";
+		info << "Usage: /bot add 3 [knight], /bot remove 2|all, /bot min 10.";
 
 	player->sendTextMessage(MSG_BLUE_TEXT, info.str().c_str());
 	return true;

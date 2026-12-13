@@ -16,11 +16,11 @@
 <skill skillid="6" level="20" tries="0"/>
 </skills>
 <inventory>
-<slot slotid="1"><item id="2663"/></slot>
+<slot slotid="1"><item id="2491"/></slot>
 <slot slotid="2"><item id="2197" count="5"/></slot>
 <slot slotid="4"><item id="2656"/></slot>
-<slot slotid="5"><item id="2187"/></slot>
-<slot slotid="6"><item id="2175"/></slot>
+<slot slotid="6"><item id="2187"/></slot>
+<slot slotid="5"><item id="2520"/></slot>
 <slot slotid="7"><item id="2488"/></slot>
 <slot slotid="8"><item id="2195"/></slot>
 <slot slotid="9"><item id="2164" count="20"/></slot>

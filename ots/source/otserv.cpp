@@ -740,12 +740,15 @@ int main(int argc, char *argv[])
 		break;
 	}
 
-	// war mode: bots that fill the server (warbots in config.lua, /bot)
+	// war mode: bots that fill the server (warbots and warbotsmin in config.lua, /bot)
 	if(g_config.WAR_MODE){
-		int wanted = (int)g_config.getGlobalNumber("warbots", 0);
-		if(wanted > 0){
+		int always = (int)g_config.getGlobalNumber("warbots", 0);
+		int minPlayers = (int)g_config.getGlobalNumber("warbotsmin", 0);
+		if(always > 0 || minPlayers > 0){
 			OTSYS_THREAD_LOCK_CLASS lockClass(g_game.gameLock, "main() - warbots");
-			std::cout << ":: War bots: " << WarBots::instance().add(wanted) << " of " << wanted << " logged in" << std::endl;
+			WarBots::instance().start(always, minPlayers);
+			std::cout << ":: War bots: " << WarBots::instance().count() << " logged in (always " << always
+			          << ", filling up to " << minPlayers << " players)" << std::endl;
 		}
 	}
 

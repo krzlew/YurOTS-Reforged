@@ -27,15 +27,26 @@ class WarBots
 public:
 	static WarBots& instance();
 
-	// logs in up to n bots; vocation 0 takes the four war vocations in turn
+	// at startup: always this many bots, and enough for this many players
+	void start(int always, int minPlayers);
+	// n more bots play always, logged in now or as soon as there is room; vocation 0 takes the
+	// one with the fewest bots
 	int add(int n, playervoc_t vocation = VOCATION_NONE);
-	// logs out n bots (all when n < 0), newest first
+	// logs out n bots, newest first, and that many fewer play always;
+	// all of them when n < 0, which also turns off filling up to a minimum
 	int remove(int n);
+	// fill the server with bots up to this many players (people and bots); 0: off
+	void setMinPlayers(int n);
 	int count() const { return (int)bots.size(); }
+	int always() const { return fixed; }
+	int minPlayers() const { return minimum; }
+	int people() const;
 
 private:
 	struct Bot {
-		std::string name;
+		std::string name;                  // the war character it is a clone of
+		playervoc_t vocation = VOCATION_NONE;
+		std::string nick;                  // what it is called in the game, kept after a death
 		Player* player = nullptr;          // our reference (useThing), freed with FreeThing
 		int64_t respawnAt = 0;             // after a death: when to log in again
 		unsigned long target = 0;
@@ -55,13 +66,17 @@ private:
 		int healBelow = 40;                // percent of health
 		bool fleeing = false;              // nearly dead: running and healing
 		int64_t lastHit = 0;               // the target last lost health, or a rune of ours landed
-	int64_t reachableAt = 0;           // the target could last be walked to (not only shot through a window)
-	int64_t nextReachCheck = 0;
+		int64_t fightStart = 0;            // when it took on its current target
+		int64_t reachableAt = 0;           // the target could last be walked to (not only shot through a window)
+		int64_t nextReachCheck = 0;
 		int targetHealth = 0;
 		std::list<Position> route;          // to the wander goal, kept until it is blocked
 	};
 
 	std::vector<Bot> bots;
+	int fixed = 0;                        // bots that play however many people do
+	int minimum = 0;                      // players the server is filled up to with bots
+	int64_t nextBalance = 0;
 	unsigned long eventId = 0;
 	unsigned int nextVocation = 0;
 	std::map<uint64_t, Position> gates;   // temple -> where its protection zone opens to the field
@@ -71,6 +86,11 @@ private:
 	// temple -> open ground near its way out, reached without crossing a protection zone
 	std::map<uint64_t, std::vector<Position>> roams;
 
+	int spawn(int n, playervoc_t vocation);
+	playervoc_t scarcest();
+	int wanted(bool leaveRoom) const;
+	void balance(int64_t now);
+	std::string pickNick(const std::string& character);
 	bool login(Bot& bot);
 	void release(Bot& bot);
 	void schedule();

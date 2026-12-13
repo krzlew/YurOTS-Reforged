@@ -30,6 +30,7 @@ namespace {
 // Tuning. A bot should feel like an easy opponent, so it reacts and casts
 // slower than a player can.
 const int64_t TICK_MS = 200;
+const int64_t BALANCE_MS = 2000;           // how often the number of bots is matched to the people online
 const int64_t RESPAWN_MS = 10000;          // back in the game this long after dying
 const int REACT_MIN_MS = 800, REACT_MAX_MS = 1600;   // before attacking a new target
 const int RUNE_MIN_MS = 3000, RUNE_MAX_MS = 4000;    // between attack runes (a player: 2 s)
@@ -46,6 +47,7 @@ const int ROUTE_NODES = 500;               // pathfinding limit for the way back
 const int64_t STUCK_MS = 4000;             // wanting to move without moving: give up on that
 const int64_t IGNORE_MS = 20000;           // how long an unreachable target is left alone
 const int64_t NO_HIT_MS = 8000;            // fighting this long without hitting: give up on that target
+const int64_t FIGHT_MAX_MS = 60000;        // no one died in this long (both heal): leave it
 const int64_t UNREACHABLE_MS = 10000;      // shooting through a window this long, with no way to walk there: give up
 const int CALM_MIN_MS = 5000, CALM_MAX_MS = 15000;   // wandering after a login, so bots spread out
 const int DODGE_CHANCE_PERCENT = 60;       // in a fight, how often a free step moves the bot aside
@@ -84,6 +86,27 @@ bool walkable(const Position& p)
 	return tile && tile->isBlocking(BLOCK_SOLID | BLOCK_PATHFIND, true) == RET_NOERROR;
 }
 
+// how much room there is to move around a tile (0 to 24): low in a corner or a nook
+int roomAround(const Position& p)
+{
+	int room = 0;
+	for (int dx = -2; dx <= 2; ++dx)
+		for (int dy = -2; dy <= 2; ++dy) {
+			if (!dx && !dy)
+				continue;
+			Position n(p.x + dx, p.y + dy, p.z);
+			Tile* tile = g_game.getTile(n);
+			if (tile && !tile->isPz() && walkable(n))
+				++room;
+		}
+	return room;
+}
+
+int manhattan(const Position& a, const Position& b)
+{
+	return std::abs(a.x - b.x) + std::abs(a.y - b.y);
+}
+
 } // namespace
 
 WarBots& WarBots::instance()
@@ -92,41 +115,172 @@ WarBots& WarBots::instance()
 	return bots;
 }
 
+void WarBots::start(int always, int minPlayers)
+{
+	if (!g_config.WAR_MODE)
+		return;
+	fixed = std::max(0, always);
+	minimum = std::max(0, minPlayers);
+	balance(OTSYS_TIME());
+	schedule();
+}
+
 int WarBots::add(int n, playervoc_t vocation)
 {
 	if (!g_config.WAR_MODE)
 		return 0;
-
-	int added = 0;
-	for (int i = 0; i < n; ++i) {
-		playervoc_t voc = vocation;
-		if (voc == VOCATION_NONE)
-			voc = ROTATION[nextVocation++ % 4];
-
-		Bot bot;
-		bot.name = nameFor(voc);
-		if (!login(bot))
-			break;
-		bots.push_back(bot);
-		++added;
-	}
+	// the ones that can't log in now (no free tile by the temple, no room on the
+	// server) still count, and the next balance brings them in
+	int added = spawn(n, vocation);
+	fixed += n;
 	schedule();
 	return added;
 }
 
 int WarBots::remove(int n)
 {
+	if (n < 0) {
+		fixed = 0;
+		minimum = 0;
+	}
+	else
+		fixed = std::max(0, fixed - n);
+
 	int removed = 0;
 	while (!bots.empty() && (n < 0 || removed < n)) {
 		release(bots.back());
 		bots.pop_back();
 		++removed;
 	}
-	if (bots.empty() && eventId) {
+	if (bots.empty() && !fixed && !minimum && eventId) {
 		g_game.stopEvent(eventId);
 		eventId = 0;
 	}
 	return removed;
+}
+
+void WarBots::setMinPlayers(int n)
+{
+	minimum = std::max(0, n);
+	nextBalance = 0;	// at the next tick
+	schedule();
+}
+
+int WarBots::spawn(int n, playervoc_t vocation)
+{
+	int added = 0;
+	for (int i = 0; i < n; ++i) {
+		Bot bot;
+		bot.vocation = vocation == VOCATION_NONE ? scarcest() : vocation;
+		bot.name = nameFor(bot.vocation);
+		bot.nick = pickNick(bot.name);
+		if (!login(bot))
+			break;
+		bots.push_back(bot);
+		++added;
+	}
+	return added;
+}
+
+playervoc_t WarBots::scarcest()
+{
+	// the vocation with the fewest bots; ties go round, so a fresh start mixes them
+	playervoc_t best = VOCATION_NONE;
+	int fewest = 0;
+	for (int i = 0; i < 4; ++i) {
+		playervoc_t voc = ROTATION[(nextVocation + i) % 4];
+		int have = (int)std::count_if(bots.begin(), bots.end(), [voc](const Bot& b) { return b.vocation == voc; });
+		if (best == VOCATION_NONE || have < fewest) {
+			best = voc;
+			fewest = have;
+		}
+	}
+	++nextVocation;
+	return best;
+}
+
+int WarBots::people() const
+{
+	// players who aren't bots or GMs
+	int n = 0;
+	for (AutoList<Player>::listiterator it = Player::listPlayer.list.begin(); it != Player::listPlayer.list.end(); ++it) {
+		Player* player = it->second;
+		if (player->access == 0 && player->getName().compare(0, BOT_PREFIX.size(), BOT_PREFIX) != 0)
+			++n;
+	}
+	return n;
+}
+
+int WarBots::wanted(bool leaveRoom) const
+{
+	int want = std::max(fixed, minimum - people());
+	if (leaveRoom) {
+		// never the last free place: a player must be able to log in, and then a bot leaves
+		int alive = (int)std::count_if(bots.begin(), bots.end(), [](const Bot& b) { return b.player != nullptr; });
+		int others = (int)g_game.getPlayersOnline() - alive;
+		want = std::min(want, std::max(0, (int)g_game.max_players - others - 1));
+	}
+	return want;
+}
+
+void WarBots::balance(int64_t now)
+{
+	if (now < nextBalance)
+		return;
+	nextBalance = now + BALANCE_MS;
+
+	int have = (int)bots.size();
+	int want = wanted(true);
+	if (have < want) {
+		spawn(want - have, VOCATION_NONE);
+		return;
+	}
+
+	int excess = have - wanted(false);
+	if (excess <= 0)
+		return;
+	// a dead bot doesn't come back first; then one that isn't fighting logs out,
+	// of the vocation with the most bots. A bot in a fight stays until it ends
+	for (std::vector<Bot>::iterator it = bots.begin(); it != bots.end() && excess > 0; ) {
+		if (!it->player) {
+			it = bots.erase(it);
+			--excess;
+		}
+		else
+			++it;
+	}
+	while (excess > 0) {
+		std::vector<Bot>::iterator leave = bots.end();
+		int most = 0;
+		for (std::vector<Bot>::iterator it = bots.begin(); it != bots.end(); ++it) {
+			if (it->target || it->fleeing || !it->player || it->player->isRemoved)
+				continue;
+			playervoc_t voc = it->vocation;
+			int same = (int)std::count_if(bots.begin(), bots.end(), [voc](const Bot& b) { return b.vocation == voc; });
+			if (same >= most) {	// the newest of them
+				leave = it;
+				most = same;
+			}
+		}
+		if (leave == bots.end())
+			break;	// all in a fight: next time
+		release(*leave);
+		bots.erase(leave);
+		--excess;
+	}
+}
+
+std::string WarBots::pickNick(const std::string& character)
+{
+	// "Knight 1", "Knight 2", ...: the lowest number no bot of that character has
+	for (int n = 1; ; ++n) {
+		std::string nick = character + " " + std::to_string(n);
+		bool taken = false;
+		for (const Bot& bot : bots)
+			taken = taken || bot.nick == nick;	// a dead bot keeps its name too
+		if (!taken)
+			return nick;
+	}
 }
 
 bool WarBots::login(Bot& bot)
@@ -145,7 +299,7 @@ bool WarBots::login(Bot& bot)
 	}
 	// so players know who they fight; it also keeps bots out of the website's
 	// online flags, which go by the character's name
-	player->name = BOT_PREFIX + bot.name;
+	player->name = BOT_PREFIX + bot.nick;
 	if (!g_game.placeCreature(player->pos, player, &placeInQueue)) {
 		g_game.FreeThing(player);
 		return false;
@@ -180,7 +334,7 @@ void WarBots::release(Bot& bot)
 
 void WarBots::schedule()
 {
-	if (eventId || bots.empty())
+	if (eventId || (bots.empty() && !fixed && !minimum))
 		return;
 	eventId = g_game.addEvent(makeTask(TICK_MS, std::bind(&WarBots::tick, this, std::placeholders::_1)));
 }
@@ -193,6 +347,7 @@ void WarBots::tick(Game*)
 	int64_t now = OTSYS_TIME();
 	for (Bot& bot : bots)
 		think(bot, now);
+	balance(now);
 
 	g_game.flushSendBuffers();
 	schedule();
@@ -242,6 +397,7 @@ void WarBots::think(Bot& bot, int64_t now)
 	if (targetId != bot.target) {
 		bot.target = targetId;
 		bot.lastHit = now;
+		bot.fightStart = now;
 		bot.reachableAt = now;
 		bot.targetHealth = target ? target->health : 0;
 		if (!targetId && self->attackedCreature)
@@ -259,7 +415,8 @@ void WarBots::think(Bot& bot, int64_t now)
 			bot.reachableAt = now;
 	}
 	if (target && !bot.fleeing && now >= bot.attackFrom &&
-	    (now - bot.lastHit > NO_HIT_MS || now - bot.reachableAt > UNREACHABLE_MS)) {
+	    (now - bot.lastHit > NO_HIT_MS || now - bot.reachableAt > UNREACHABLE_MS ||
+	     now - bot.fightStart > FIGHT_MAX_MS)) {
 		// a wall, a ledge, no line of sight: neither side gets hurt. Or a window: both
 		// do, from spots the other can't walk to. Leave this one and go back towards
 		// the temple's way out to find someone else
@@ -467,23 +624,27 @@ void WarBots::walkTowards(Player* self, const Position& to, bool creaturesBlock)
 
 void WarBots::stepAway(Player* self, const Position& from)
 {
-	// players step north, east, south or west; a diagonal only when none of those helps
+	// away from it, but not into a corner or a nook, where it gets caught: a step is
+	// worth its distance from the threat and the room around it. Never closer, and
+	// north, east, south or west rather than diagonally, as players walk
+	int dist = manhattan(self->pos, from);
 	Position best = self->pos;
-	int bestDist = std::abs(self->pos.x - from.x) + std::abs(self->pos.y - from.y);
-	for (int diagonal = 0; diagonal <= 1 && best == self->pos; ++diagonal) {
-		for (int dx = -1; dx <= 1; ++dx) {
-			for (int dy = -1; dy <= 1; ++dy) {
-				if ((dx && dy) != (diagonal == 1) || (!dx && !dy))
-					continue;
-				Position p(self->pos.x + dx, self->pos.y + dy, self->pos.z);
-				Tile* tile = g_game.getTile(p);
-				if (!tile || tile->isPz() || pockets.count(key(p)) || tile->isBlocking(BLOCK_SOLID | BLOCK_PATHFIND) != RET_NOERROR)
-					continue;
-				int dist = std::abs(p.x - from.x) + std::abs(p.y - from.y);
-				if (dist > bestDist) {
-					best = p;
-					bestDist = dist;
-				}
+	int bestScore = 3 * dist + roomAround(self->pos);
+	for (int dx = -1; dx <= 1; ++dx) {
+		for (int dy = -1; dy <= 1; ++dy) {
+			if (!dx && !dy)
+				continue;
+			Position p(self->pos.x + dx, self->pos.y + dy, self->pos.z);
+			Tile* tile = g_game.getTile(p);
+			if (!tile || tile->isPz() || pockets.count(key(p)) || tile->isBlocking(BLOCK_SOLID | BLOCK_PATHFIND) != RET_NOERROR)
+				continue;
+			int to = manhattan(p, from);
+			if (to < dist)
+				continue;
+			int score = 3 * to + roomAround(p) - (dx && dy ? 2 : 0);
+			if (score > bestScore) {
+				best = p;
+				bestScore = score;
 			}
 		}
 	}
@@ -690,8 +851,15 @@ void WarBots::dodge(Player* self, Player* target, int minDist, int maxDist)
 	}
 	if (options.empty())
 		return;
-	const Position& to = options[random_range(0, (int)options.size() - 1)];
-	step(self, to);
+	// any of them, as long as it isn't much tighter than the roomiest: out of nooks
+	int most = 0;
+	for (const Position& p : options)
+		most = std::max(most, roomAround(p));
+	std::vector<Position> roomy;
+	for (const Position& p : options)
+		if (roomAround(p) >= most - 3)
+			roomy.push_back(p);
+	step(self, roomy[random_range(0, (int)roomy.size() - 1)]);
 }
 
 void WarBots::step(Player* self, const Position& to)
