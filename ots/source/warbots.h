@@ -14,6 +14,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "position.h"
@@ -54,6 +55,8 @@ private:
 		int healBelow = 40;                // percent of health
 		bool fleeing = false;              // nearly dead: running and healing
 		int64_t lastHit = 0;               // the target last lost health, or a rune of ours landed
+	int64_t reachableAt = 0;           // the target could last be walked to (not only shot through a window)
+	int64_t nextReachCheck = 0;
 		int targetHealth = 0;
 		std::list<Position> route;          // to the wander goal, kept until it is blocked
 	};
@@ -63,6 +66,10 @@ private:
 	unsigned int nextVocation = 0;
 	std::map<uint64_t, Position> gates;   // temple -> where its protection zone opens to the field
 	std::set<uint64_t> pockets;           // small spots outside the protection zone inside a temple
+	// temple -> steps from its way out to each tile of the field around it
+	std::map<uint64_t, std::unordered_map<uint64_t, int>> fields;
+	// temple -> open ground near its way out, reached without crossing a protection zone
+	std::map<uint64_t, std::vector<Position>> roams;
 
 	bool login(Bot& bot);
 	void release(Bot& bot);
@@ -79,6 +86,8 @@ private:
 	void step(Player* self, const Position& to);
 	bool pickWanderGoal(Bot& bot);
 	const Position& gateFor(const Position& temple);
+	const std::unordered_map<uint64_t, int>& fieldFor(const Position& temple);
+	bool stepTowardsGate(Player* self);
 	void followRoute(Bot& bot);
 	void dodge(Player* self, Player* target, int minDist, int maxDist);
 };

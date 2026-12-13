@@ -39,12 +39,14 @@ const int HEAL_CHANCE_PERCENT = 70;
 const int FLEE_BELOW_PERCENT = 10;         // runs from its target to heal, until it is back over 50%
 const int FLEE_UNTIL_PERCENT = 50;
 const int64_t HEAL_COOLDOWN_MS = 2000;
-const int ROAM_RADIUS = 15;                // bots without a target roam this far around the temple's way out
+const int ROAM_STEPS = 20;                 // bots without a target roam this many steps around the temple's way out
+const int FIELD_MAX_TILES = 100000;        // the field around the way out is mapped this far, to always find the way back
 const int FIELD_MIN_TILES = 80;            // open ground outside a protection zone, not a pocket in the temple
 const int ROUTE_NODES = 500;               // pathfinding limit for the way back (Map keeps 512 nodes)
 const int64_t STUCK_MS = 4000;             // wanting to move without moving: give up on that
 const int64_t IGNORE_MS = 20000;           // how long an unreachable target is left alone
 const int64_t NO_HIT_MS = 8000;            // fighting this long without hitting: give up on that target
+const int64_t UNREACHABLE_MS = 10000;      // shooting through a window this long, with no way to walk there: give up
 const int CALM_MIN_MS = 5000, CALM_MAX_MS = 15000;   // wandering after a login, so bots spread out
 const int DODGE_CHANCE_PERCENT = 60;       // in a fight, how often a free step moves the bot aside
 const int DODGE_PAUSE_MAX_MS = 500;        // and a short random pause after it, so it isn't a pattern
@@ -240,6 +242,7 @@ void WarBots::think(Bot& bot, int64_t now)
 	if (targetId != bot.target) {
 		bot.target = targetId;
 		bot.lastHit = now;
+		bot.reachableAt = now;
 		bot.targetHealth = target ? target->health : 0;
 		if (!targetId && self->attackedCreature)
 			g_game.playerSetAttackedCreature(self, 0);
@@ -249,9 +252,17 @@ void WarBots::think(Bot& bot, int64_t now)
 	if (target)
 		bot.targetHealth = target->health;
 
-	if (target && !bot.fleeing && now >= bot.attackFrom && now - bot.lastHit > NO_HIT_MS) {
-		// a wall, a ledge, no line of sight: neither side gets hurt. Leave this one
-		// and go back towards the temple's way out to find someone else
+	if (target && now >= bot.nextReachCheck) {
+		bot.nextReachCheck = now + 1000;
+		if (distance(self->pos, target->pos) <= 1 ||
+		    !g_game.map->getPathTo(self, self->pos, target->pos, false, false, ROUTE_NODES).empty())
+			bot.reachableAt = now;
+	}
+	if (target && !bot.fleeing && now >= bot.attackFrom &&
+	    (now - bot.lastHit > NO_HIT_MS || now - bot.reachableAt > UNREACHABLE_MS)) {
+		// a wall, a ledge, no line of sight: neither side gets hurt. Or a window: both
+		// do, from spots the other can't walk to. Leave this one and go back towards
+		// the temple's way out to find someone else
 		giveUp(bot, target, now);
 		target = nullptr;
 		targetId = 0;
@@ -296,6 +307,16 @@ void WarBots::think(Bot& bot, int64_t now)
 		bot.lastProgress = now;
 	}
 	bool stuck = now - bot.lastProgress > STUCK_MS;
+
+	if ((stuck || !target) && self->pos.z != gateFor(self->masterPos).z) {
+		// off the field's floor (up a stair) with nothing to do there: bots can't
+		// path between floors, so back to the temple
+		g_game.teleport(self, self->masterPos);
+		bot.route.clear();
+		bot.hasGoal = false;
+		bot.lastProgress = now;
+		return;
+	}
 
 	Tile* here = g_game.getTile(self->pos);
 	if (target && here && (here->isPz() || pockets.count(key(self->pos)))) {
@@ -456,7 +477,7 @@ void WarBots::stepAway(Player* self, const Position& from)
 					continue;
 				Position p(self->pos.x + dx, self->pos.y + dy, self->pos.z);
 				Tile* tile = g_game.getTile(p);
-				if (!tile || tile->isPz() || pockets.count(key(p)) || tile->isBlocking(BLOCK_SOLID) != RET_NOERROR)
+				if (!tile || tile->isPz() || pockets.count(key(p)) || tile->isBlocking(BLOCK_SOLID | BLOCK_PATHFIND) != RET_NOERROR)
 					continue;
 				int dist = std::abs(p.x - from.x) + std::abs(p.y - from.y);
 				if (dist > bestDist) {
@@ -522,20 +543,100 @@ const Position& WarBots::gateFor(const Position& temple)
 	return gates[key(temple)] = gate;
 }
 
+const std::unordered_map<uint64_t, int>& WarBots::fieldFor(const Position& temple)
+{
+	std::map<uint64_t, std::unordered_map<uint64_t, int>>::iterator found = fields.find(key(temple));
+	if (found != fields.end())
+		return found->second;
+
+	// steps from the way out to every tile a bot can walk on from there, through
+	// protection zones too: a hall that only opens through the temple still leads back
+	std::unordered_map<uint64_t, int>& field = fields[key(temple)];
+	const Position gate = gateFor(temple);
+	std::list<Position> queue;
+	queue.push_back(gate);
+	field[key(gate)] = 0;
+	int farthest = 0;
+	while (!queue.empty() && (int)field.size() < FIELD_MAX_TILES) {
+		Position p = queue.front();
+		queue.pop_front();
+		int steps = field[key(p)];
+		farthest = std::max(farthest, steps);
+		for (int dx = -1; dx <= 1; ++dx)
+			for (int dy = -1; dy <= 1; ++dy) {
+				Position n(p.x + dx, p.y + dy, p.z);
+				Tile* tile = g_game.getTile(n);
+				if (!tile || !walkable(n) || field.count(key(n)))
+					continue;
+				field[key(n)] = steps + 1;
+				queue.push_back(n);
+			}
+	}
+
+	// where bots roam: a few steps from the way out over open ground only, so not
+	// into a hall that opens through the temple
+	std::vector<Position>& roam = roams[key(temple)];
+	std::unordered_map<uint64_t, int> open;
+	queue.push_back(gate);
+	open[key(gate)] = 0;
+	while (!queue.empty()) {
+		Position p = queue.front();
+		queue.pop_front();
+		roam.push_back(p);
+		int steps = open[key(p)];
+		if (steps >= ROAM_STEPS)
+			continue;
+		for (int dx = -1; dx <= 1; ++dx)
+			for (int dy = -1; dy <= 1; ++dy) {
+				Position n(p.x + dx, p.y + dy, p.z);
+				Tile* tile = g_game.getTile(n);
+				if (!tile || tile->isPz() || pockets.count(key(n)) || !walkable(n) || open.count(key(n)))
+					continue;
+				open[key(n)] = steps + 1;
+				queue.push_back(n);
+			}
+	}
+	std::cout << ":: War bots: " << field.size() << " tiles to walk, up to " << farthest
+	          << " steps from " << gate << ", " << roam.size() << " to roam" << std::endl;
+	return field;
+}
+
+bool WarBots::stepTowardsGate(Player* self)
+{
+	const std::unordered_map<uint64_t, int>& field = fieldFor(self->masterPos);
+	std::unordered_map<uint64_t, int>::const_iterator here = field.find(key(self->pos));
+	if (here == field.end() || here->second == 0)
+		return false;
+	// north, east, south or west first, as players walk
+	for (int diagonal = 0; diagonal <= 1; ++diagonal)
+		for (int dx = -1; dx <= 1; ++dx)
+			for (int dy = -1; dy <= 1; ++dy) {
+				if ((!dx && !dy) || (dx && dy) != (diagonal == 1))
+					continue;
+				Position n(self->pos.x + dx, self->pos.y + dy, self->pos.z);
+				std::unordered_map<uint64_t, int>::const_iterator it = field.find(key(n));
+				if (it == field.end() || it->second >= here->second)
+					continue;
+				Tile* tile = g_game.getTile(n);
+				if (!tile || tile->isBlocking(BLOCK_SOLID | BLOCK_PATHFIND) != RET_NOERROR)
+					continue;	// someone stands there
+				step(self, n);
+				return true;
+			}
+	return false;
+}
+
 bool WarBots::pickWanderGoal(Bot& bot)
 {
+	// a tile of open ground a few steps from the way out
 	Player* self = bot.player;
-	const Position& gate = gateFor(self->masterPos);
-	for (int tries = 0; tries < 20; ++tries) {
-		Position p(gate.x + random_range(-ROAM_RADIUS, ROAM_RADIUS),
-		           gate.y + random_range(-ROAM_RADIUS, ROAM_RADIUS), gate.z);
-		Tile* tile = g_game.getTile(p);
-		if (!tile || tile->isPz() || !walkable(p))
-			continue;
-		bot.goal = p;
+	fieldFor(self->masterPos);
+	const std::vector<Position>& roam = roams[key(self->masterPos)];
+	if (!roam.empty()) {
+		bot.goal = roam[random_range(0, (int)roam.size() - 1)];
 		return true;
 	}
-	bot.goal = gate;
+	bot.goal = gateFor(self->masterPos);
 	return true;
 }
 
@@ -550,8 +651,10 @@ void WarBots::followRoute(Bot& bot)
 			bot.route.pop_front();
 	}
 	if (bot.route.empty()) {
-		// too far for the pathfinder: head that way and try again from closer
-		walkTowards(self, bot.goal, true);
+		// too far for the pathfinder: back towards the way out over the mapped field,
+		// which leads out of a dead end, and try again from closer
+		if (!stepTowardsGate(self))
+			walkTowards(self, bot.goal, true);
 		return;
 	}
 	Position next = bot.route.front();
@@ -578,7 +681,7 @@ void WarBots::dodge(Player* self, Player* target, int minDist, int maxDist)
 			if (dist < minDist || dist > maxDist)
 				continue;
 			Tile* tile = g_game.getTile(p);
-			if (!tile || tile->isPz() || pockets.count(key(p)) || tile->isBlocking(BLOCK_SOLID) != RET_NOERROR)
+			if (!tile || tile->isPz() || pockets.count(key(p)) || tile->isBlocking(BLOCK_SOLID | BLOCK_PATHFIND) != RET_NOERROR)
 				continue;
 			if (maxDist > 1 && g_game.map->canThrowObjectTo(p, target->pos) != RET_NOERROR)
 				continue;	// keep a line of sight for the runes
@@ -593,6 +696,10 @@ void WarBots::dodge(Player* self, Player* target, int minDist, int maxDist)
 
 void WarBots::step(Player* self, const Position& to)
 {
+	// never up or down stairs, a ladder hole or a teleport: the field is on one floor
+	Tile* tile = g_game.getTile(to);
+	if (!tile || tile->floorChange() || tile->getTeleportItem())
+		return;
 	// a diagonal step takes longer, as in 7.6: the next one waits an extra step
 	bool diagonal = to.x != self->pos.x && to.y != self->pos.y;
 	self->lastmove = OTSYS_TIME() + (diagonal ? self->getStepDuration() : 0);

@@ -29,7 +29,7 @@ Bots fill a war server, like the bots of a shooter: they look and fight like pla
 
 - **Who they are:** clones of the four war characters (Knight, Paladin, Sorcerer, Druid), logged in by the server itself, without a connection. Their names start with `[Bot]` ("[Bot] Knight"), so players know who they fight; otherwise they are ordinary characters on the screen, in the battle list and on look. They count towards the players online in the game, but not on the website.
 - **What they do:**
-  - They start in the temple and walk out to where its protection zone opens to the field: the first large open ground, found by the server, not a small spot inside the temple. They roam the field up to about 15 squares around it, and head back that way after a fight to look for the next one.
+  - They start in the temple and walk out to where its protection zone opens to the field: the first large open ground, found by the server, not a small spot inside the temple. They roam the field up to about 20 steps' walk from it, stay on its floor (no stairs), and head back that way after a fight to look for the next one, also out of a dead end.
   - They fight the nearest player in sight outside a protection zone, humans and other bots alike.
   - They keep moving in a fight, so they are harder to aim at. Like players, they step north, east, south or west, rarely diagonally, and a diagonal step costs them an extra step of time. Knights circle the target next to it, paladins stay 2–4 squares away, sorcerers and druids 3–5.
   - Knights attack in melee and now and then with `exori`, which takes a good part of their mana. They use the mana rune to get it back.
@@ -37,7 +37,7 @@ Bots fill a war server, like the bots of a shooter: they look and fight like pla
   - They heal with ultimate healing when their health drops somewhere between 50% and 30%, though not every time. At 10% health or less they run from their opponent and heal until they are back over 50%.
   - They never run out of runes.
 - **Easy to beat:** a bot reacts to a new target with a delay of about a second, uses an attack rune every 3–4 s (a player can every 2 s), and doesn't always heal in time.
-- **Death:** a bot that dies comes back after 10 seconds. A bot that can't reach its target (a wall, water), or fights 8 seconds without either side getting hurt (a ledge, no line of sight), leaves it alone for 20 seconds and heads back towards the temple's way out for someone else.
+- **Death:** a bot that dies comes back after 10 seconds. A bot that can't reach its target (a wall, water), fights 8 seconds without either side getting hurt (a ledge, no line of sight), or shoots it 10 seconds through a window with no way to walk there, leaves it alone for 20 seconds and heads back towards the temple's way out for someone else.
 - **How many:**
   - `OTS_WARBOTS` in `.env` (`warbots` in `config.lua`, default 0) sets how many log in with the server.
   - GMs add and remove bots while it runs: `/bot add 3`, `/bot add 2 knight`, `/bot remove 2`, `/bot remove all`, and `/bot` shows how many play.
