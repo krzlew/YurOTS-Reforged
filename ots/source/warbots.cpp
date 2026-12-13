@@ -43,11 +43,14 @@ const int ROAM_RADIUS = 15;                // bots without a target roam this fa
 const int FIELD_MIN_TILES = 80;            // open ground outside a protection zone, not a pocket in the temple
 const int ROUTE_NODES = 500;               // pathfinding limit for the way back (Map keeps 512 nodes)
 const int64_t STUCK_MS = 4000;             // wanting to move without moving: give up on that
-const int64_t IGNORE_MS = 15000;           // how long an unreachable target is left alone
+const int64_t IGNORE_MS = 20000;           // how long an unreachable target is left alone
+const int64_t NO_HIT_MS = 8000;            // fighting this long without hitting: give up on that target
 const int CALM_MIN_MS = 5000, CALM_MAX_MS = 15000;   // wandering after a login, so bots spread out
 const int DODGE_CHANCE_PERCENT = 60;       // in a fight, how often a free step moves the bot aside
 const int DODGE_PAUSE_MAX_MS = 500;        // and a short random pause after it, so it isn't a pattern
 const int EXORI_MANA = 100;                // spells.xml: a war knight has mana for a few
+
+const std::string BOT_PREFIX = "[Bot] ";
 
 const unsigned short RUNE_SD = 2268, RUNE_GFB = 2304, RUNE_HMM = 2311, RUNE_UH = 2273, RUNE_MANA = 2275;
 
@@ -134,8 +137,14 @@ bool WarBots::login(Bot& bot)
 	player->setID();
 
 	int placeInQueue = -1;
-	if (!IOPlayer::instance()->loadPlayer(player, bot.name) ||
-	    !g_game.placeCreature(player->pos, player, &placeInQueue)) {
+	if (!IOPlayer::instance()->loadPlayer(player, bot.name)) {
+		g_game.FreeThing(player);
+		return false;
+	}
+	// so players know who they fight; it also keeps bots out of the website's
+	// online flags, which go by the character's name
+	player->name = BOT_PREFIX + bot.name;
+	if (!g_game.placeCreature(player->pos, player, &placeInQueue)) {
 		g_game.FreeThing(player);
 		return false;
 	}
@@ -230,8 +239,22 @@ void WarBots::think(Bot& bot, int64_t now)
 	unsigned long targetId = target ? target->getID() : 0;
 	if (targetId != bot.target) {
 		bot.target = targetId;
+		bot.lastHit = now;
+		bot.targetHealth = target ? target->health : 0;
 		if (!targetId && self->attackedCreature)
 			g_game.playerSetAttackedCreature(self, 0);
+	}
+	if (target && target->health < bot.targetHealth)
+		bot.lastHit = now;	// the fight is going somewhere
+	if (target)
+		bot.targetHealth = target->health;
+
+	if (target && !bot.fleeing && now >= bot.attackFrom && now - bot.lastHit > NO_HIT_MS) {
+		// a wall, a ledge, no line of sight: neither side gets hurt. Leave this one
+		// and go back towards the temple's way out to find someone else
+		giveUp(bot, target, now);
+		target = nullptr;
+		targetId = 0;
 	}
 
 	playervoc_t voc = self->getVocation();
@@ -245,7 +268,8 @@ void WarBots::think(Bot& bot, int64_t now)
 		    g_game.map->canThrowObjectTo(self->pos, target->pos) == RET_NOERROR) {
 			// paladins: sudden death or heavy magic missile; sorcerers and druids: sudden death or great fireball
 			unsigned short rune = random_range(1, 3) == 1 ? (voc == VOCATION_PALADIN ? RUNE_HMM : RUNE_GFB) : RUNE_SD;
-			castRune(self, rune, target->pos);
+			if (castRune(self, rune, target->pos))
+				bot.lastHit = now;
 			bot.nextRune = now + random_range(RUNE_MIN_MS, RUNE_MAX_MS);
 		}
 		else if (voc == VOCATION_KNIGHT) {
@@ -304,6 +328,11 @@ void WarBots::think(Bot& bot, int64_t now)
 			minDist = 2, maxDist = 4;
 
 		int dist = distance(self->pos, target->pos);
+		bool sight = voc == VOCATION_KNIGHT || g_game.map->canThrowObjectTo(self->pos, target->pos) == RET_NOERROR;
+		if (dist <= maxDist && !sight && !stuck) {
+			walkTowards(self, target->pos, false);	// in range but behind something: find a line of sight
+			return;
+		}
 		if (dist <= maxDist) {
 			bot.lastProgress = now;
 			if (dist < minDist)
@@ -317,12 +346,7 @@ void WarBots::think(Bot& bot, int64_t now)
 		}
 		if (stuck) {
 			// can't reach it (a wall, a river): leave it alone for a while
-			bot.ignored = target->getID();
-			bot.ignoredUntil = now + IGNORE_MS;
-			bot.target = 0;
-			g_game.playerSetAttackedCreature(self, 0);
-			bot.hasGoal = false;
-			bot.lastProgress = now;
+			giveUp(bot, target, now);
 			return;
 		}
 		walkTowards(self, target->pos, false);
@@ -371,15 +395,28 @@ Player* WarBots::findTarget(Player* self, unsigned long ignored)
 	return best;
 }
 
-void WarBots::castRune(Player* self, unsigned short runeId, const Position& at)
+bool WarBots::castRune(Player* self, unsigned short runeId, const Position& at)
 {
 	// the rune's spell, without an item: bots never run out of runes
 	std::map<unsigned short, Spell*>* runes = spells.getAllRuneSpells();
 	std::map<unsigned short, Spell*>::iterator it = runes->find(runeId);
 	if (it == runes->end())
-		return;
+		return false;
 	std::string var;
-	it->second->getSpellScript()->castSpell(self, at, var);
+	return it->second->getSpellScript()->castSpell(self, at, var);
+}
+
+void WarBots::giveUp(Bot& bot, Player* target, int64_t now)
+{
+	bot.ignored = target->getID();
+	bot.ignoredUntil = now + IGNORE_MS;
+	bot.target = 0;
+	if (bot.player->attackedCreature)
+		g_game.playerSetAttackedCreature(bot.player, 0);
+	bot.goal = gateFor(bot.player->masterPos);
+	bot.hasGoal = true;
+	bot.route.clear();
+	bot.lastProgress = now;
 }
 
 void WarBots::walkTowards(Player* self, const Position& to, bool creaturesBlock)

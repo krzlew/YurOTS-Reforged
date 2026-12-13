@@ -53,6 +53,8 @@ private:
 		int64_t nextDodge = 0;
 		int healBelow = 40;                // percent of health
 		bool fleeing = false;              // nearly dead: running and healing
+		int64_t lastHit = 0;               // the target last lost health, or a rune of ours landed
+		int targetHealth = 0;
 		std::list<Position> route;          // to the wander goal, kept until it is blocked
 	};
 
@@ -70,7 +72,8 @@ private:
 
 	Player* findTarget(Player* self, unsigned long ignored);
 	bool validTarget(Player* self, Player* target);
-	void castRune(Player* self, unsigned short runeId, const Position& at);
+	bool castRune(Player* self, unsigned short runeId, const Position& at);
+	void giveUp(Bot& bot, Player* target, int64_t now);
 	void walkTowards(Player* self, const Position& to, bool creaturesBlock);
 	void stepAway(Player* self, const Position& from);
 	bool pickWanderGoal(Bot& bot);
