@@ -293,6 +293,7 @@ int SpellScript::registerFunctions(){
 	lua_register(luaState, "getCreatureId", SpellScript::luaGetCreatureId);
 	lua_register(luaState, "getTopItemId", SpellScript::luaGetTopItemId);
 	lua_register(luaState, "curePoison", SpellScript::luaCurePoison);
+	lua_register(luaState, "addMana", SpellScript::luaAddMana);
 	lua_register(luaState, "paralyze", SpellScript::luaParalyze);
 	lua_register(luaState, "destroyFields", SpellScript::luaDestroyFields);
 	lua_register(luaState, "desintegrate", SpellScript::luaDesintegrate);
@@ -1137,6 +1138,22 @@ int SpellScript::luaCurePoison(lua_State *L)
 {
 	Spell* spell = getSpell(L);
 	lua_pushboolean(L, spell->game->curePoison(luaCreatureArg(spell, L, 1)));
+	return 1;
+}
+
+// addMana(cid, amount): gives a player mana, up to the maximum; false for anything else
+int SpellScript::luaAddMana(lua_State *L)
+{
+	Spell* spell = getSpell(L);
+	Player* player = dynamic_cast<Player*>(luaCreatureArg(spell, L, 1));
+	int amount = (int)lua_tointeger(L, 2);
+	if (!player || player->isRemoved || amount <= 0) {
+		lua_pushboolean(L, false);
+		return 1;
+	}
+	player->mana = std::min(player->manamax, player->mana + amount);
+	player->sendStats();
+	lua_pushboolean(L, true);
 	return 1;
 }
 

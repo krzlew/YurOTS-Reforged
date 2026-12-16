@@ -49,6 +49,7 @@
 #endif
 
 #include "status.h"
+#include "warbots.h"
 #include "spells.h"
 #include "monsters.h"
 #include "actions.h"
@@ -360,6 +361,9 @@ OTSYS_THREAD_RETURN ConnectionHandler(void *dat)
 						player->useThing();
 						player->setID();
 						IOPlayer::instance()->loadPlayer(player, name);
+						// war characters come in as a man or a woman at random
+						if (g_config.WAR_MODE && player->access == 0)
+							WarBots::setSex(player, random_range(0, 1) == 1);
 #ifdef YUR_LOGIN_QUEUE
 						int placeInQueue = -1;
 #endif //YUR_LOGIN_QUEUE
@@ -737,6 +741,18 @@ int main(int argc, char *argv[])
 		SpawnManager::instance()->loadSpawnsXML(g_game.getSpawnFile());
 		SpawnManager::instance()->startup();
 		break;
+	}
+
+	// war mode: bots that fill the server (warbots and warbotsmin in config.lua, /bot)
+	if(g_config.WAR_MODE){
+		int always = (int)g_config.getGlobalNumber("warbots", 0);
+		int minPlayers = (int)g_config.getGlobalNumber("warbotsmin", 0);
+		if(always > 0 || minPlayers > 0){
+			OTSYS_THREAD_LOCK_CLASS lockClass(g_game.gameLock, "main() - warbots");
+			WarBots::instance().start(always, minPlayers);
+			std::cout << ":: War bots: " << WarBots::instance().count() << " logged in (always " << always
+			          << ", filling up to " << minPlayers << " players)" << std::endl;
+		}
 	}
 
 #ifdef YUR_CVS_MODS

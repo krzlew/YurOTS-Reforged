@@ -29,6 +29,7 @@ extern LuaScript g_config;
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
 
+#include <algorithm>
 #include <iostream>
 
 extern Spells spells;
@@ -696,6 +697,11 @@ int Items::loadFromOtb(std::string file)
 				std::map<unsigned short, Spell*>::iterator it = spells.getAllRuneSpells()->find(iType->id);
 				if(it != spells.getAllRuneSpells()->end()){
 					iType->runeMagLevel = it->second->getMagLv();
+					// a rune with no spell words in items.otb (the war mana rune) takes its spells.xml name
+					if(iType->name == "rune"){
+						iType->name = it->second->getName();
+						std::transform(iType->name.begin(), iType->name.end(), iType->name.begin(), ::tolower);
+					}
 				}
 				else{
 					iType->runeMagLevel = 0;

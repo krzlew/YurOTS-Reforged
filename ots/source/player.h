@@ -660,6 +660,7 @@ protected:
 	friend class ActionScript;
 	friend class Commands;
 	friend class Map;
+	friend class WarBots;
 	friend class IOPlayerXML;
 	friend class IOPlayerSQL;
 	friend class IOPlayerSQL;

@@ -24,6 +24,7 @@
 #include <utility>
 
 #include "commands.h"
+#include "warbots.h"
 #include "player.h"
 #include "npc.h"
 #include "game.h"
@@ -111,6 +112,7 @@ s_defcommands Commands::defined_commands[] = {
 #ifdef YUR_CLEAN_MAP
 	{"/clean",&Commands::cleanMap},
 #endif //YUR_CLEAN_MAP
+	{"/bot",&Commands::warBots},
 #ifdef YUR_PREMIUM_PROMOTION
 	{"/promote",&Commands::promote},
 	{"/premmy",&Commands::premmy},
@@ -1304,3 +1306,80 @@ bool Commands::promote(Creature* c, const std::string &cmd, const std::string &p
 	return true;
 }
 #endif //YUR_PREMIUM_PROMOTION
+
+// /bot, /bot add 3 [knight|paladin|sorcerer|druid], /bot remove 2|all, /bot min 10
+bool Commands::warBots(Creature* c, const std::string &cmd, const std::string &param)
+{
+	Player* player = dynamic_cast<Player*>(c);
+	if (!player)
+		return true;
+
+	std::ostringstream info;
+	if (!g_config.WAR_MODE) {
+		player->sendTextMessage(MSG_BLUE_TEXT, "Bots play only on a war server.");
+		return true;
+	}
+
+	std::istringstream in(param);
+	std::string action, amount, vocation;
+	in >> action >> amount >> vocation;
+	std::transform(action.begin(), action.end(), action.begin(), ::tolower);
+	std::transform(amount.begin(), amount.end(), amount.begin(), ::tolower);
+	std::transform(vocation.begin(), vocation.end(), vocation.begin(), ::tolower);
+
+	WarBots& bots = WarBots::instance();
+	if (action == "add") {
+		int n = amount.empty()? 1 : atoi(amount.c_str());
+		playervoc_t voc = VOCATION_NONE;
+		if (vocation == "knight") voc = VOCATION_KNIGHT;
+		else if (vocation == "paladin") voc = VOCATION_PALADIN;
+		else if (vocation == "sorcerer") voc = VOCATION_SORCERER;
+		else if (vocation == "druid") voc = VOCATION_DRUID;
+		else if (!vocation.empty()) {
+			player->sendTextMessage(MSG_BLUE_TEXT, "Vocations: knight, paladin, sorcerer, druid.");
+			return true;
+		}
+		if (n < 1 || n > 50) {
+			player->sendTextMessage(MSG_BLUE_TEXT, "Add 1 to 50 bots at once.");
+			return true;
+		}
+		int added = bots.add(n, voc);
+		info << "Added " << added << (added == 1? " bot" : " bots");
+		if (added < n)
+			info << " (" << n - added << " more as soon as there is room)";
+		info << ", " << bots.count() << " now.";
+	}
+	else if (action == "remove") {
+		int n = amount == "all"? -1 : (amount.empty()? 1 : atoi(amount.c_str()));
+		if (n == 0) {
+			player->sendTextMessage(MSG_BLUE_TEXT, "Usage: /bot remove 2, or /bot remove all.");
+			return true;
+		}
+		int removed = bots.remove(n);
+		info << "Removed " << removed << (removed == 1? " bot" : " bots") << ", " << bots.count() << " left.";
+	}
+	else if (action == "min") {
+		int n = atoi(amount.c_str());
+		if (amount.empty() || n < 0 || n > 500) {
+			player->sendTextMessage(MSG_BLUE_TEXT, "Usage: /bot min 10 fills the server with bots up to 10 players, /bot min 0 turns it off.");
+			return true;
+		}
+		bots.setMinPlayers(n);
+		if (n)
+			info << "Bots fill the server up to " << n << " players.";
+		else
+			info << "Bots no longer fill the server; " << bots.always() << " play always.";
+	}
+	else if (action.empty()) {
+		info << bots.count() << (bots.count() == 1? " bot plays" : " bots play") << ": " << bots.always() << " always";
+		if (bots.minPlayers())
+			info << ", and enough for " << bots.minPlayers() << " players with " << bots.people()
+			     << (bots.people() == 1? " person" : " people") << " online";
+		info << ". Usage: /bot add 3 [knight], /bot remove 2|all, /bot min 10.";
+	}
+	else
+		info << "Usage: /bot add 3 [knight], /bot remove 2|all, /bot min 10.";
+
+	player->sendTextMessage(MSG_BLUE_TEXT, info.str().c_str());
+	return true;
+}

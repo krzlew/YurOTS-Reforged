@@ -43,6 +43,9 @@ services:
       OTS_GAMEMODE: ${OTS_GAMEMODE:-normal}
       # pvp, no-pvp or pvp-enforced
       OTS_WORLDTYPE: ${OTS_WORLDTYPE:-pvp}
+      # war mode: bots that log in with the server (GMs add more with /bot)
+      OTS_WARBOTS: ${OTS_WARBOTS:-0}
+      OTS_WARBOTS_MIN: ${OTS_WARBOTS_MIN:-0}
       OTS_SOURCEDATA: ${OTS_SOURCEDATA:-SQL}
       # pbkdf2, sha1 or md5 (plain: XML mode only); the website uses the same
       OTS_PASSWORD_TYPE: ${OTS_PASSWORD_TYPE:-pbkdf2}

@@ -18,7 +18,7 @@ What the server does today:
 - **Premium** belongs to the account. Orlan sells it by the day.
 - **Two game modes:**
   - **normal:** levelling, houses and guilds;
-  - **war:** a public account with level 100 characters, where nothing is saved.
+  - **war:** a public account with level 100 characters, where nothing is saved. Bots can fill the server.
 - **Protection:** wrong-password and connection limits, and a proof of work on website sign-ups.
 - **Backups:** scripts for backup and restore.
 - **Upkeep:** a weekly pull request moves the website to the newest MyAAC commit, and CI tests it.
