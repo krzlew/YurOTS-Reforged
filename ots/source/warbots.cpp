@@ -35,9 +35,12 @@ const int64_t RESPAWN_MS = 10000;          // back in the game this long after d
 const int REACT_MIN_MS = 800, REACT_MAX_MS = 1600;   // before attacking a new target
 const int RUNE_MIN_MS = 3000, RUNE_MAX_MS = 4000;    // between attack runes (a player: 2 s)
 const int SPELL_MIN_MS = 6000, SPELL_MAX_MS = 9000;  // between a knight's exori
-const int HEAL_MIN_PERCENT = 30, HEAL_MAX_PERCENT = 50;   // heals below a health picked in this range
-const int HEAL_CHANCE_PERCENT = 70;
-const int FLEE_BELOW_PERCENT = 10;         // runs from its target to heal, until it is back over 50%
+// heals below a health picked in a range, not every time, and runs from its target
+// to heal when nearly dead, until it is back over FLEE_UNTIL. Sorcerers and druids
+// have the least health and are hit hardest, so they heal earlier and more surely
+struct Healing { int minPercent, maxPercent, chancePercent, fleeBelowPercent; };
+const Healing HEAL_FIGHTER = {30, 50, 70, 10};   // knights and paladins
+const Healing HEAL_MAGE = {55, 75, 85, 25};      // sorcerers and druids
 const int FLEE_UNTIL_PERCENT = 50;
 const int64_t HEAL_COOLDOWN_MS = 2000;
 const int ROAM_STEPS = 20;                 // bots without a target roam this many steps around the temple's way out
@@ -284,6 +287,11 @@ std::string WarBots::pickNick(const std::string& character)
 	}
 }
 
+static const Healing& healing(playervoc_t vocation)
+{
+	return vocation == VOCATION_SORCERER || vocation == VOCATION_DRUID? HEAL_MAGE : HEAL_FIGHTER;
+}
+
 void WarBots::setSex(Player* player, bool female)
 {
 	// the female outfits follow the male ones in the same order, 8 ids later
@@ -327,7 +335,7 @@ bool WarBots::login(Bot& bot)
 	bot.hasGoal = false;
 	bot.respawnAt = 0;
 	bot.route.clear();
-	bot.healBelow = random_range(HEAL_MIN_PERCENT, HEAL_MAX_PERCENT);
+	bot.healBelow = random_range(healing(bot.vocation).minPercent, healing(bot.vocation).maxPercent);
 	bot.fleeing = false;
 	bot.calmUntil = OTSYS_TIME() + random_range(CALM_MIN_MS, CALM_MAX_MS);
 	return true;
@@ -383,16 +391,17 @@ void WarBots::think(Bot& bot, int64_t now)
 
 	self->notAfk();
 
-	if (self->health <= self->healthmax * FLEE_BELOW_PERCENT / 100)
+	const Healing& heal = healing(bot.vocation);
+	if (self->health <= self->healthmax * heal.fleeBelowPercent / 100)
 		bot.fleeing = true;
 	else if (self->health >= self->healthmax * FLEE_UNTIL_PERCENT / 100)
 		bot.fleeing = false;
 
 	if (self->health < self->healthmax * bot.healBelow / 100 && now >= bot.nextHeal) {
 		bot.nextHeal = now + HEAL_COOLDOWN_MS;
-		if (bot.fleeing || random_range(1, 100) <= HEAL_CHANCE_PERCENT) {
+		if (bot.fleeing || random_range(1, 100) <= heal.chancePercent) {
 			castRune(self, RUNE_UH, self->pos);
-			bot.healBelow = random_range(HEAL_MIN_PERCENT, HEAL_MAX_PERCENT);
+			bot.healBelow = random_range(heal.minPercent, heal.maxPercent);
 		}
 	}
 
