@@ -38,7 +38,8 @@ YurOTS Reforged starts from the original YurOTS 0.9.4f, which is imported as-is 
 - **Runes on the floor:** a rune lying on the floor could be used from one floor up or down, and the server used whatever rune lay at the stack position the client named. So a great fireball dropped on a sudden death rune was cast, and charged, when a player used the sudden death rune. Now a rune on the floor has to be on the player's floor and be the item the client named, as for every other item.
 - **Commands on 64-bit:** command parameters were cut wrongly, because a 32-bit copy of "not found" never matched on 64-bit systems.
 - **Spell words:** words of a spell of the player's vocation that the player hasn't learned, or lacks the magic level for, went out as plain chat with no reason given. Now nothing is said and the player gets "You need to learn this spell first." or "You do not have enough magic level."
-- **Failed spells:** a spell that failed (not enough mana, exhausted, a protection zone, no blank rune, ...) was still said aloud. As in 7.6, now only the caster sees the puff and the reason, and nothing is said. Rune, arrow and food spells counted a puff as success.
+- **Failed spells:** a spell that failed (not enough mana, exhausted, a protection zone, no blank rune, ...) was still said aloud. Now nothing is said. Rune, arrow and food spells counted a puff as success.
+- **Exhausted spells:** only attack spells said "You are exhausted."; a healing, support or rune spell cast while exhausted failed with no message. Now every exhausted spell says so. Only attack spells add `exhaustedadd`, as before.
 - **Smaller ones:**
   - `maxdepotitems` was read under a wrong name and ignored;
   - the depot limit didn't count the backpack being put in;

@@ -123,7 +123,7 @@ def account_login(host, port, account, password):
 
 
 def game_login(host, port, account, password, character, say=(), use_slot=None, expect_look=None,
-               expect_text=(), refuse_text=()):
+               expect_text=(), refuse_text=(), say_fast=False):
     # 0x0A = game protocol; then OS (u16), version, GM flag, account, name, password
     payload = (b"\x0a" + struct.pack("<HHB", 2, 760, 0) + struct.pack("<I", account)
                + tstr(character) + tstr(password))
@@ -144,8 +144,10 @@ def game_login(host, port, account, password, character, say=(), use_slot=None, 
             raise AssertionError("no map description received")
         heard = b""  # what the server sent while we were talking
         s.settimeout(0.3)
-        for text in say:  # say something: 0x96, type 0x01 (say), text
+        for n, text in enumerate(say):  # say something: 0x96, type 0x01 (say), text
             s.sendall(frame(b"\x96\x01" + tstr(text)))
+            if say_fast and n < len(say) - 1:
+                continue  # the next one goes out at once, while still exhausted
             deadline = time.time() + 2.5  # spells are exhausted for 2 s
             while time.time() < deadline:
                 try:
@@ -220,6 +222,8 @@ def main():
     ap.add_argument("--character", default="Yurez")
     ap.add_argument("--create", metavar="NAME,PASS,SEX,VOC")
     ap.add_argument("--say", action="append", default=[], help="text to say after login (repeatable)")
+    ap.add_argument("--say-fast", action="store_true",
+                    help="send the --say texts back to back, without waiting out the exhaustion")
     ap.add_argument("--use-slot", type=int, help="use the item in this inventory slot (1-10)")
     ap.add_argument("--expect-look", metavar="TEXT", help="look at the character; the description must contain TEXT")
     ap.add_argument("--expect-text", action="append", default=[], metavar="TEXT",
@@ -238,7 +242,7 @@ def main():
         chars = account_login(a.host, a.port, a.account, a.password)
         print("account login ok:", ", ".join("%s @ %s:%d" % (c[0], c[2], c[3]) for c in chars))
         pid, size = game_login(a.host, a.port, a.account, a.password, a.character, a.say, a.use_slot,
-                               a.expect_look, a.expect_text, a.refuse_text)
+                               a.expect_look, a.expect_text, a.refuse_text, a.say_fast)
         print("game login ok: %s (id %d, first frame %d bytes), logged out" % (a.character, pid, size))
     except Exception as e:  # noqa: BLE001 - report any failure as a test failure
         print("FAIL:", e)
