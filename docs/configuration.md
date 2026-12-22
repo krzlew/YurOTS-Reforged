@@ -73,7 +73,7 @@ Times are in milliseconds unless the setting says minutes or seconds. Settings w
 | `freepremmy` | `yes` in war mode, else `no` | Everybody is premium |
 | `queuepremmy` | `yes` | Premium players wait in the login queue like others |
 | `capsystem` | `no` | Item weight limits what a player carries |
-| `exhausted`, `exhaustedheal`, `exhaustedadd` | `2000`, `1000`, `300` | Exhaustion after a spell, after a healing spell, and the extra time when casting while exhausted |
+| `exhausted`, `exhaustedheal`, `exhaustedadd` | `2000`, `1000`, `300` | Exhaustion after a spell, after a healing spell, and the extra time when casting an attack spell while exhausted |
 | `pzlocked` | `10000` | Time out of fight before a player may enter a protection zone |
 | `diepercent` | `7, 7, 7, 7, 100` | % of {experience, mana, skills, equipment, backpack} lost on death |
 | `maxsummons`, `summonsallvoc` | `2`, `no` | Summons per player; whether all vocations may summon |

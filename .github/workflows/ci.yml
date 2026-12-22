@@ -133,6 +133,8 @@ jobs:
           docker compose up -d --no-build --force-recreate ots
           python3 ots/tools/wait_server.py
           python3 ots/tools/smoke_login.py --say "exura"
+          # a healing spell cast while exhausted says so
+          python3 ots/tools/smoke_login.py --say-fast --say "exura" --say "exura" --expect-text "You are exhausted."
 
       - name: What NPC trades take from a player
         run: ots/tools/remove_item_test.sh yurots:ci

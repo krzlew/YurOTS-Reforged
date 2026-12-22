@@ -3530,10 +3530,11 @@ bool Game::creatureOnPrepareMagicAttack(Creature *creature, Position pos, const 
 		if(player) {
 			if(player->access < g_config.ACCESS_PROTECT) {
 				if(player->exhaustedTicks >= 1000 && me->causeExhaustion(true)) {
-					if(me->offensive) {
-						player->sendTextMessage(MSG_SMALLINFO, "You are exhausted.",player->pos, NM_ME_PUFF);
+					// every exhausted spell says so (healing, support and rune spells
+					// were silent); only attack spells add to the exhaustion
+					player->sendTextMessage(MSG_SMALLINFO, "You are exhausted.",player->pos, NM_ME_PUFF);
+					if(me->offensive)
 						player->exhaustedTicks += g_config.EXHAUSTED_ADD;
-					}
 
 					return false;
 				}
@@ -4274,8 +4275,8 @@ bool Game::creatureSaySpell(Creature *creature, const std::string &text, bool* r
 						*refused = true;
 				}
 				else {
-					// a spell that fails (mana, exhaustion, protection zone, ...) shows a puff
-					// and the reason; as in 7.6, its words are not said
+					// a spell that fails (mana, exhaustion, protection zone, ...) is not
+					// said; the spell itself shows the puff or the reason
 					ret = sit->second->getSpellScript()->castSpell(creature, creature->pos, var);
 					if (!ret && refused)
 						*refused = true;
